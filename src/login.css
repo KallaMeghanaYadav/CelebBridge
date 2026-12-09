@@ -1,0 +1,182 @@
+
+/* Login Page - Midnight Galaxy Theme */
+
+.login-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+
+  background:
+    radial-gradient(ellipse at 15% 15%, #34205F 0%, transparent 40%),
+    radial-gradient(ellipse at 85% 85%, #512B78 0%, transparent 40%),
+    #090B20;
+
+  font-family: 'DM Sans', sans-serif;
+  color: white;
+}
+
+/* Login Box */
+
+.login-box {
+  width: 350px;
+  max-width: 100%;
+  padding: 40px;
+  text-align: center;
+
+  background: linear-gradient(
+    145deg,
+    #512B78,
+    #34205F,
+    #160D2B
+  );
+
+  border: 1px solid #9B64C5;
+  border-radius: 18px;
+
+  box-shadow:
+    0 0 25px rgba(212, 91, 206, 0.15),
+    0 20px 60px rgba(0, 0, 0, 0.4);
+
+  overflow: visible;
+}
+
+/* CelebBridge Logo */
+
+.login-box h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.4;
+  padding-bottom: 5px;
+  overflow: visible;
+
+  background: linear-gradient(
+    90deg,
+    #FFFFFF,
+    #D45BCE,
+    #F1DDF5
+  );
+
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.login-box h1 span {
+  color: #D45BCE;
+  -webkit-text-fill-color: #D45BCE;
+}
+
+/* Login Heading */
+
+.login-box h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 22px;
+  margin-bottom: 25px;
+  color: #F0A1EA;
+  font-weight: 600;
+}
+
+.login-box p {
+  color: #E5D8F0;
+}
+
+/* Input Fields */
+
+.login-box input {
+  width: 100%;
+  padding: 13px;
+  margin: 10px 0;
+
+  border: 1px solid #7541A8;
+  border-radius: 7px;
+
+  background: #090B20;
+  color: white;
+
+  box-sizing: border-box;
+  outline: none;
+  transition: 0.3s;
+}
+
+.login-box input:focus {
+  border-color: #D45BCE;
+  box-shadow: 0 0 10px rgba(212, 91, 206, 0.3);
+}
+
+.login-box input::placeholder {
+  color: #BDA6D0;
+}
+
+/* Login Button */
+
+.login-box button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 15px;
+
+  background: linear-gradient(
+    135deg,
+    #7541A8,
+    #D45BCE
+  );
+
+  color: #FFFFFF;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 700;
+
+  transition: 0.3s;
+}
+
+.login-box button:hover {
+  background: linear-gradient(
+    135deg,
+    #D45BCE,
+    #7541A8
+  );
+
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(212, 91, 206, 0.3);
+}
+
+/* Links */
+
+.login-box a {
+  color: #F0A1EA;
+  text-decoration: none;
+  transition: 0.3s;
+}
+
+.login-box a:hover {
+  color: #D45BCE;
+}
+
+.signup-text {
+  margin: 20px 0;
+  font-size: 14px;
+  color: #E5D8F0;
+}
+
+/* Back to Home Button */
+
+.login-box .back-button {
+  width: auto;
+
+  background: transparent;
+  border: 1px solid #D45BCE;
+
+  color: #F0A1EA;
+  padding: 10px 20px;
+  margin-top: 15px;
+}
+
+.login-box .back-button:hover {
+  background: #D45BCE;
+  color: #090B20;
+  transform: translateY(-2px);
+}
