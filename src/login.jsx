@@ -35,11 +35,28 @@ function Login({ onBack }) {
 
         </form>
 
+<<<<<<< HEAD
         <p className="signup-text">
           Don't have an account?{' '}
           <a href="#signup">Sign Up</a>
         </p>
 
+=======
+        {/* Sign Up Link */}
+        <p className="signup-text">
+          Don't have an account?{' '}
+
+          <button
+            type="button"
+            className="signup-link"
+            onClick={onSignUp}
+          >
+            Sign Up
+          </button>
+        </p>
+
+        {/* Back to Home */}
+>>>>>>> 90d905c (commit)
         <button
           type="button"
           className="back-button"
