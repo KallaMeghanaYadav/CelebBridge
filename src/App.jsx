@@ -7,11 +7,12 @@ import SignUp from './signup';
 
 import AdminLogin from './Admin/AdminLogin';
 import AdminDashboard from './Admin/AdminDashboard';
+import UserManagement from './Admin/UserManagement';
 
 function App() {
   const [page, setPage] = useState('home');
 
-  // Admin Login
+  // Admin Login Page
   if (page === 'admin-login') {
     return (
       <AdminLogin
@@ -21,7 +22,7 @@ function App() {
     );
   }
 
-  // Admin Dashboard
+  // Admin Dashboard Page
   if (page === 'admin-dashboard') {
     return (
       <AdminDashboard
@@ -31,7 +32,16 @@ function App() {
     );
   }
 
-  // User Login
+  // User Management Page
+  if (page === 'user-management') {
+    return (
+      <UserManagement
+        onBack={() => setPage('admin-dashboard')}
+      />
+    );
+  }
+
+  // User Login Page
   if (page === 'login') {
     return (
       <Login
@@ -41,7 +51,7 @@ function App() {
     );
   }
 
-  // User SignUp
+  // User Signup Page
   if (page === 'signup') {
     return (
       <SignUp

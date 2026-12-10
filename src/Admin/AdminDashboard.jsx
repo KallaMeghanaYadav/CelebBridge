@@ -4,6 +4,7 @@ import "./AdminDashboard.css";
 
 function AdminDashboard({ onNavigate, onLogout }) {
 
+  // Dashboard Statistics
   const stats = [
     {
       title: "Total Users",
@@ -49,6 +50,7 @@ function AdminDashboard({ onNavigate, onLogout }) {
     },
   ];
 
+  // Recent Activities
   const activities = [
     {
       name: "New user registered",
@@ -76,16 +78,28 @@ function AdminDashboard({ onNavigate, onLogout }) {
     },
   ];
 
+  // Sidebar Menu
   const menuItems = [
     { label: "Dashboard", icon: "▦", page: "dashboard" },
-    { label: "User Management", icon: "👥", page: "users" },
-    { label: "Celebrity Management", icon: "⭐", page: "celebrities" },
-    { label: "Shop Owner Management", icon: "🏪", page: "shops" },
-    { label: "Manager Management", icon: "💼", page: "managers" },
-    { label: "Booking Management", icon: "📅", page: "bookings" },
+    { label: "User Management", icon: "👥", page: "user-management" },
+    { label: "Celebrity Management", icon: "⭐", page: "celebrity-management" },
+    { label: "Shop Owner Management", icon: "🏪", page: "shop-management" },
+    { label: "Manager Management", icon: "💼", page: "manager-management" },
+    { label: "Booking Management", icon: "📅", page: "booking-management" },
     { label: "Reports & Analytics", icon: "📊", page: "reports" },
-    { label: "Admin Settings", icon: "⚙️", page: "settings" },
+    { label: "Admin Settings", icon: "⚙️", page: "admin-settings" },
   ];
+
+  // Sidebar Navigation
+  const handleNavigation = (item) => {
+    if (!onNavigate) return;
+
+    if (item.page === "dashboard") {
+      onNavigate("admin-dashboard");
+    } else {
+      onNavigate(item.page);
+    }
+  };
 
   return (
     <div className="admin-dashboard">
@@ -100,31 +114,39 @@ function AdminDashboard({ onNavigate, onLogout }) {
         <p className="sidebar-heading">MAIN MENU</p>
 
         <nav className="sidebar-menu">
+
           {menuItems.map((item) => (
             <button
               key={item.page}
               className={`sidebar-item ${
                 item.page === "dashboard" ? "active" : ""
               }`}
-              onClick={() => {
-                if (item.page !== "dashboard" && onNavigate) {
-                  onNavigate(item.page);
-                }
-              }}
+              onClick={() => handleNavigation(item)}
             >
-              <span className="sidebar-icon">{item.icon}</span>
+              <span className="sidebar-icon">
+                {item.icon}
+              </span>
+
               {item.label}
             </button>
           ))}
+
         </nav>
 
+        {/* Sidebar Bottom */}
         <div className="sidebar-bottom">
+
           <div className="admin-profile">
-            <div className="admin-avatar">A</div>
+
+            <div className="admin-avatar">
+              A
+            </div>
+
             <div>
               <h4>Administrator</h4>
               <p>Super Admin</p>
             </div>
+
           </div>
 
           <button
@@ -133,6 +155,7 @@ function AdminDashboard({ onNavigate, onLogout }) {
           >
             ↪ Logout
           </button>
+
         </div>
 
       </aside>
@@ -149,26 +172,36 @@ function AdminDashboard({ onNavigate, onLogout }) {
           </div>
 
           <div className="admin-top-actions">
-            <span className="admin-notification">🔔</span>
+
+            <span className="admin-notification">
+              🔔
+            </span>
 
             <div className="top-admin-avatar">
               A
             </div>
+
           </div>
 
         </header>
 
         {/* Welcome Section */}
         <section className="admin-welcome">
+
           <div>
             <p>WELCOME BACK, ADMIN ✨</p>
+
             <h1>Manage Your CelebBridge Platform</h1>
+
             <span>
               Monitor users, celebrities and bookings from one place.
             </span>
           </div>
 
-          <div className="welcome-icon">🌌</div>
+          <div className="welcome-icon">
+            🌌
+          </div>
+
         </section>
 
         {/* Statistics */}
@@ -179,9 +212,15 @@ function AdminDashboard({ onNavigate, onLogout }) {
               className={`admin-stat-card ${stat.color}`}
               key={stat.title}
             >
+
               <div className="stat-top">
+
                 <span>{stat.title}</span>
-                <div className="stat-icon">{stat.icon}</div>
+
+                <div className="stat-icon">
+                  {stat.icon}
+                </div>
+
               </div>
 
               <h2>{stat.value}</h2>
@@ -189,6 +228,7 @@ function AdminDashboard({ onNavigate, onLogout }) {
               <p className="stat-change">
                 {stat.change}
               </p>
+
             </div>
           ))}
 
@@ -201,12 +241,16 @@ function AdminDashboard({ onNavigate, onLogout }) {
           <div className="dashboard-panel booking-panel">
 
             <div className="panel-heading">
+
               <div>
                 <h3>Booking Overview</h3>
                 <p>Monthly booking activity</p>
               </div>
 
-              <span className="panel-badge">2026</span>
+              <span className="panel-badge">
+                2026
+              </span>
+
             </div>
 
             <div className="booking-chart">
@@ -220,21 +264,29 @@ function AdminDashboard({ onNavigate, onLogout }) {
                 { month: "Jun", height: "90%" },
                 { month: "Jul", height: "70%" },
               ].map((item) => (
+
                 <div className="chart-column" key={item.month}>
+
                   <div className="chart-bar-area">
+
                     <div
                       className="chart-bar"
                       style={{ height: item.height }}
                     ></div>
+
                   </div>
+
                   <span>{item.month}</span>
+
                 </div>
+
               ))}
 
             </div>
 
             <p className="chart-note">
-              <span></span> Booking activity (illustrative data)
+              <span></span>
+              Booking activity (illustrative data)
             </p>
 
           </div>
@@ -243,10 +295,12 @@ function AdminDashboard({ onNavigate, onLogout }) {
           <div className="dashboard-panel status-panel">
 
             <div className="panel-heading">
+
               <div>
                 <h3>Booking Status</h3>
                 <p>Current booking summary</p>
               </div>
+
             </div>
 
             <div className="status-list">
@@ -285,17 +339,22 @@ function AdminDashboard({ onNavigate, onLogout }) {
         <section className="dashboard-panel recent-panel">
 
           <div className="panel-heading">
+
             <div>
               <h3>Recent Activities</h3>
               <p>Latest activities on CelebBridge</p>
             </div>
 
-            <span className="recent-label">Recent</span>
+            <span className="recent-label">
+              Recent
+            </span>
+
           </div>
 
           <div className="activity-list">
 
             {activities.map((activity, index) => (
+
               <div className="activity-item" key={index}>
 
                 <div className="activity-icon">
@@ -312,6 +371,7 @@ function AdminDashboard({ onNavigate, onLogout }) {
                 </span>
 
               </div>
+
             ))}
 
           </div>
