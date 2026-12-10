@@ -1,10 +1,26 @@
+
 import { useState } from 'react';
-import Landing from './Landing';
-import Login from './Login';
-import SignUp from './Signup';
+
+import Landing from './landing';
+
+import Login from './login';
+
+import SignUp from './signup';
+
+import AdminLogin from './Admin/AdminLogin';
 
 function App() {
+
   const [page, setPage] = useState('home');
+
+  // Admin Login Page
+  if (page === 'admin-login') {
+    return (
+      <AdminLogin
+        onBack={() => setPage('home')}
+      />
+    );
+  }
 
   // Login Page
   if (page === 'login') {
@@ -30,8 +46,10 @@ function App() {
   return (
     <Landing
       onJoin={() => setPage('login')}
+      onAdminLogin={() => setPage('admin-login')}
     />
   );
+
 }
 
 export default App;

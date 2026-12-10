@@ -566,3 +566,79 @@ body,
 .section-heading h2 span {
   color: #D45BCE;
 }
+
+/* =====================================
+   ADMIN LOGIN BUTTON - MIDNIGHT GALAXY
+===================================== */
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Admin Login Button */
+.admin-nav-button {
+  background: rgba(117, 65, 168, 0.15);
+  color: #F0DDFB;
+  padding: 13px 20px;
+  border: 1px solid #9B64C5;
+  border-radius: 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.admin-nav-button:hover {
+  background: linear-gradient(135deg, #7541A8, #D45BCE);
+  color: #FFFFFF;
+  border-color: #D45BCE;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px #D45BCE35;
+}
+
+/* Navigation Responsive Fix */
+@media (max-width: 850px) {
+  .navbar {
+    padding-left: 5%;
+    padding-right: 5%;
+  }
+
+  .nav-actions {
+    gap: 8px;
+  }
+
+  .admin-nav-button,
+  .nav-button {
+    padding: 10px 14px;
+    font-size: 12px;
+  }
+}
+
+/* Mobile Responsive */
+@media (max-width: 600px) {
+  .navbar {
+    height: auto;
+    min-height: 75px;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 15px 5%;
+  }
+
+  .nav-links {
+    display: none;
+  }
+
+  .nav-actions {
+    display: flex;
+    gap: 7px;
+  }
+
+  .admin-nav-button,
+  .nav-button {
+    padding: 9px 12px;
+    font-size: 11px;
+  }
+}

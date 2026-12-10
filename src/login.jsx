@@ -1,7 +1,8 @@
+
 import React from 'react';
 import './Login.css';
 
-function Login({ onBack }) {
+function Login({ onBack, onSignUp }) {
   return (
     <div className="login-container">
 
@@ -35,28 +36,19 @@ function Login({ onBack }) {
 
         </form>
 
-<<<<<<< HEAD
         <p className="signup-text">
           Don't have an account?{' '}
-          <a href="#signup">Sign Up</a>
-        </p>
-
-=======
-        {/* Sign Up Link */}
-        <p className="signup-text">
-          Don't have an account?{' '}
-
-          <button
-            type="button"
-            className="signup-link"
-            onClick={onSignUp}
+          <a
+            href="#signup"
+            onClick={(e) => {
+              e.preventDefault();
+              onSignUp();
+            }}
           >
             Sign Up
-          </button>
+          </a>
         </p>
 
-        {/* Back to Home */}
->>>>>>> 90d905c (commit)
         <button
           type="button"
           className="back-button"

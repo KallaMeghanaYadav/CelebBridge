@@ -1,7 +1,9 @@
+
 import React, { useState } from "react";
 import "./signup.css";
 
 function SignUp({ onBack, onLogin }) {
+
   const [role, setRole] = useState("Shop Owner");
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
@@ -14,13 +16,17 @@ function SignUp({ onBack, onLogin }) {
     confirmPassword: "",
   });
 
+  // Handle Input Changes
   const handleChange = (e) => {
     setForm({
       ...form,
       [e.target.name]: e.target.value,
     });
+
+    setMessage("");
   };
 
+  // Handle Form Submission
   const handleSubmit = (e) => {
     e.preventDefault();
 
@@ -37,19 +43,25 @@ function SignUp({ onBack, onLogin }) {
 
       {/* Navbar */}
       <nav className="signup-navbar">
+
         <h2>
           Celeb<span>Bridge.</span>
         </h2>
 
-        <button type="button" onClick={onBack}>
-          Home
+        <button
+          type="button"
+          onClick={onBack}
+        >
+          ← Back to Login
         </button>
+
       </nav>
 
       {/* Main Section */}
       <main className="signup-main">
 
         <div className="signup-heading">
+
           <p className="signup-tag">
             ✦ YOUR WORLD. YOUR STAGE. ✦
           </p>
@@ -59,6 +71,7 @@ function SignUp({ onBack, onLogin }) {
           <p>
             Create your account and connect with your favourite stars.
           </p>
+
         </div>
 
         {/* Registration Form */}
@@ -120,6 +133,7 @@ function SignUp({ onBack, onLogin }) {
             <label>Password</label>
 
             <div className="password-box">
+
               <input
                 type={showPassword ? "text" : "password"}
                 name="password"
@@ -136,6 +150,7 @@ function SignUp({ onBack, onLogin }) {
               >
                 {showPassword ? "Hide" : "Show"}
               </button>
+
             </div>
 
             <label>Confirm Password</label>
@@ -149,7 +164,9 @@ function SignUp({ onBack, onLogin }) {
               required
             />
 
+            {/* Terms and Conditions */}
             <div className="terms-box">
+
               <input
                 type="checkbox"
                 id="terms"
@@ -159,8 +176,10 @@ function SignUp({ onBack, onLogin }) {
               <label htmlFor="terms">
                 I agree to the Terms and Conditions
               </label>
+
             </div>
 
+            {/* Submit Button */}
             <button
               type="submit"
               className="signup-button"
@@ -168,6 +187,7 @@ function SignUp({ onBack, onLogin }) {
               Create Account →
             </button>
 
+            {/* Registration Message */}
             {message && (
               <p className="signup-message">
                 {message}
@@ -176,8 +196,10 @@ function SignUp({ onBack, onLogin }) {
 
           </form>
 
+          {/* Login Navigation */}
           <p className="login-link">
-            Already have an account?
+
+            Already have an account?{" "}
 
             <button
               type="button"
@@ -185,13 +207,16 @@ function SignUp({ onBack, onLogin }) {
             >
               Sign In
             </button>
+
           </p>
 
         </div>
+
       </main>
 
       {/* Footer */}
       <footer className="signup-footer">
+
         <h3>
           Celeb<span>Bridge.</span>
         </h3>
@@ -199,6 +224,7 @@ function SignUp({ onBack, onLogin }) {
         <p>
           Bridging fans and stars with dreams. © 2026
         </p>
+
       </footer>
 
     </div>

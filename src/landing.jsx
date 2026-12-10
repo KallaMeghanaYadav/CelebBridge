@@ -1,5 +1,6 @@
 import './Landing.css';
-function Landing({ onJoin }) {
+
+function Landing({ onJoin, onAdminLogin }) {
 
   const celebrities = [
     { name: 'Alex Morgan', category: 'Actor', emoji: '🎬', color: 'pink' },
@@ -22,12 +23,23 @@ function Landing({ onJoin }) {
           <a href="#about">About</a>
         </div>
 
-        <button
-          className="nav-button"
-          onClick={onJoin}
-        >
-          Join Now ↗
-        </button>
+        <div className="nav-actions">
+
+          <button
+            className="admin-nav-button"
+            onClick={onAdminLogin}
+          >
+            Admin Login
+          </button>
+
+          <button
+            className="nav-button"
+            onClick={onJoin}
+          >
+            Join Now ↗
+          </button>
+
+        </div>
       </nav>
 
       {/* Hero Section */}

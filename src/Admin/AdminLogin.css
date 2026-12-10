@@ -1,0 +1,374 @@
+
+/* =================================
+   CELEBBRIDGE - ADMIN LOGIN
+   MIDNIGHT GALAXY THEME
+================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+.admin-login-container {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 20px;
+  position: relative;
+  overflow: hidden;
+
+  background:
+    radial-gradient(ellipse at 15% 15%, #34205f 0%, transparent 42%),
+    radial-gradient(ellipse at 85% 85%, #26134f 0%, transparent 42%),
+    linear-gradient(135deg, #080b1b, #10132b 50%, #090b1b);
+
+  font-family: "DM Sans", sans-serif;
+}
+
+/* Background Stars */
+
+.admin-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+
+  background-image:
+    radial-gradient(2px 2px at 20% 30%, #ffffff 50%, transparent),
+    radial-gradient(2px 2px at 75% 20%, #c5a8ff 50%, transparent),
+    radial-gradient(2px 2px at 50% 75%, #ffffff 50%, transparent),
+    radial-gradient(2px 2px at 85% 65%, #b99aff 50%, transparent),
+    radial-gradient(2px 2px at 30% 85%, #ffffff 50%, transparent);
+
+  background-size: 250px 250px;
+  opacity: 0.65;
+}
+
+/* Background Glow */
+
+.admin-glow {
+  position: absolute;
+  width: 350px;
+  height: 350px;
+  border-radius: 50%;
+  filter: blur(120px);
+  pointer-events: none;
+}
+
+.admin-glow-one {
+  background: #7038c9;
+  top: -150px;
+  left: -100px;
+  opacity: 0.22;
+}
+
+.admin-glow-two {
+  background: #3924a0;
+  bottom: -150px;
+  right: -100px;
+  opacity: 0.3;
+}
+
+/* Login Card */
+
+.admin-login-card {
+  width: 100%;
+  max-width: 460px;
+  padding: 42px 38px;
+
+  position: relative;
+  z-index: 2;
+
+  background: rgba(20, 22, 48, 0.88);
+  border: 1px solid rgba(173, 139, 255, 0.25);
+  border-radius: 22px;
+
+  box-shadow:
+    0 20px 70px rgba(0, 0, 0, 0.45),
+    0 0 35px rgba(130, 80, 255, 0.12);
+
+  backdrop-filter: blur(18px);
+  text-align: center;
+}
+
+/* Logo */
+
+.admin-logo {
+  font-size: 29px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: #ffffff;
+  margin-bottom: 28px;
+}
+
+.admin-logo span {
+  color: #b58aff;
+}
+
+/* Admin Icon */
+
+.admin-icon {
+  width: 65px;
+  height: 65px;
+  margin: 0 auto 20px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 18px;
+
+  background: linear-gradient(135deg, #7543c8, #a47aff);
+  box-shadow: 0 0 30px rgba(157, 113, 255, 0.35);
+}
+
+.admin-icon span {
+  color: #ffffff;
+  font-size: 32px;
+}
+
+/* Heading */
+
+.admin-tagline {
+  color: #b99aff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.admin-login-card h1 {
+  color: #ffffff;
+  font-size: 27px;
+  font-weight: 700;
+  margin: 0 0 10px;
+}
+
+.admin-description {
+  color: #a9abc2;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 30px;
+}
+
+/* Form */
+
+.admin-login-card form {
+  text-align: left;
+}
+
+.admin-login-card label {
+  display: block;
+  color: #e1ddf3;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 9px;
+}
+
+.admin-login-card form > input,
+.admin-password-box input {
+  width: 100%;
+  height: 49px;
+  padding: 0 15px;
+
+  color: #ffffff;
+  background: #11152e;
+
+  border: 1px solid #35365b;
+  border-radius: 9px;
+
+  outline: none;
+  font-size: 13px;
+
+  transition: 0.3s ease;
+}
+
+.admin-login-card form > input {
+  margin-bottom: 22px;
+}
+
+.admin-login-card input::placeholder {
+  color: #777b9b;
+}
+
+.admin-login-card input:focus {
+  border-color: #a47aff;
+  box-shadow: 0 0 12px rgba(164, 122, 255, 0.18);
+}
+
+/* Password */
+
+.admin-password-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.admin-password-box input {
+  padding-right: 65px;
+}
+
+.admin-show-password {
+  position: absolute;
+  right: 13px;
+
+  border: none;
+  background: transparent;
+  color: #b99aff;
+
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Forgot Password */
+
+.admin-forgot-password {
+  text-align: right;
+  margin: 12px 0 24px;
+}
+
+.admin-forgot-password a {
+  color: #b99aff;
+  text-decoration: none;
+  font-size: 12px;
+}
+
+.admin-forgot-password a:hover {
+  color: #ffffff;
+}
+
+/* Login Button */
+
+.admin-login-button {
+  width: 100%;
+  height: 51px;
+
+  border: none;
+  border-radius: 10px;
+
+  background: linear-gradient(135deg, #7042c4, #a477fa);
+
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.admin-login-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(145, 96, 255, 0.35);
+}
+
+/* Message */
+
+.admin-login-message {
+  color: #ffb6c1;
+  font-size: 12px;
+  text-align: center;
+  margin-top: 15px;
+}
+
+/* Security */
+
+.admin-security {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  margin-top: 27px;
+  padding: 13px;
+
+  background: rgba(116, 75, 190, 0.10);
+  border: 1px solid rgba(166, 130, 235, 0.15);
+  border-radius: 9px;
+}
+
+.admin-security span {
+  font-size: 14px;
+}
+
+.admin-security p {
+  color: #b8b5d0;
+  font-size: 11px;
+  margin: 0;
+}
+
+/* Back Button */
+
+.admin-back-button {
+  margin-top: 22px;
+
+  border: none;
+  background: transparent;
+
+  color: #b99aff;
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.admin-back-button:hover {
+  color: #ffffff;
+}
+
+/* Footer */
+
+.admin-login-footer {
+  position: absolute;
+  bottom: 15px;
+  left: 0;
+  width: 100%;
+
+  text-align: center;
+  color: #777b9b;
+  font-size: 11px;
+  z-index: 2;
+}
+
+/* Responsive Design */
+
+@media (max-width: 600px) {
+
+  .admin-login-container {
+    padding: 25px 16px 55px;
+  }
+
+  .admin-login-card {
+    padding: 32px 23px;
+    border-radius: 17px;
+  }
+
+  .admin-logo {
+    font-size: 26px;
+  }
+
+  .admin-login-card h1 {
+    font-size: 23px;
+  }
+
+  .admin-description {
+    font-size: 13px;
+  }
+
+  .admin-login-footer {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 350px) {
+
+  .admin-login-card {
+    padding: 27px 17px;
+  }
+
+  .admin-login-card h1 {
+    font-size: 21px;
+  }
+
+}
