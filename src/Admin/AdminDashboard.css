@@ -1,0 +1,687 @@
+
+/* =====================================
+   CELEBBRIDGE ADMIN DASHBOARD
+   MIDNIGHT GALAXY THEME
+===================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+.admin-dashboard {
+  min-height: 100vh;
+  display: flex;
+  background: #0b0d20;
+  color: #ffffff;
+  font-family: "DM Sans", Arial, sans-serif;
+}
+
+/* SIDEBAR */
+
+.admin-sidebar {
+  width: 260px;
+  min-width: 260px;
+  min-height: 100vh;
+  padding: 28px 18px;
+  display: flex;
+  flex-direction: column;
+  background: #11132b;
+  border-right: 1px solid #29294a;
+}
+
+.dashboard-logo {
+  font-size: 25px;
+  font-weight: 800;
+  margin: 5px 0 45px 10px;
+}
+
+.dashboard-logo span {
+  color: #b38aff;
+}
+
+.sidebar-heading {
+  color: #777b9d;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin: 0 0 15px 10px;
+}
+
+.sidebar-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.sidebar-item {
+  width: 100%;
+  min-height: 45px;
+  padding: 11px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #a8aac4;
+  text-align: left;
+  font-size: 12px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.sidebar-item:hover {
+  background: #252044;
+  color: #ffffff;
+}
+
+.sidebar-item.active {
+  background: linear-gradient(135deg, #7042bd, #925ce0);
+  color: #ffffff;
+  box-shadow: 0 5px 18px rgba(129, 77, 220, 0.25);
+}
+
+.sidebar-icon {
+  width: 22px;
+  font-size: 17px;
+  text-align: center;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding-top: 25px;
+  border-top: 1px solid #29294a;
+}
+
+.admin-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.admin-avatar,
+.top-admin-avatar {
+  width: 39px;
+  height: 39px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7444c8, #b38aff);
+  color: white;
+  font-weight: 700;
+}
+
+.admin-profile h4 {
+  margin: 0 0 5px;
+  font-size: 12px;
+}
+
+.admin-profile p {
+  margin: 0;
+  color: #9295b0;
+  font-size: 11px;
+}
+
+.admin-logout {
+  width: 100%;
+  padding: 12px;
+  background: #271b35;
+  color: #ff9eae;
+  border: 1px solid #49304d;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  text-align: left;
+}
+
+.admin-logout:hover {
+  background: #43213e;
+}
+
+/* MAIN CONTENT */
+
+.admin-main {
+  flex: 1;
+  min-width: 0;
+  padding: 30px 35px;
+  overflow-x: hidden;
+}
+
+/* TOP NAVBAR */
+
+.admin-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.admin-topbar h2 {
+  font-size: 22px;
+  margin: 0 0 7px;
+}
+
+.admin-topbar p {
+  color: #9699b4;
+  font-size: 12px;
+  margin: 0;
+}
+
+.admin-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.admin-notification {
+  font-size: 21px;
+  cursor: pointer;
+}
+
+.top-admin-avatar {
+  width: 42px;
+  height: 42px;
+}
+
+/* WELCOME SECTION */
+
+.admin-welcome {
+  min-height: 170px;
+  padding: 30px;
+  margin-bottom: 27px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 15px;
+
+  background:
+    radial-gradient(circle at 90% 10%, #6745a9 0%, transparent 45%),
+    linear-gradient(120deg, #241b49, #3a2765);
+
+  border: 1px solid #49336f;
+}
+
+.admin-welcome p {
+  color: #d1aaff;
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+
+.admin-welcome h1 {
+  font-size: 25px;
+  margin: 12px 0;
+}
+
+.admin-welcome span {
+  color: #c2badc;
+  font-size: 12px;
+}
+
+.welcome-icon {
+  font-size: 65px;
+  margin-right: 20px;
+}
+
+/* STATISTICS CARDS */
+
+.admin-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.admin-stat-card {
+  min-height: 135px;
+  padding: 20px;
+  border-radius: 13px;
+  background: #171a35;
+  border: 1px solid #303152;
+  transition: 0.3s;
+}
+
+.admin-stat-card:hover {
+  transform: translateY(-4px);
+  border-color: #8e65ce;
+}
+
+.stat-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #a6a8c2;
+  font-size: 12px;
+}
+
+.stat-icon {
+  width: 37px;
+  height: 37px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 10px;
+  font-size: 18px;
+  background: rgba(154, 111, 236, 0.13);
+}
+
+.admin-stat-card h2 {
+  font-size: 27px;
+  margin: 15px 0 6px;
+}
+
+.stat-change {
+  margin: 0;
+  color: #8ee4ae;
+  font-size: 11px;
+}
+
+.admin-stat-card.red .stat-change {
+  color: #ffb17c;
+}
+
+.admin-stat-card.pink .stat-icon {
+  background: rgba(255, 105, 180, 0.12);
+}
+
+.admin-stat-card.blue .stat-icon {
+  background: rgba(67, 155, 255, 0.12);
+}
+
+.admin-stat-card.orange .stat-icon {
+  background: rgba(255, 170, 75, 0.12);
+}
+
+.admin-stat-card.green .stat-icon {
+  background: rgba(69, 220, 150, 0.12);
+}
+
+.admin-stat-card.red .stat-icon {
+  background: rgba(255, 100, 100, 0.12);
+}
+
+/* DASHBOARD PANELS */
+
+.dashboard-content-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.dashboard-panel {
+  padding: 23px;
+  background: #171a35;
+  border: 1px solid #303152;
+  border-radius: 13px;
+  min-width: 0;
+}
+
+.panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 23px;
+}
+
+.panel-heading h3 {
+  margin: 0 0 7px;
+  font-size: 16px;
+}
+
+.panel-heading p {
+  color: #9699b4;
+  font-size: 11px;
+  margin: 0;
+}
+
+.panel-badge,
+.recent-label {
+  padding: 7px 12px;
+  background: #292044;
+  color: #c5a3ff;
+  border-radius: 6px;
+  font-size: 11px;
+}
+
+/* BOOKING CHART */
+
+.booking-chart {
+  height: 190px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 12px;
+  padding-top: 15px;
+  border-bottom: 1px solid #373958;
+}
+
+.chart-column {
+  height: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  color: #9295b0;
+  font-size: 11px;
+}
+
+.chart-bar-area {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.chart-bar {
+  width: 65%;
+  max-width: 38px;
+  min-height: 5px;
+  border-radius: 7px 7px 0 0;
+  background: linear-gradient(180deg, #b58aff, #6541b0);
+  transition: 0.3s;
+}
+
+.chart-bar:hover {
+  filter: brightness(1.3);
+}
+
+.chart-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #a6a8c2;
+  font-size: 11px;
+  margin-top: 18px;
+}
+
+.chart-note span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #a77aff;
+}
+
+/* BOOKING STATUS */
+
+.status-list {
+  display: flex;
+  flex-direction: column;
+  gap: 21px;
+  padding: 10px 0;
+}
+
+.status-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: #b5b6cb;
+  font-size: 12px;
+}
+
+.status-item strong {
+  margin-left: auto;
+  color: #ffffff;
+  font-size: 13px;
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.status-dot.pending {
+  background: #f4bb56;
+}
+
+.status-dot.approved {
+  background: #54d99a;
+}
+
+.status-dot.rejected {
+  background: #ff6f7e;
+}
+
+.status-dot.completed {
+  background: #9a7aff;
+}
+
+/* RECENT ACTIVITIES */
+
+.recent-panel {
+  margin-bottom: 25px;
+}
+
+.activity-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.activity-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 0;
+  border-bottom: 1px solid #2a2d4a;
+}
+
+.activity-item:last-child {
+  border-bottom: none;
+}
+
+.activity-icon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #292044;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.activity-info {
+  min-width: 0;
+}
+
+.activity-info h4 {
+  font-size: 12px;
+  margin: 0 0 5px;
+}
+
+.activity-info p {
+  font-size: 11px;
+  color: #9295b0;
+  margin: 0;
+}
+
+.activity-time {
+  margin-left: auto;
+  color: #8589a7;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+/* FOOTER */
+
+.admin-dashboard-footer {
+  padding: 15px 0;
+  text-align: center;
+  color: #777b9b;
+  font-size: 11px;
+  border-top: 1px solid #29294a;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1100px) {
+
+  .admin-sidebar {
+    width: 225px;
+    min-width: 225px;
+  }
+
+  .admin-main {
+    padding: 25px 20px;
+  }
+
+  .admin-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+@media (max-width: 800px) {
+
+  .admin-dashboard {
+    flex-direction: column;
+  }
+
+  .admin-sidebar {
+    width: 100%;
+    min-width: 0;
+    min-height: auto;
+    padding: 18px;
+  }
+
+  .dashboard-logo {
+    margin: 5px 0 20px;
+  }
+
+  .sidebar-menu {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sidebar-bottom {
+    margin-top: 20px;
+  }
+
+  .dashboard-content-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-main {
+    padding: 20px;
+  }
+
+}
+
+@media (max-width: 500px) {
+
+  .admin-stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-welcome {
+    padding: 20px;
+  }
+
+  .admin-welcome h1 {
+    font-size: 20px;
+  }
+
+  .welcome-icon {
+    font-size: 40px;
+    margin-right: 0;
+  }
+
+  .admin-topbar h2 {
+    font-size: 18px;
+  }
+
+  .sidebar-menu {
+    grid-template-columns: 1fr;
+  }
+
+  .activity-item {
+    flex-wrap: wrap;
+  }
+
+  .activity-time {
+    width: 100%;
+    margin-left: 54px;
+  }
+
+  .dashboard-panel {
+    padding: 16px;
+  }
+
+}
+/* FIX: Make dashboard text visible on the dark background */
+
+.admin-dashboard {
+  color: #f5f0ff;
+}
+
+.admin-main {
+  color: #f5f0ff;
+}
+
+.admin-main h1,
+.admin-main h2,
+.admin-main h3,
+.admin-main h4,
+.admin-main p,
+.admin-main span,
+.admin-main label {
+  color: inherit;
+}
+
+/* Main headings */
+.admin-topbar h2,
+.admin-welcome h1,
+.panel-heading h3 {
+  color: #ffffff;
+}
+
+/* Descriptions and secondary text */
+.admin-topbar p,
+.admin-welcome span,
+.panel-heading p,
+.chart-note,
+.activity-info p,
+.activity-time {
+  color: #c5b8dc;
+}
+
+/* Sidebar text */
+.admin-sidebar {
+  color: #f5f0ff;
+}
+
+.sidebar-heading {
+  color: #a995c9;
+}
+
+.sidebar-item {
+  color: #e8ddff;
+}
+
+/* Stat cards */
+.admin-stat-card,
+.admin-stat-card h2,
+.admin-stat-card p,
+.admin-stat-card span {
+  color: #ffffff;
+}
+
+/* Booking and activity sections */
+.status-item,
+.status-item strong,
+.activity-info h4 {
+  color: #f5f0ff;
+}
+
+/* Footer */
+.admin-dashboard-footer {
+  color: #a995c9;
+}

@@ -2,27 +2,36 @@
 import { useState } from 'react';
 
 import Landing from './landing';
-
 import Login from './login';
-
 import SignUp from './signup';
 
 import AdminLogin from './Admin/AdminLogin';
+import AdminDashboard from './Admin/AdminDashboard';
 
 function App() {
-
   const [page, setPage] = useState('home');
 
-  // Admin Login Page
+  // Admin Login
   if (page === 'admin-login') {
     return (
       <AdminLogin
         onBack={() => setPage('home')}
+        onLogin={() => setPage('admin-dashboard')}
       />
     );
   }
 
-  // Login Page
+  // Admin Dashboard
+  if (page === 'admin-dashboard') {
+    return (
+      <AdminDashboard
+        onNavigate={(nextPage) => setPage(nextPage)}
+        onLogout={() => setPage('admin-login')}
+      />
+    );
+  }
+
+  // User Login
   if (page === 'login') {
     return (
       <Login
@@ -32,7 +41,7 @@ function App() {
     );
   }
 
-  // SignUp Page
+  // User SignUp
   if (page === 'signup') {
     return (
       <SignUp
@@ -49,7 +58,6 @@ function App() {
       onAdminLogin={() => setPage('admin-login')}
     />
   );
-
 }
 
 export default App;
