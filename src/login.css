@@ -1,28 +1,80 @@
 
-/* Login Page - Midnight Galaxy Theme */
+/* =====================================
+   CELEBBRIDGE LOGIN PAGE
+   FULL SCREEN - MIDNIGHT GALAXY THEME
+===================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+/* GLOBAL RESET */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #090B20;
+}
+
+/* =====================================
+   FULL SCREEN BACKGROUND
+===================================== */
 
 .login-container {
+  width: 100%;
   min-height: 100vh;
+  min-height: 100dvh;
+
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 20px;
+
+  padding: 30px 20px;
+
+  position: relative;
+  overflow-x: hidden;
 
   background:
-    radial-gradient(ellipse at 15% 15%, #34205F 0%, transparent 40%),
-    radial-gradient(ellipse at 85% 85%, #512B78 0%, transparent 40%),
-    #090B20;
+    radial-gradient(
+      ellipse at 15% 15%,
+      #34205F 0%,
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 85% 85%,
+      #512B78 0%,
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 50% 50%,
+      #160D2B 0%,
+      #090B20 75%
+    );
 
-  font-family: 'DM Sans', sans-serif;
-  color: white;
+  color: #FFFFFF;
 }
 
-/* Login Box */
+/* =====================================
+   LOGIN CARD
+===================================== */
 
 .login-box {
-  width: 350px;
-  max-width: 100%;
-  padding: 40px;
+  width: 100%;
+  max-width: 440px;
+
+  padding: 42px 38px;
+
   text-align: center;
 
   background: linear-gradient(
@@ -33,89 +85,110 @@
   );
 
   border: 1px solid #9B64C5;
-  border-radius: 18px;
+  border-radius: 22px;
 
   box-shadow:
-    0 0 25px rgba(212, 91, 206, 0.15),
-    0 20px 60px rgba(0, 0, 0, 0.4);
+    0 20px 60px rgba(0, 0, 0, 0.4),
+    0 0 30px rgba(212, 91, 206, 0.12);
 
-  overflow: visible;
+  position: relative;
+  z-index: 1;
 }
 
-/* CelebBridge Logo */
+/* =====================================
+   LOGO
+===================================== */
 
 .login-box h1 {
   font-family: 'Space Grotesk', sans-serif;
+
   font-size: 36px;
   font-weight: 700;
-  line-height: 1.4;
-  padding-bottom: 5px;
-  overflow: visible;
 
-  background: linear-gradient(
-    90deg,
-    #FFFFFF,
-    #D45BCE,
-    #F1DDF5
-  );
+  color: #FFFFFF;
 
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  margin-bottom: 27px;
+  letter-spacing: -1px;
 }
 
 .login-box h1 span {
   color: #D45BCE;
-  -webkit-text-fill-color: #D45BCE;
 }
 
-/* Login Heading */
+/* =====================================
+   WELCOME TEXT
+===================================== */
+
+.login-box > p:first-of-type {
+  color: #E5D8F0;
+  font-size: 17px;
+
+  margin-bottom: 5px;
+}
 
 .login-box h2 {
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 22px;
-  margin-bottom: 25px;
+
+  font-size: 23px;
+  font-weight: 700;
+
   color: #F0A1EA;
-  font-weight: 600;
+
+  margin-bottom: 35px;
 }
 
-.login-box p {
-  color: #E5D8F0;
-}
+/* =====================================
+   LOGIN FORM
+===================================== */
 
-/* Input Fields */
-
-.login-box input {
+.login-box form {
   width: 100%;
-  padding: 13px;
-  margin: 10px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
 
-  border: 1px solid #7541A8;
-  border-radius: 7px;
+.login-box form input {
+  width: 100%;
+  height: 49px;
+
+  padding: 0 15px;
 
   background: #090B20;
-  color: white;
+  color: #FFFFFF;
 
-  box-sizing: border-box;
+  border: 1px solid #7541A8;
+  border-radius: 9px;
+
   outline: none;
+
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+
   transition: 0.3s;
 }
 
-.login-box input:focus {
-  border-color: #D45BCE;
-  box-shadow: 0 0 10px rgba(212, 91, 206, 0.3);
-}
-
-.login-box input::placeholder {
+.login-box form input::placeholder {
   color: #BDA6D0;
 }
 
-/* Login Button */
+.login-box form input:focus {
+  border-color: #D45BCE;
 
-.login-box button {
+  box-shadow:
+    0 0 12px rgba(212, 91, 206, 0.25);
+}
+
+/* =====================================
+   LOGIN BUTTON
+===================================== */
+
+.login-box form button {
   width: 100%;
-  padding: 13px;
-  margin-top: 15px;
+  height: 51px;
+
+  border: none;
+  border-radius: 9px;
 
   background: linear-gradient(
     135deg,
@@ -124,110 +197,239 @@
   );
 
   color: #FFFFFF;
-  border: none;
-  border-radius: 7px;
-  cursor: pointer;
-  font-size: 16px;
+
+  font-size: 15px;
   font-weight: 700;
 
+  font-family: 'DM Sans', sans-serif;
+
+  cursor: pointer;
   transition: 0.3s;
 }
 
-.login-box button:hover {
+.login-box form button:hover {
   background: linear-gradient(
     135deg,
     #D45BCE,
     #7541A8
   );
 
-  transform: translateY(-3px);
-  box-shadow: 0 8px 20px rgba(212, 91, 206, 0.3);
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 8px 20px rgba(212, 91, 206, 0.25);
 }
 
-/* Links */
+/* =====================================
+   SIGNUP LINK
+===================================== */
 
-.login-box a {
+.signup-text {
+  margin-top: 25px;
+
+  color: #E5D8F0;
+
+  font-size: 13px;
+}
+
+.signup-text a {
   color: #F0A1EA;
+
+  font-weight: 700;
   text-decoration: none;
+
   transition: 0.3s;
 }
 
-.login-box a:hover {
-  color: #D45BCE;
+.signup-text a:hover {
+  color: #FFFFFF;
 }
 
-.signup-text {
-  margin: 20px 0;
-  font-size: 14px;
-  color: #E5D8F0;
-}
-
-/* Back to Home Button */
-
-.login-box .back-button {
-  width: auto;
-
-  background: transparent;
-  border: 1px solid #D45BCE;
-
-  color: #F0A1EA;
-  padding: 10px 20px;
-  margin-top: 15px;
-}
-
-.login-box .back-button:hover {
-  background: #D45BCE;
-  color: #090B20;
-  transform: translateY(-2px);
-}
-
-/* ===== ADMIN SIGN IN BAR ===== */
+/* =====================================
+   ADMIN SIGN IN BAR
+   SMALL AND SIMPLE
+===================================== */
 
 .admin-signin-bar {
-  width: 100%;
-  margin-top: 25px;
-  padding: 12px 10px;
+  width: fit-content;
+  max-width: 100%;
+
+  margin: 25px auto 0;
+  padding: 9px 15px;
 
   display: flex;
   align-items: center;
   justify-content: center;
+
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 8px;
 
-  background: rgba(117, 65, 168, 0.10);
+  background: transparent;
 
-  border: 1px solid rgba(212, 91, 206, 0.45);
+  border: 1px solid rgba(212, 91, 206, 0.55);
   border-radius: 30px;
 
   color: #E5D8F0;
-  font-size: 12px;
+  font-size: 11px;
 
-  transition: 0.3s;
+  transition: border-color 0.3s;
 }
 
 .admin-signin-bar > span:first-child {
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .admin-signin-bar button {
-  background: transparent;
-  border: none;
+  padding: 0;
+  margin: 0;
+
+  background: transparent !important;
+
+  border: none !important;
+  box-shadow: none !important;
 
   color: #F0A1EA;
 
-  font-size: 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
   font-weight: 700;
 
   cursor: pointer;
-  font-family: inherit;
+
+  transition: color 0.3s;
 }
 
-.admin-signin-bar button:hover {
+.admin-signin-bar button:hover,
+.admin-signin-bar button:focus,
+.admin-signin-bar button:active {
+  background: transparent !important;
   color: #FFFFFF;
-  text-decoration: underline;
+
+  border: none !important;
+  box-shadow: none !important;
+  outline: none;
+
+  transform: none;
 }
 
 .admin-signin-bar:hover {
+  background: transparent;
   border-color: #D45BCE;
-  background: rgba(117, 65, 168, 0.20);
+}
+
+/* =====================================
+   BACK TO HOME BUTTON
+===================================== */
+
+.back-button {
+  margin-top: 23px;
+
+  padding: 11px 22px;
+
+  background: transparent;
+
+  border: 1px solid #9B64C5;
+  border-radius: 8px;
+
+  color: #F0A1EA;
+
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.back-button:hover {
+  background: transparent;
+
+  border-color: #D45BCE;
+  color: #FFFFFF;
+
+  transform: translateY(-2px);
+}
+
+/* =====================================
+   TABLET RESPONSIVE
+===================================== */
+
+@media (max-width: 768px) {
+
+  .login-box {
+    max-width: 420px;
+    padding: 38px 30px;
+  }
+
+  .login-box h1 {
+    font-size: 33px;
+  }
+
+}
+
+/* =====================================
+   MOBILE RESPONSIVE
+===================================== */
+
+@media (max-width: 600px) {
+
+  .login-container {
+    padding: 25px 15px;
+  }
+
+  .login-box {
+    width: 100%;
+    max-width: 100%;
+
+    padding: 32px 22px;
+
+    border-radius: 17px;
+  }
+
+  .login-box h1 {
+    font-size: 29px;
+  }
+
+  .login-box h2 {
+    font-size: 21px;
+  }
+
+  .login-box > p:first-of-type {
+    font-size: 15px;
+  }
+
+  .login-box form {
+    gap: 18px;
+  }
+
+  .admin-signin-bar {
+    padding: 8px 12px;
+    gap: 6px;
+    font-size: 10px;
+  }
+
+  .admin-signin-bar button {
+    font-size: 10px;
+  }
+
+}
+
+/* =====================================
+   SMALL MOBILE
+===================================== */
+
+@media (max-width: 380px) {
+
+  .login-box {
+    padding: 28px 17px;
+  }
+
+  .login-box h1 {
+    font-size: 26px;
+  }
+
+  .login-box h2 {
+    font-size: 19px;
+  }
+
 }

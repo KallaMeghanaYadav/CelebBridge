@@ -1,6 +1,7 @@
+
 import './Landing.css';
 
-function Landing({ onJoin, onAdminLogin }) {
+function Landing({ onJoin }) {
 
   const celebrities = [
     { name: 'Alex Morgan', category: 'Actor', emoji: '🎬', color: 'pink' },
@@ -11,7 +12,7 @@ function Landing({ onJoin, onAdminLogin }) {
   return (
     <div className="app">
 
-      {/* Navigation Bar */}
+      {/* Fixed Navigation Bar */}
       <nav className="navbar">
         <a href="#home" className="logo">
           Celeb<span>Bridge.</span>
@@ -21,24 +22,16 @@ function Landing({ onJoin, onAdminLogin }) {
           <a href="#home">Home</a>
           <a href="#celebrities">Explore</a>
           <a href="#about">About</a>
+          <a href="#join">Join</a>
         </div>
 
         <div className="nav-actions">
-
-          <button
-            className="admin-nav-button"
-            onClick={onAdminLogin}
-          >
-            Admin Login
-          </button>
-
           <button
             className="nav-button"
             onClick={onJoin}
           >
             Join Now ↗
           </button>
-
         </div>
       </nav>
 
