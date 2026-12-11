@@ -7,6 +7,8 @@ import Login from './login';
 import SignUp from './signup';
 import UserDashboard from './User/UserDashboard';
 import ExploreCelebrities from './User/ExploreCelebrities';
+import CelebrityProfile from './User/CelebrityProfile';
+import BookCelebrity from './User/BookCelebrity';
 
 // Admin Pages
 import AdminLogin from './Admin/AdminLogin';
@@ -15,11 +17,9 @@ import UserManagement from './Admin/UserManagement';
 
 function App() {
   const [page, setPage] = useState('home');
-
-  // Store selected celebrity for future profile and booking pages
   const [selectedCelebrity, setSelectedCelebrity] = useState(null);
 
-  // 1. Admin Login Page
+  // Admin Login
   if (page === 'admin-login') {
     return (
       <AdminLogin
@@ -29,7 +29,7 @@ function App() {
     );
   }
 
-  // 2. Admin Dashboard Page
+  // Admin Dashboard
   if (page === 'admin-dashboard') {
     return (
       <AdminDashboard
@@ -39,7 +39,7 @@ function App() {
     );
   }
 
-  // 3. User Management Page
+  // User Management
   if (page === 'user-management') {
     return (
       <UserManagement
@@ -48,12 +48,14 @@ function App() {
     );
   }
 
-  // 4. Explore Celebrities Page
-  if (page === 'explore-celebrities') {
+  // User Dashboard
+  if (page === 'user-dashboard') {
     return (
-      <ExploreCelebrities
+      <UserDashboard
         onNavigate={(nextPage, celebrity) => {
-          setSelectedCelebrity(celebrity || null);
+          if (celebrity) {
+            setSelectedCelebrity(celebrity);
+          }
           setPage(nextPage);
         }}
         onLogout={() => setPage('login')}
@@ -61,17 +63,55 @@ function App() {
     );
   }
 
-  // 5. User Dashboard Page
-  if (page === 'user-dashboard') {
+  // Explore Celebrities
+  if (page === 'explore-celebrities') {
     return (
-      <UserDashboard
-        onNavigate={(nextPage) => setPage(nextPage)}
+      <ExploreCelebrities
+        onNavigate={(nextPage, celebrity) => {
+          if (celebrity) {
+            setSelectedCelebrity(celebrity);
+          }
+          setPage(nextPage);
+        }}
+        onBack={() => setPage('user-dashboard')}
         onLogout={() => setPage('login')}
       />
     );
   }
 
-  // 6. User Login Page
+  // Celebrity Profile
+  if (
+    page === 'celebrity-profile' ||
+    page === 'celebrityProfile'
+  ) {
+    return (
+      <CelebrityProfile
+        celebrity={selectedCelebrity}
+        onBack={() => setPage('explore-celebrities')}
+        onBook={(celebrity) => {
+          if (celebrity) {
+            setSelectedCelebrity(celebrity);
+          }
+          setPage('book-celebrity');
+        }}
+      />
+    );
+  }
+
+  // Book Celebrity
+  if (
+    page === 'book-celebrity' ||
+    page === 'booking'
+  ) {
+    return (
+      <BookCelebrity
+        celebrity={selectedCelebrity}
+        onBack={() => setPage('explore-celebrities')}
+      />
+    );
+  }
+
+  // User Login
   if (page === 'login') {
     return (
       <Login
@@ -83,7 +123,7 @@ function App() {
     );
   }
 
-  // 7. User Signup Page
+  // User Signup
   if (page === 'signup') {
     return (
       <SignUp
@@ -93,7 +133,7 @@ function App() {
     );
   }
 
-  // 8. Landing Page
+  // Landing Page
   return (
     <Landing
       onJoin={() => setPage('login')}

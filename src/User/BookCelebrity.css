@@ -1,0 +1,367 @@
+
+/* =====================================
+   BOOK CELEBRITY - MIDNIGHT GALAXY
+===================================== */
+
+.booking-page {
+  min-height: 100vh;
+  padding: 30px 5%;
+  box-sizing: border-box;
+  color: #f5efff;
+  background:
+    radial-gradient(ellipse at 10% 15%, rgba(105, 67, 177, 0.25), transparent 40%),
+    radial-gradient(ellipse at 90% 80%, rgba(76, 51, 145, 0.22), transparent 40%),
+    linear-gradient(135deg, #090b1e, #15132d, #211438);
+}
+
+/* HEADER */
+
+.booking-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 35px;
+}
+
+.booking-header p {
+  color: #c5a8f5;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+.booking-back-btn {
+  padding: 10px 18px;
+  border: 1px solid #7950b5;
+  border-radius: 25px;
+  background: #211a3e;
+  color: white;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.booking-back-btn:hover {
+  background: #7542b8;
+}
+
+/* PAGE TITLE */
+
+.booking-title {
+  text-align: center;
+  margin: 35px 0;
+}
+
+.booking-title span {
+  color: #b58aff;
+  letter-spacing: 2px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.booking-title h1 {
+  font-size: 36px;
+  color: white;
+  margin: 12px 0;
+}
+
+.booking-title p {
+  color: #bdb5d1;
+  font-size: 15px;
+}
+
+/* MAIN LAYOUT */
+
+.booking-layout {
+  display: grid;
+  grid-template-columns: 0.8fr 1.5fr;
+  gap: 30px;
+  max-width: 1150px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+/* SELECTED CELEBRITY */
+
+.selected-celebrity-card {
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid rgba(163, 119, 221, 0.3);
+  background: linear-gradient(145deg, #201b3b, #15172f);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.booking-celebrity-image {
+  height: 340px;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #302052, #15152f);
+}
+
+.booking-celebrity-image img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+  display: block;
+}
+
+.booking-celebrity-image span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 80px;
+  font-weight: 800;
+  color: #d6b4ff;
+}
+
+.booking-celebrity-info {
+  padding: 23px;
+}
+
+.booking-celebrity-info span {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  color: #bb86fc;
+  font-weight: 700;
+}
+
+.booking-celebrity-info h2 {
+  color: white;
+  font-size: 24px;
+  margin: 12px 0;
+}
+
+.booking-celebrity-info p {
+  color: #bdb5d1;
+  font-size: 14px;
+}
+
+/* BOOKING FORM */
+
+.booking-form-card {
+  padding: 30px;
+  border-radius: 18px;
+  border: 1px solid rgba(163, 119, 221, 0.3);
+  background: linear-gradient(145deg, #201b3b, #15172f);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.booking-form-card h2 {
+  color: white;
+  font-size: 25px;
+  margin: 0 0 8px;
+}
+
+.booking-form-subtitle {
+  color: #bdb5d1;
+  font-size: 14px;
+  margin-bottom: 25px;
+}
+
+/* FORM GRID */
+
+.booking-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.booking-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.booking-field label {
+  color: #e3d4fa;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.booking-field input,
+.booking-field select,
+.booking-field textarea {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid #493967;
+  border-radius: 9px;
+  outline: none;
+  background: #11132b;
+  color: white;
+  font-size: 14px;
+  font-family: inherit;
+  transition: 0.3s;
+}
+
+.booking-field input:focus,
+.booking-field select:focus,
+.booking-field textarea:focus {
+  border-color: #a66be8;
+  box-shadow: 0 0 12px rgba(166, 94, 229, 0.15);
+}
+
+.booking-field input::placeholder,
+.booking-field textarea::placeholder {
+  color: #9688b0;
+}
+
+.booking-field select option {
+  background: #17152e;
+  color: white;
+}
+
+.booking-field input[type="date"],
+.booking-field input[type="time"] {
+  color-scheme: dark;
+}
+
+.booking-field textarea {
+  resize: vertical;
+  min-height: 110px;
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+/* SUBMIT BUTTON */
+
+.submit-booking-btn {
+  width: 100%;
+  margin-top: 25px;
+  padding: 15px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #7542b8, #a65ee5);
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.submit-booking-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(166, 94, 229, 0.3);
+}
+
+.booking-note {
+  margin-top: 15px;
+  color: #a99abd;
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* SUCCESS MESSAGE */
+
+.booking-success,
+.booking-message {
+  max-width: 600px;
+  margin: 90px auto;
+  padding: 45px 30px;
+  text-align: center;
+  border: 1px solid rgba(163, 119, 221, 0.3);
+  border-radius: 20px;
+  background: linear-gradient(145deg, #201b3b, #15172f);
+}
+
+.success-icon {
+  width: 70px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  background: #7542b8;
+  color: white;
+  font-size: 35px;
+}
+
+.booking-success h1,
+.booking-message h2 {
+  color: white;
+}
+
+.booking-success p,
+.booking-message p {
+  color: #c4b4df;
+  line-height: 1.7;
+}
+
+.booking-success button,
+.booking-message button {
+  margin-top: 20px;
+  padding: 12px 22px;
+  border: none;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #7542b8, #a65ee5);
+  color: white;
+  cursor: pointer;
+}
+
+/* TABLET */
+
+@media (max-width: 850px) {
+  .booking-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .selected-celebrity-card {
+    max-width: 450px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .booking-celebrity-image {
+    height: 350px;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 550px) {
+  .booking-page {
+    padding: 20px 15px;
+  }
+
+  .booking-header {
+    margin-bottom: 25px;
+  }
+
+  .booking-header p {
+    font-size: 12px;
+  }
+
+  .booking-title h1 {
+    font-size: 27px;
+  }
+
+  .booking-title p {
+    font-size: 13px;
+  }
+
+  .booking-form-card {
+    padding: 20px 15px;
+  }
+
+  .booking-form-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .full-width {
+    grid-column: auto;
+  }
+
+  .booking-celebrity-image {
+    height: 280px;
+  }
+}

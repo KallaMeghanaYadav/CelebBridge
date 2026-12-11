@@ -4,44 +4,66 @@ import "./UserDashboard.css";
 
 function UserDashboard({ onNavigate, onLogout }) {
 
+  // Telugu Celebrity Details
   const celebrities = [
     {
-      name: "Alex Morgan",
-      category: "Actor",
+      id: 1,
+      name: "Allu Arjun",
+      category: "Telugu Actor",
       emoji: "🎬",
       color: "pink",
-      description: "Connect with your favourite actor."
+      image: "https://placehold.co/400x500?text=Allu+Arjun",
+      location: "Hyderabad, India",
+      price: "Contact for pricing",
+      rating: "Not listed",
+      experience: "Film Actor",
+      availability: "Contact for availability",
+      description: "The stylish star of Telugu cinema."
     },
     {
-      name: "Sophia Lee",
-      category: "Singer",
-      emoji: "🎤",
+      id: 2,
+      name: "Ram Charan",
+      category: "Telugu Actor",
+      emoji: "⭐",
       color: "purple",
-      description: "Make your special moments musical."
+      image: "https://placehold.co/400x500?text=Ram+Charan",
+      location: "Hyderabad, India",
+      price: "Contact for pricing",
+      rating: "Not listed",
+      experience: "Film Actor",
+      availability: "Contact for availability",
+      description: "A celebrated star of Telugu cinema."
     },
     {
-      name: "Ryan Carter",
-      category: "Content Creator",
-      emoji: "✨",
+      id: 3,
+      name: "Jr NTR",
+      category: "Telugu Actor",
+      emoji: "🎥",
       color: "blue",
-      description: "Collaborate with popular creators."
+      image: "https://placehold.co/400x500?text=Jr+NTR",
+      location: "Hyderabad, India",
+      price: "Contact for pricing",
+      rating: "Not listed",
+      experience: "Film Actor",
+      availability: "Contact for availability",
+      description: "A talented actor known for powerful performances."
     }
   ];
 
   const bookings = [
     {
-      name: "Sophia Lee",
+      name: "Allu Arjun",
       event: "Birthday Celebration",
       date: "20 December 2026",
       status: "Confirmed",
-      emoji: "🎤"
+      emoji: "🎬"
     },
     {
-      name: "Alex Morgan",
+      name: "Ram Charan",
       event: "Special Appearance",
       date: "28 December 2026",
       status: "Pending",
-      emoji: "🎬"
+      emoji: "⭐"
     }
   ];
 
@@ -49,13 +71,13 @@ function UserDashboard({ onNavigate, onLogout }) {
     {
       icon: "📅",
       title: "Booking request submitted",
-      detail: "Your request for Alex Morgan is awaiting confirmation.",
+      detail: "Your request is awaiting confirmation.",
       time: "Today"
     },
     {
       icon: "✅",
       title: "Booking confirmed",
-      detail: "Your booking with Sophia Lee was confirmed.",
+      detail: "Your celebrity booking was confirmed.",
       time: "Yesterday"
     },
     {
@@ -66,9 +88,9 @@ function UserDashboard({ onNavigate, onLogout }) {
     }
   ];
 
-  const handleNavigation = (page) => {
+  const handleNavigation = (page, celebrity = null) => {
     if (onNavigate) {
-      onNavigate(page);
+      onNavigate(page, celebrity);
     }
   };
 
@@ -105,6 +127,14 @@ function UserDashboard({ onNavigate, onLogout }) {
 
           <button
             className="user-menu-item"
+            onClick={() => handleNavigation("celebrityProfile")}
+          >
+            <span>🌟</span>
+            Celebrity Profile
+          </button>
+
+          <button
+            className="user-menu-item"
             onClick={() => handleNavigation("my-bookings")}
           >
             <span>📅</span>
@@ -137,6 +167,7 @@ function UserDashboard({ onNavigate, onLogout }) {
 
         </nav>
 
+        {/* Sidebar Profile */}
         <div className="user-sidebar-bottom">
 
           <div className="user-sidebar-profile">
@@ -166,7 +197,9 @@ function UserDashboard({ onNavigate, onLogout }) {
         <header className="user-topbar">
 
           <div>
-            <p className="user-topbar-label">USER PORTAL / DASHBOARD</p>
+            <p className="user-topbar-label">
+              USER PORTAL / DASHBOARD
+            </p>
             <h2>Dashboard Overview</h2>
           </div>
 
@@ -196,12 +229,13 @@ function UserDashboard({ onNavigate, onLogout }) {
         <section className="user-welcome-banner">
 
           <div className="user-welcome-text">
+
             <p>WELCOME TO CELEBBRIDGE ✨</p>
 
             <h1>Hello, John! 👋</h1>
 
             <h3>
-              Your favourite stars are just one connection away.
+              Your favourite Telugu stars are just one connection away.
             </h3>
 
             <p className="user-welcome-description">
@@ -215,6 +249,7 @@ function UserDashboard({ onNavigate, onLogout }) {
             >
               Explore Celebrities ↗
             </button>
+
           </div>
 
           <div className="user-welcome-decoration">
@@ -249,13 +284,14 @@ function UserDashboard({ onNavigate, onLogout }) {
 
         </section>
 
-        {/* Featured Celebrities */}
+        {/* Featured Telugu Celebrities */}
         <section className="user-section">
 
           <div className="user-section-heading">
+
             <div>
-              <h2>Discover Your Stars ⭐</h2>
-              <p>Explore popular celebrities on CelebBridge.</p>
+              <h2>Popular Telugu Stars ⭐</h2>
+              <p>Explore your favourite Telugu film celebrities.</p>
             </div>
 
             <button
@@ -264,6 +300,7 @@ function UserDashboard({ onNavigate, onLogout }) {
             >
               View All →
             </button>
+
           </div>
 
           <div className="featured-celebrity-grid">
@@ -272,7 +309,7 @@ function UserDashboard({ onNavigate, onLogout }) {
 
               <div
                 className={`featured-celebrity-card ${celebrity.color}`}
-                key={celebrity.name}
+                key={celebrity.id}
               >
 
                 <div className="celebrity-card-icon">
@@ -288,9 +325,11 @@ function UserDashboard({ onNavigate, onLogout }) {
                 <p>{celebrity.description}</p>
 
                 <button
-                  onClick={() => handleNavigation("explore-celebrities")}
+                  onClick={() =>
+                    handleNavigation("celebrityProfile", celebrity)
+                  }
                 >
-                  Explore Profile ↗
+                  View Profile ↗
                 </button>
 
               </div>
@@ -308,6 +347,7 @@ function UserDashboard({ onNavigate, onLogout }) {
           <div className="user-content-panel">
 
             <div className="user-section-heading">
+
               <div>
                 <h2>Upcoming Bookings</h2>
                 <p>Your scheduled celebrity experiences.</p>
@@ -319,13 +359,17 @@ function UserDashboard({ onNavigate, onLogout }) {
               >
                 View All →
               </button>
+
             </div>
 
             <div className="upcoming-booking-list">
 
               {bookings.map((booking, index) => (
 
-                <div className="upcoming-booking-item" key={index}>
+                <div
+                  className="upcoming-booking-item"
+                  key={index}
+                >
 
                   <div className="booking-celebrity-icon">
                     {booking.emoji}
@@ -365,7 +409,10 @@ function UserDashboard({ onNavigate, onLogout }) {
 
               {activities.map((activity, index) => (
 
-                <div className="user-activity-item" key={index}>
+                <div
+                  className="user-activity-item"
+                  key={index}
+                >
 
                   <div className="user-activity-icon">
                     {activity.icon}
