@@ -1,10 +1,12 @@
 
 import { useState } from 'react';
 
+// User Pages
 import Landing from './landing';
 import Login from './login';
 import SignUp from './signup';
 
+// Admin Pages
 import AdminLogin from './Admin/AdminLogin';
 import AdminDashboard from './Admin/AdminDashboard';
 import UserManagement from './Admin/UserManagement';
@@ -12,7 +14,7 @@ import UserManagement from './Admin/UserManagement';
 function App() {
   const [page, setPage] = useState('home');
 
-  // Admin Login Page
+  // 1. Admin Login Page
   if (page === 'admin-login') {
     return (
       <AdminLogin
@@ -22,7 +24,7 @@ function App() {
     );
   }
 
-  // Admin Dashboard Page
+  // 2. Admin Dashboard Page
   if (page === 'admin-dashboard') {
     return (
       <AdminDashboard
@@ -32,7 +34,7 @@ function App() {
     );
   }
 
-  // User Management Page
+  // 3. User Management Page
   if (page === 'user-management') {
     return (
       <UserManagement
@@ -41,17 +43,21 @@ function App() {
     );
   }
 
-  // User Login Page
-  if (page === 'login') {
-    return (
-      <Login
-        onBack={() => setPage('home')}
-        onSignUp={() => setPage('signup')}
-      />
-    );
+
+
+  // 5. User Login Page
+if (page === 'login') {
+  return (
+    <Login
+      onBack={() => setPage('home')}
+      onSignUp={() => setPage('signup')}
+      onAdminLogin={() => setPage('admin-login')}
+    />
+  );
+
   }
 
-  // User Signup Page
+  // 6. User Signup Page
   if (page === 'signup') {
     return (
       <SignUp
@@ -61,7 +67,7 @@ function App() {
     );
   }
 
-  // Landing Page
+  // 7. Landing Page
   return (
     <Landing
       onJoin={() => setPage('login')}

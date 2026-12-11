@@ -2,7 +2,7 @@
 import React from 'react';
 import './Login.css';
 
-function Login({ onBack, onSignUp }) {
+function Login({ onBack, onSignUp, onAdminLogin }) {
   return (
     <div className="login-container">
 
@@ -36,6 +36,8 @@ function Login({ onBack, onSignUp }) {
 
         </form>
 
+        {/* SIGN UP SECTION */}
+
         <p className="signup-text">
           Don't have an account?{' '}
           <a
@@ -48,6 +50,25 @@ function Login({ onBack, onSignUp }) {
             Sign Up
           </a>
         </p>
+
+        {/* ADMIN LOGIN BAR - NEW CODE */}
+
+        <div className="admin-signin-bar">
+
+          <span>🛡️</span>
+
+          <span>Are you CelebBridge Admin?</span>
+
+          <button
+            type="button"
+            onClick={onAdminLogin}
+          >
+            Admin Sign In
+          </button>
+
+        </div>
+
+        {/* BACK TO HOME */}
 
         <button
           type="button"

@@ -180,3 +180,54 @@
   color: #090B20;
   transform: translateY(-2px);
 }
+
+/* ===== ADMIN SIGN IN BAR ===== */
+
+.admin-signin-bar {
+  width: 100%;
+  margin-top: 25px;
+  padding: 12px 10px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px;
+
+  background: rgba(117, 65, 168, 0.10);
+
+  border: 1px solid rgba(212, 91, 206, 0.45);
+  border-radius: 30px;
+
+  color: #E5D8F0;
+  font-size: 12px;
+
+  transition: 0.3s;
+}
+
+.admin-signin-bar > span:first-child {
+  font-size: 15px;
+}
+
+.admin-signin-bar button {
+  background: transparent;
+  border: none;
+
+  color: #F0A1EA;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.admin-signin-bar button:hover {
+  color: #FFFFFF;
+  text-decoration: underline;
+}
+
+.admin-signin-bar:hover {
+  border-color: #D45BCE;
+  background: rgba(117, 65, 168, 0.20);
+}
