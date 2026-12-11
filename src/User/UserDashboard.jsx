@@ -1,0 +1,401 @@
+
+import React from "react";
+import "./UserDashboard.css";
+
+function UserDashboard({ onNavigate, onLogout }) {
+
+  const celebrities = [
+    {
+      name: "Alex Morgan",
+      category: "Actor",
+      emoji: "🎬",
+      color: "pink",
+      description: "Connect with your favourite actor."
+    },
+    {
+      name: "Sophia Lee",
+      category: "Singer",
+      emoji: "🎤",
+      color: "purple",
+      description: "Make your special moments musical."
+    },
+    {
+      name: "Ryan Carter",
+      category: "Content Creator",
+      emoji: "✨",
+      color: "blue",
+      description: "Collaborate with popular creators."
+    }
+  ];
+
+  const bookings = [
+    {
+      name: "Sophia Lee",
+      event: "Birthday Celebration",
+      date: "20 December 2026",
+      status: "Confirmed",
+      emoji: "🎤"
+    },
+    {
+      name: "Alex Morgan",
+      event: "Special Appearance",
+      date: "28 December 2026",
+      status: "Pending",
+      emoji: "🎬"
+    }
+  ];
+
+  const activities = [
+    {
+      icon: "📅",
+      title: "Booking request submitted",
+      detail: "Your request for Alex Morgan is awaiting confirmation.",
+      time: "Today"
+    },
+    {
+      icon: "✅",
+      title: "Booking confirmed",
+      detail: "Your booking with Sophia Lee was confirmed.",
+      time: "Yesterday"
+    },
+    {
+      icon: "🔔",
+      title: "Welcome to CelebBridge",
+      detail: "Explore celebrities and make memorable connections.",
+      time: "Recently"
+    }
+  ];
+
+  const handleNavigation = (page) => {
+    if (onNavigate) {
+      onNavigate(page);
+    }
+  };
+
+  return (
+    <div className="user-dashboard">
+
+      {/* Sidebar */}
+      <aside className="user-sidebar">
+
+        <div className="user-dashboard-logo">
+          Celeb<span>Bridge.</span>
+          <small>USER PORTAL</small>
+        </div>
+
+        <p className="user-sidebar-heading">MAIN MENU</p>
+
+        <nav className="user-sidebar-menu">
+
+          <button
+            className="user-menu-item active"
+            onClick={() => handleNavigation("user-dashboard")}
+          >
+            <span>▦</span>
+            Dashboard
+          </button>
+
+          <button
+            className="user-menu-item"
+            onClick={() => handleNavigation("explore-celebrities")}
+          >
+            <span>⭐</span>
+            Explore Celebrities
+          </button>
+
+          <button
+            className="user-menu-item"
+            onClick={() => handleNavigation("my-bookings")}
+          >
+            <span>📅</span>
+            My Bookings
+          </button>
+
+          <button
+            className="user-menu-item"
+            onClick={() => handleNavigation("notifications")}
+          >
+            <span>🔔</span>
+            Notifications
+          </button>
+
+          <button
+            className="user-menu-item"
+            onClick={() => handleNavigation("user-profile")}
+          >
+            <span>👤</span>
+            My Profile
+          </button>
+
+          <button
+            className="user-menu-item"
+            onClick={() => handleNavigation("user-settings")}
+          >
+            <span>⚙️</span>
+            Settings
+          </button>
+
+        </nav>
+
+        <div className="user-sidebar-bottom">
+
+          <div className="user-sidebar-profile">
+            <div className="user-avatar">U</div>
+
+            <div>
+              <h4>John Doe</h4>
+              <p>Member Account</p>
+            </div>
+          </div>
+
+          <button
+            className="user-logout-button"
+            onClick={onLogout}
+          >
+            ↪ Logout
+          </button>
+
+        </div>
+
+      </aside>
+
+      {/* Main Content */}
+      <main className="user-main-content">
+
+        {/* Topbar */}
+        <header className="user-topbar">
+
+          <div>
+            <p className="user-topbar-label">USER PORTAL / DASHBOARD</p>
+            <h2>Dashboard Overview</h2>
+          </div>
+
+          <div className="user-topbar-actions">
+
+            <button
+              className="user-notification-button"
+              onClick={() => handleNavigation("notifications")}
+              title="Notifications"
+            >
+              🔔
+              <span></span>
+            </button>
+
+            <div className="user-topbar-avatar">U</div>
+
+            <div className="user-topbar-name">
+              <strong>John Doe</strong>
+              <small>Member</small>
+            </div>
+
+          </div>
+
+        </header>
+
+        {/* Welcome Banner */}
+        <section className="user-welcome-banner">
+
+          <div className="user-welcome-text">
+            <p>WELCOME TO CELEBBRIDGE ✨</p>
+
+            <h1>Hello, John! 👋</h1>
+
+            <h3>
+              Your favourite stars are just one connection away.
+            </h3>
+
+            <p className="user-welcome-description">
+              Discover celebrities, send booking requests and create
+              unforgettable experiences.
+            </p>
+
+            <button
+              className="user-explore-button"
+              onClick={() => handleNavigation("explore-celebrities")}
+            >
+              Explore Celebrities ↗
+            </button>
+          </div>
+
+          <div className="user-welcome-decoration">
+            🌌
+          </div>
+
+        </section>
+
+        {/* Statistics */}
+        <section className="user-overview-stats">
+
+          <div className="user-overview-card purple">
+            <div className="user-overview-icon">📅</div>
+            <p>Total Bookings</p>
+            <h2>08</h2>
+            <span>Your booking history</span>
+          </div>
+
+          <div className="user-overview-card pink">
+            <div className="user-overview-icon">✅</div>
+            <p>Confirmed Bookings</p>
+            <h2>05</h2>
+            <span>Successfully confirmed</span>
+          </div>
+
+          <div className="user-overview-card blue">
+            <div className="user-overview-icon">⏳</div>
+            <p>Pending Requests</p>
+            <h2>03</h2>
+            <span>Waiting for confirmation</span>
+          </div>
+
+        </section>
+
+        {/* Featured Celebrities */}
+        <section className="user-section">
+
+          <div className="user-section-heading">
+            <div>
+              <h2>Discover Your Stars ⭐</h2>
+              <p>Explore popular celebrities on CelebBridge.</p>
+            </div>
+
+            <button
+              className="user-view-all"
+              onClick={() => handleNavigation("explore-celebrities")}
+            >
+              View All →
+            </button>
+          </div>
+
+          <div className="featured-celebrity-grid">
+
+            {celebrities.map((celebrity) => (
+
+              <div
+                className={`featured-celebrity-card ${celebrity.color}`}
+                key={celebrity.name}
+              >
+
+                <div className="celebrity-card-icon">
+                  {celebrity.emoji}
+                </div>
+
+                <h3>{celebrity.name}</h3>
+
+                <span className="celebrity-category">
+                  {celebrity.category}
+                </span>
+
+                <p>{celebrity.description}</p>
+
+                <button
+                  onClick={() => handleNavigation("explore-celebrities")}
+                >
+                  Explore Profile ↗
+                </button>
+
+              </div>
+
+            ))}
+
+          </div>
+
+        </section>
+
+        {/* Bottom Content */}
+        <section className="user-dashboard-bottom">
+
+          {/* Upcoming Bookings */}
+          <div className="user-content-panel">
+
+            <div className="user-section-heading">
+              <div>
+                <h2>Upcoming Bookings</h2>
+                <p>Your scheduled celebrity experiences.</p>
+              </div>
+
+              <button
+                className="user-view-all"
+                onClick={() => handleNavigation("my-bookings")}
+              >
+                View All →
+              </button>
+            </div>
+
+            <div className="upcoming-booking-list">
+
+              {bookings.map((booking, index) => (
+
+                <div className="upcoming-booking-item" key={index}>
+
+                  <div className="booking-celebrity-icon">
+                    {booking.emoji}
+                  </div>
+
+                  <div className="booking-details">
+                    <h4>{booking.name}</h4>
+                    <p>{booking.event}</p>
+                    <small>📅 {booking.date}</small>
+                  </div>
+
+                  <span
+                    className={`booking-status ${booking.status.toLowerCase()}`}
+                  >
+                    {booking.status}
+                  </span>
+
+                </div>
+
+              ))}
+
+            </div>
+
+          </div>
+
+          {/* Recent Activity */}
+          <div className="user-content-panel">
+
+            <div className="user-section-heading">
+              <div>
+                <h2>Recent Activity</h2>
+                <p>Your latest account updates.</p>
+              </div>
+            </div>
+
+            <div className="user-activity-list">
+
+              {activities.map((activity, index) => (
+
+                <div className="user-activity-item" key={index}>
+
+                  <div className="user-activity-icon">
+                    {activity.icon}
+                  </div>
+
+                  <div>
+                    <h4>{activity.title}</h4>
+                    <p>{activity.detail}</p>
+                    <small>{activity.time}</small>
+                  </div>
+
+                </div>
+
+              ))}
+
+            </div>
+
+          </div>
+
+        </section>
+
+        {/* Footer */}
+        <footer className="user-dashboard-footer">
+          © 2026 CelebBridge. All Rights Reserved.
+        </footer>
+
+      </main>
+
+    </div>
+  );
+}
+
+export default UserDashboard;

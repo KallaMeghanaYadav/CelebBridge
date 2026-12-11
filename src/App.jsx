@@ -5,6 +5,8 @@ import { useState } from 'react';
 import Landing from './landing';
 import Login from './login';
 import SignUp from './signup';
+import UserDashboard from './User/UserDashboard';
+import ExploreCelebrities from './User/ExploreCelebrities';
 
 // Admin Pages
 import AdminLogin from './Admin/AdminLogin';
@@ -13,6 +15,9 @@ import UserManagement from './Admin/UserManagement';
 
 function App() {
   const [page, setPage] = useState('home');
+
+  // Store selected celebrity for future profile and booking pages
+  const [selectedCelebrity, setSelectedCelebrity] = useState(null);
 
   // 1. Admin Login Page
   if (page === 'admin-login') {
@@ -43,21 +48,42 @@ function App() {
     );
   }
 
-
-
-  // 5. User Login Page
-if (page === 'login') {
-  return (
-    <Login
-      onBack={() => setPage('home')}
-      onSignUp={() => setPage('signup')}
-      onAdminLogin={() => setPage('admin-login')}
-    />
-  );
-
+  // 4. Explore Celebrities Page
+  if (page === 'explore-celebrities') {
+    return (
+      <ExploreCelebrities
+        onNavigate={(nextPage, celebrity) => {
+          setSelectedCelebrity(celebrity || null);
+          setPage(nextPage);
+        }}
+        onLogout={() => setPage('login')}
+      />
+    );
   }
 
-  // 6. User Signup Page
+  // 5. User Dashboard Page
+  if (page === 'user-dashboard') {
+    return (
+      <UserDashboard
+        onNavigate={(nextPage) => setPage(nextPage)}
+        onLogout={() => setPage('login')}
+      />
+    );
+  }
+
+  // 6. User Login Page
+  if (page === 'login') {
+    return (
+      <Login
+        onBack={() => setPage('home')}
+        onSignUp={() => setPage('signup')}
+        onAdminLogin={() => setPage('admin-login')}
+        onLogin={() => setPage('user-dashboard')}
+      />
+    );
+  }
+
+  // 7. User Signup Page
   if (page === 'signup') {
     return (
       <SignUp
@@ -67,7 +93,7 @@ if (page === 'login') {
     );
   }
 
-  // 7. Landing Page
+  // 8. Landing Page
   return (
     <Landing
       onJoin={() => setPage('login')}

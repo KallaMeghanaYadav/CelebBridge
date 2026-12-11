@@ -1,0 +1,517 @@
+
+/* =========================================
+   EXPLORE CELEBRITIES
+   MIDNIGHT GALAXY THEME
+========================================= */
+
+/* MAIN PAGE */
+
+.explore-page {
+  min-height: 100vh;
+  width: 100%;
+  padding: 35px 5%;
+  box-sizing: border-box;
+  color: #f5efff;
+  overflow-x: hidden;
+
+  background:
+    radial-gradient(
+      ellipse at 12% 15%,
+      rgba(105, 67, 177, 0.28),
+      transparent 38%
+    ),
+    radial-gradient(
+      ellipse at 90% 75%,
+      rgba(76, 51, 145, 0.25),
+      transparent 40%
+    ),
+    radial-gradient(
+      ellipse at 50% 100%,
+      rgba(100, 54, 143, 0.16),
+      transparent 45%
+    ),
+    linear-gradient(
+      135deg,
+      #090b1e 0%,
+      #11132c 50%,
+      #211438 100%
+    );
+
+  background-attachment: fixed;
+}
+
+/* HEADER */
+
+.explore-header {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 155px;
+  margin-bottom: 35px;
+}
+
+.explore-header-content {
+  text-align: center;
+}
+
+.explore-eyebrow {
+  color: #c5a8f5;
+  font-size: 14px;
+  letter-spacing: 2.5px;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+
+.explore-header h1 {
+  color: #ffffff;
+  font-size: 38px;
+  font-weight: 800;
+  margin: 0 0 10px;
+  text-shadow: 0 0 22px rgba(174, 130, 255, 0.35);
+}
+
+.header-star {
+  color: #d7b7ff;
+  margin-left: 5px;
+}
+
+.explore-subtitle {
+  color: #cbbde5;
+  font-size: 17px;
+  margin: 0;
+}
+
+/* LOGOUT BUTTON */
+
+.explore-logout-btn {
+  position: absolute;
+  right: 0;
+  top: 10px;
+  padding: 10px 22px;
+  border: 1px solid rgba(202, 169, 255, 0.5);
+  border-radius: 25px;
+  background: linear-gradient(135deg, #7545b7, #4b2c7e);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.explore-logout-btn:hover {
+  background: linear-gradient(135deg, #9563d8, #6943a2);
+  box-shadow: 0 0 18px rgba(172, 125, 255, 0.4);
+  transform: translateY(-2px);
+}
+
+/* SEARCH BAR */
+
+.explore-search-container {
+  width: 100%;
+  max-width: 650px;
+  height: 62px;
+  margin: 0 auto 35px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px;
+  box-sizing: border-box;
+  border: 1px solid rgba(184, 145, 242, 0.4);
+  border-radius: 40px;
+  background: rgba(19, 17, 43, 0.85);
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s ease;
+}
+
+.explore-search-container:focus-within {
+  border-color: #bd96ff;
+  box-shadow: 0 0 20px rgba(164, 116, 237, 0.3);
+}
+
+.search-icon {
+  font-size: 20px;
+}
+
+.explore-search-input {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #ffffff;
+  font-size: 16px;
+}
+
+.explore-search-input::placeholder {
+  color: #ad9bc9;
+}
+
+/* CATEGORY FILTERS */
+
+.explore-filter-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 13px;
+  margin-bottom: 35px;
+}
+
+.explore-filter-btn {
+  min-width: 85px;
+  padding: 11px 24px;
+  border: 1px solid rgba(185, 146, 243, 0.4);
+  border-radius: 25px;
+  background: rgba(27, 24, 57, 0.9);
+  color: #d9c8f5;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.explore-filter-btn:hover {
+  border-color: #bd96ff;
+  color: #ffffff;
+  background: rgba(105, 69, 160, 0.5);
+}
+
+.explore-filter-btn.active {
+  background: linear-gradient(135deg, #8c5bd0, #59358e);
+  color: #ffffff;
+  border-color: #c19aff;
+  box-shadow: 0 0 15px rgba(156, 112, 224, 0.3);
+}
+
+/* TELUGU CELEBRITY SECTION */
+
+.telugu-celebrity-section {
+  width: 100%;
+  max-width: 1250px;
+  margin: 0 auto;
+}
+
+.celebrity-section-heading {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.celebrity-section-heading h2 {
+  color: #ffffff;
+  font-size: 29px;
+  font-weight: 750;
+  margin: 0 0 12px;
+  text-shadow: 0 0 15px rgba(184, 145, 242, 0.2);
+}
+
+.celebrity-section-heading h2 span {
+  margin-left: 6px;
+}
+
+.celebrity-section-heading p {
+  color: #cbbde5;
+  font-size: 16px;
+  margin: 7px 0;
+}
+
+.celebrity-section-heading .celebrity-count {
+  color: #b998f0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* CELEBRITY GRID */
+
+.explore-celebrity-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  align-items: stretch;
+}
+
+/* CELEBRITY CARD */
+
+.explore-celebrity-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(179, 139, 238, 0.25);
+  border-radius: 18px;
+  background: linear-gradient(
+    145deg,
+    rgba(37, 31, 73, 0.96),
+    rgba(17, 18, 43, 0.98)
+  );
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.28);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.explore-celebrity-card:hover {
+  transform: translateY(-7px);
+  border-color: rgba(193, 154, 255, 0.65);
+  box-shadow: 0 13px 32px rgba(100, 65, 160, 0.3);
+}
+
+/* IMAGE CONTAINER */
+
+.celebrity-image {
+  position: relative;
+  width: 100%;
+  height: 310px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #302052, #15152f);
+}
+
+.celebrity-image img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center 25%;
+  opacity: 1;
+  visibility: visible;
+  position: relative;
+  z-index: 1;
+  transform: none;
+  transition: transform 0.4s ease;
+}
+
+.explore-celebrity-card:hover .celebrity-image img {
+  transform: scale(1.03);
+}
+
+/* IMAGE FALLBACK */
+
+.celebrity-image-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #e5d5ff;
+  font-size: 65px;
+  font-weight: 800;
+  background:
+    radial-gradient(circle at 30% 25%, #65458f, transparent 55%),
+    linear-gradient(135deg, #29204e, #11152f);
+}
+
+/* CATEGORY LABEL ON IMAGE */
+
+.celebrity-category {
+  position: absolute;
+  z-index: 2;
+  top: 15px;
+  left: 15px;
+  padding: 7px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  background: rgba(20, 15, 43, 0.8);
+  color: #e8d8ff;
+  font-size: 12px;
+  font-weight: 600;
+  backdrop-filter: blur(8px);
+}
+
+/* CELEBRITY DETAILS */
+
+.celebrity-card-details {
+  padding: 20px;
+  text-align: center;
+}
+
+.celebrity-card-details h3 {
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.celebrity-card-category {
+  color: #bda8df;
+  font-size: 14px;
+  margin: 0 0 20px;
+}
+
+/* CARD BUTTONS */
+
+.celebrity-card-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.view-profile-btn,
+.book-now-btn {
+  padding: 10px 16px;
+  border-radius: 22px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.view-profile-btn {
+  border: 1px solid #a982e5;
+  background: transparent;
+  color: #e2d1ff;
+}
+
+.view-profile-btn:hover {
+  background: rgba(139, 91, 204, 0.25);
+  border-color: #d1b2ff;
+  color: #ffffff;
+}
+
+.book-now-btn {
+  border: 1px solid transparent;
+  background: linear-gradient(135deg, #8956cb, #57338c);
+  color: #ffffff;
+}
+
+.book-now-btn:hover {
+  background: linear-gradient(135deg, #a575e6, #7046ae);
+  box-shadow: 0 0 15px rgba(176, 132, 244, 0.35);
+  transform: translateY(-2px);
+}
+
+/* NO SEARCH RESULTS */
+
+.explore-no-results {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 55px 20px;
+  border: 1px solid rgba(179, 139, 238, 0.2);
+  border-radius: 18px;
+  background: rgba(26, 22, 54, 0.65);
+}
+
+.explore-no-results span {
+  font-size: 40px;
+}
+
+.explore-no-results h3 {
+  color: #ffffff;
+  margin: 15px 0 8px;
+}
+
+.explore-no-results p {
+  color: #c4b4df;
+  margin: 0;
+}
+
+/* TABLET RESPONSIVE */
+
+@media (max-width: 900px) {
+  .explore-page {
+    padding: 30px 4%;
+  }
+
+  .explore-celebrity-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+  }
+
+  .celebrity-image {
+    height: 290px;
+  }
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 600px) {
+  .explore-page {
+    padding: 20px 15px;
+    background-attachment: scroll;
+  }
+
+  .explore-header {
+    min-height: 190px;
+    align-items: flex-start;
+    padding-top: 48px;
+    margin-bottom: 25px;
+  }
+
+  .explore-header h1 {
+    font-size: 27px;
+  }
+
+  .explore-eyebrow {
+    font-size: 11px;
+    letter-spacing: 1.8px;
+  }
+
+  .explore-subtitle {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .explore-logout-btn {
+    top: 0;
+    right: 0;
+    padding: 8px 17px;
+    font-size: 12px;
+  }
+
+  .explore-search-container {
+    height: 54px;
+    margin-bottom: 25px;
+    padding: 0 15px;
+  }
+
+  .explore-search-input {
+    font-size: 14px;
+  }
+
+  .explore-filter-container {
+    gap: 9px;
+    margin-bottom: 30px;
+  }
+
+  .explore-filter-btn {
+    min-width: 75px;
+    padding: 9px 17px;
+    font-size: 13px;
+  }
+
+  .celebrity-section-heading h2 {
+    font-size: 23px;
+  }
+
+  .celebrity-section-heading p {
+    font-size: 14px;
+  }
+
+  .explore-celebrity-grid {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .celebrity-image {
+    height: 320px;
+  }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 380px) {
+  .explore-header h1 {
+    font-size: 24px;
+  }
+
+  .celebrity-image {
+    height: 280px;
+  }
+
+  .celebrity-card-actions {
+    gap: 8px;
+  }
+
+  .view-profile-btn,
+  .book-now-btn {
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+}

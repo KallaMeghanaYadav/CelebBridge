@@ -2,7 +2,18 @@
 import React from 'react';
 import './Login.css';
 
-function Login({ onBack, onSignUp, onAdminLogin }) {
+function Login({ onBack, onSignUp, onAdminLogin, onLogin }) {
+
+  // Handle User Login
+  const handleLogin = (e) => {
+    e.preventDefault();
+
+    // Navigate to User Dashboard
+    if (onLogin) {
+      onLogin();
+    }
+  };
+
   return (
     <div className="login-container">
 
@@ -16,7 +27,8 @@ function Login({ onBack, onSignUp, onAdminLogin }) {
 
         <h2>Login to your account</h2>
 
-        <form onSubmit={(e) => e.preventDefault()}>
+        {/* USER LOGIN FORM */}
+        <form onSubmit={handleLogin}>
 
           <input
             type="email"
@@ -37,22 +49,20 @@ function Login({ onBack, onSignUp, onAdminLogin }) {
         </form>
 
         {/* SIGN UP SECTION */}
-
         <p className="signup-text">
           Don't have an account?{' '}
           <a
             href="#signup"
             onClick={(e) => {
               e.preventDefault();
-              onSignUp();
+              if (onSignUp) onSignUp();
             }}
           >
             Sign Up
           </a>
         </p>
 
-        {/* ADMIN LOGIN BAR - NEW CODE */}
-
+        {/* ADMIN LOGIN SECTION */}
         <div className="admin-signin-bar">
 
           <span>🛡️</span>
@@ -69,7 +79,6 @@ function Login({ onBack, onSignUp, onAdminLogin }) {
         </div>
 
         {/* BACK TO HOME */}
-
         <button
           type="button"
           className="back-button"
