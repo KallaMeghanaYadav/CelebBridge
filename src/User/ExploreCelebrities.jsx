@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import "./ExploreCelebrities.css";
 
-function ExploreCelebrities({ onNavigate, onLogout }) {
+function ExploreCelebrities({ onNavigate, onLogout, onBack }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
 
@@ -78,12 +78,12 @@ function ExploreCelebrities({ onNavigate, onLogout }) {
 
     // DANCERS
     {
-  id: 10,
-  name: "Aata Sandeep",
-  category: "Dancer",
-  image: "https://www.gethucinema.com/gcthumb/1717125081_AataSandeep-32.jpg",
-  initial: "A"
-},
+      id: 10,
+      name: "Aata Sandeep",
+      category: "Dancer",
+      image: "https://www.gethucinema.com/gcthumb/1717125081_AataSandeep-32.jpg",
+      initial: "A"
+    },
     {
       id: 11,
       name: "Sekhar Master",
@@ -137,7 +137,7 @@ function ExploreCelebrities({ onNavigate, onLogout }) {
   return (
     <div className="explore-page">
 
-      {/* Header */}
+      {/* HEADER */}
       <header className="explore-header">
 
         <div className="explore-header-content">
@@ -154,16 +154,30 @@ function ExploreCelebrities({ onNavigate, onLogout }) {
           </p>
         </div>
 
-        <button
-          className="explore-logout-btn"
-          onClick={onLogout}
-        >
-          Logout
-        </button>
+        {/* HEADER ACTION BUTTONS */}
+        <div className="explore-header-actions">
+
+          <button
+            className="explore-back-btn"
+            onClick={onBack}
+            type="button"
+          >
+            ← Back to Dashboard
+          </button>
+
+          <button
+            className="explore-logout-btn"
+            onClick={onLogout}
+            type="button"
+          >
+            Logout
+          </button>
+
+        </div>
 
       </header>
 
-      {/* Search */}
+      {/* SEARCH */}
       <div className="explore-search-container">
         <span className="search-icon">🔍</span>
 
@@ -176,7 +190,7 @@ function ExploreCelebrities({ onNavigate, onLogout }) {
         />
       </div>
 
-      {/* Category Filters */}
+      {/* CATEGORY FILTERS */}
       <div className="explore-filter-container">
 
         {categories.map((category) => (
@@ -193,7 +207,7 @@ function ExploreCelebrities({ onNavigate, onLogout }) {
 
       </div>
 
-      {/* Celebrity Section */}
+      {/* CELEBRITY SECTION */}
       <section className="telugu-celebrity-section">
 
         <div className="celebrity-section-heading">
@@ -210,12 +224,15 @@ function ExploreCelebrities({ onNavigate, onLogout }) {
           </p>
         </div>
 
-        {/* Celebrity Cards */}
+        {/* CELEBRITY CARDS */}
         <div className="explore-celebrity-grid">
 
           {filteredCelebrities.length > 0 ? (
             filteredCelebrities.map((celebrity) => (
-              <div className="explore-celebrity-card" key={celebrity.id}>
+              <div
+                className="explore-celebrity-card"
+                key={celebrity.id}
+              >
 
                 <div className="celebrity-image">
 
