@@ -149,12 +149,22 @@ function UserDashboard({ onNavigate, onLogout }) {
             Notifications
           </button>
 
+          {/* My Profile */}
           <button
             className="user-menu-item"
             onClick={() => handleNavigation("user-profile")}
           >
             <span>👤</span>
             My Profile
+          </button>
+
+          {/* Contact / Help */}
+          <button
+            className="user-menu-item"
+            onClick={() => handleNavigation("contact-help")}
+          >
+            <span>❓</span>
+            Contact / Help
           </button>
 
           <button

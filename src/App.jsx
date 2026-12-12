@@ -11,6 +11,8 @@ import CelebrityProfile from './User/CelebrityProfile';
 import BookCelebrity from './User/BookCelebrity';
 import MyBookings from './User/MyBooking';
 import BookingConfirmation from './User/BookingConfirmation';
+import UserProfile from './User/UserProfile';
+import ContactHelp from './User/ContactHelp';
 
 // Admin Pages
 import AdminLogin from './Admin/AdminLogin';
@@ -155,6 +157,26 @@ function App() {
         bookings={bookings}
         onBack={() => setPage('user-dashboard')}
         onExplore={() => setPage('explore-celebrities')}
+      />
+    );
+  }
+
+  // User Profile
+  if (page === 'user-profile') {
+    return (
+      <UserProfile
+        onBack={() => setPage('user-dashboard')}
+        onLogout={() => setPage('login')}
+      />
+    );
+  }
+
+  // Contact and Help
+  if (page === 'contact-help') {
+    return (
+      <ContactHelp
+        onBack={() => setPage('user-dashboard')}
+        onLogout={() => setPage('login')}
       />
     );
   }
