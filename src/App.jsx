@@ -13,7 +13,11 @@ import MyBookings from './User/MyBooking';
 import BookingConfirmation from './User/BookingConfirmation';
 import UserProfile from './User/UserProfile';
 import ContactHelp from './User/ContactHelp';
+<<<<<<< Updated upstream
 import Notifications from './User/Notification';
+=======
+import UserSettings from './User/UserSettings';
+>>>>>>> Stashed changes
 
 // Admin Pages
 import AdminLogin from './Admin/AdminLogin';
@@ -514,12 +518,25 @@ function App() {
       />
     );
   }
+<<<<<<< Updated upstream
 
 
   // =================================
   // USER LOGIN
   // =================================
 
+=======
+// User Settings
+if (page === 'user-settings') {
+  return (
+    <UserSettings
+      onBack={() => setPage('user-dashboard')}
+      onLogout={() => setPage('login')}
+    />
+  );
+}
+  // User Login
+>>>>>>> Stashed changes
   if (page === 'login') {
     return (
       <Login
