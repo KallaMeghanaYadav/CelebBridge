@@ -1,10 +1,14 @@
 
 import { useState } from 'react';
 
-// User Pages
+// =================================
+// USER PAGE IMPORTS
+// =================================
+
 import Landing from './landing';
 import Login from './login';
 import SignUp from './signup';
+
 import UserDashboard from './User/UserDashboard';
 import ExploreCelebrities from './User/ExploreCelebrities';
 import CelebrityProfile from './User/CelebrityProfile';
@@ -13,10 +17,13 @@ import MyBookings from './User/MyBooking';
 import BookingConfirmation from './User/BookingConfirmation';
 import UserProfile from './User/UserProfile';
 import ContactHelp from './User/ContactHelp';
-import Notifications from './User/Notification';
 import UserSettings from './User/UserSettings';
+import Notifications from './User/Notification';
 
-// Admin Pages
+// =================================
+// ADMIN PAGE IMPORTS
+// =================================
+
 import AdminLogin from './Admin/AdminLogin';
 import AdminDashboard from './Admin/AdminDashboard';
 import UserManagement from './Admin/UserManagement';
@@ -72,6 +79,7 @@ function App() {
     setBookingDetails(newBooking);
     setBookings(prev => [newBooking, ...prev]);
 
+    // Generate booking notification
     addNotification({
       title: 'Booking Request Submitted',
       message: `Your booking request for ${newBooking.celebrity?.name || 'the selected celebrity'} has been submitted successfully. Await administrator review.`,
@@ -79,6 +87,7 @@ function App() {
       type: 'booking'
     });
 
+    // Navigate to confirmation page
     setPage('booking-confirmation');
   };
 
@@ -241,6 +250,27 @@ function App() {
       />
     );
   }
+
+
+  // =================================
+  // USER SETTINGS
+  // =================================
+
+  if (page === 'user-settings') {
+    return (
+      <UserSettings
+        onBack={() => setPage('user-dashboard')}
+
+        onLogout={() => setPage('login')}
+
+      />
+    );
+  }
+
+
+  // =================================
+  // USER LOGIN
+  // =================================
 
   if (page === 'user-settings') {
     return (
