@@ -27,6 +27,7 @@ import Notifications from './User/Notification';
 import AdminLogin from './Admin/AdminLogin';
 import AdminDashboard from './Admin/AdminDashboard';
 import UserManagement from './Admin/UserManagement';
+import CelebrityManagement from './Admin/CelebrityManagement';
 
 function App() {
   const [page, setPage] = useState('home');
@@ -79,7 +80,6 @@ function App() {
     setBookingDetails(newBooking);
     setBookings(prev => [newBooking, ...prev]);
 
-    // Generate booking notification
     addNotification({
       title: 'Booking Request Submitted',
       message: `Your booking request for ${newBooking.celebrity?.name || 'the selected celebrity'} has been submitted successfully. Await administrator review.`,
@@ -87,7 +87,6 @@ function App() {
       type: 'booking'
     });
 
-    // Navigate to confirmation page
     setPage('booking-confirmation');
   };
 
@@ -133,20 +132,49 @@ function App() {
 
   const handleClearAllNotifications = () => setNotifications([]);
 
-  // Admin Pages
+  // =================================
+  // ADMIN PAGES
+  // =================================
+
   if (page === 'admin-login') {
-    return <AdminLogin onBack={() => setPage('home')} onLogin={() => setPage('admin-dashboard')} />;
+    return (
+      <AdminLogin
+        onBack={() => setPage('home')}
+        onLogin={() => setPage('admin-dashboard')}
+      />
+    );
   }
 
   if (page === 'admin-dashboard') {
-    return <AdminDashboard onNavigate={setPage} onLogout={() => setPage('admin-login')} />;
+    return (
+      <AdminDashboard
+        onNavigate={setPage}
+        onLogout={() => setPage('admin-login')}
+      />
+    );
   }
 
   if (page === 'user-management') {
-    return <UserManagement onBack={() => setPage('admin-dashboard')} />;
+    return (
+      <UserManagement
+        onBack={() => setPage('admin-dashboard')}
+      />
+    );
   }
 
-  // User Dashboard
+  // Celebrity Management Page
+  if (page === 'celebrity-management') {
+    return (
+      <CelebrityManagement
+        onBack={() => setPage('admin-dashboard')}
+      />
+    );
+  }
+
+  // =================================
+  // USER PAGES
+  // =================================
+
   if (page === 'user-dashboard') {
     return (
       <UserDashboard
@@ -251,27 +279,6 @@ function App() {
     );
   }
 
-
-  // =================================
-  // USER SETTINGS
-  // =================================
-
-  if (page === 'user-settings') {
-    return (
-      <UserSettings
-        onBack={() => setPage('user-dashboard')}
-
-        onLogout={() => setPage('login')}
-
-      />
-    );
-  }
-
-
-  // =================================
-  // USER LOGIN
-  // =================================
-
   if (page === 'user-settings') {
     return (
       <UserSettings
@@ -280,6 +287,10 @@ function App() {
       />
     );
   }
+
+  // =================================
+  // LOGIN AND SIGNUP
+  // =================================
 
   if (page === 'login') {
     return (

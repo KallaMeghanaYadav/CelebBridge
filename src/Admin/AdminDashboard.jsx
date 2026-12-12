@@ -1,8 +1,10 @@
 
-import React from "react";
+import React, { useState } from "react";
 import "./AdminDashboard.css";
 
 function AdminDashboard({ onNavigate, onLogout }) {
+
+  const [activePage, setActivePage] = useState("dashboard");
 
   // Dashboard Statistics
   const stats = [
@@ -94,6 +96,8 @@ function AdminDashboard({ onNavigate, onLogout }) {
   const handleNavigation = (item) => {
     if (!onNavigate) return;
 
+    setActivePage(item.page);
+
     if (item.page === "dashboard") {
       onNavigate("admin-dashboard");
     } else {
@@ -119,7 +123,7 @@ function AdminDashboard({ onNavigate, onLogout }) {
             <button
               key={item.page}
               className={`sidebar-item ${
-                item.page === "dashboard" ? "active" : ""
+                activePage === item.page ? "active" : ""
               }`}
               onClick={() => handleNavigation(item)}
             >
@@ -390,4 +394,3 @@ function AdminDashboard({ onNavigate, onLogout }) {
 }
 
 export default AdminDashboard;
-
