@@ -30,9 +30,11 @@ import UserManagement from './Admin/UserManagement';
 import CelebrityManagement from './Admin/CelebrityManagement';
 import ShopOwnerManagement from './Admin/ShopOwnerManagement';
 import ManagerManagement from './Admin/ManagerManagement';
+import BookingManagement from './Admin/BookingManagement';
 
 function App() {
   const [page, setPage] = useState('home');
+
   const [selectedCelebrity, setSelectedCelebrity] = useState(null);
   const [bookings, setBookings] = useState([]);
   const [bookingDetails, setBookingDetails] = useState(null);
@@ -103,6 +105,7 @@ function App() {
   // BOOKING FUNCTIONS
   // =================================
 
+  // Submit new booking
   const handleBookingSubmit = (details) => {
     const newBooking = {
       ...details,
@@ -116,7 +119,9 @@ function App() {
 
     addNotification({
       title: 'Booking Request Submitted',
-      message: `Your booking request for ${newBooking.celebrity?.name || 'the selected celebrity'} has been submitted successfully. Await administrator review.`,
+      message: `Your booking request for ${
+        newBooking.celebrity?.name || 'the selected celebrity'
+      } has been submitted successfully. Await administrator review.`,
       category: 'Bookings',
       type: 'booking'
     });
@@ -124,30 +129,108 @@ function App() {
     setPage('booking-confirmation');
   };
 
+  // User cancels booking
   const handleCancelBooking = (bookingId) => {
-    const selectedBooking = bookings.find(b => b.id === bookingId);
+    const selectedBooking = bookings.find(
+      booking => booking.id === bookingId
+    );
 
     if (
       !selectedBooking ||
-      ['Cancelled', 'Confirmed'].includes(selectedBooking.status)
-    ) return;
+      ['Cancelled', 'Confirmed', 'Rejected'].includes(selectedBooking.status)
+    ) {
+      return;
+    }
 
     setBookings(prev =>
-      prev.map(b =>
-        b.id === bookingId ? { ...b, status: 'Cancelled' } : b
+      prev.map(booking =>
+        booking.id === bookingId
+          ? { ...booking, status: 'Cancelled' }
+          : booking
       )
     );
 
     setBookingDetails(prev =>
-      prev?.id === bookingId ? { ...prev, status: 'Cancelled' } : prev
+      prev?.id === bookingId
+        ? { ...prev, status: 'Cancelled' }
+        : prev
     );
 
     addNotification({
       title: 'Booking Cancelled',
-      message: `Your booking for ${selectedBooking.celebrity?.name || 'the selected celebrity'} has been cancelled successfully.`,
+      message: `Your booking for ${
+        selectedBooking.celebrity?.name || 'the selected celebrity'
+      } has been cancelled successfully.`,
       category: 'Bookings',
       type: 'cancelled'
     });
+  };
+
+  // Admin updates booking status
+  const handleUpdateBookingStatus = (bookingId, status) => {
+    const selectedBooking = bookings.find(
+      booking => booking.id === bookingId
+    );
+
+    if (!selectedBooking) return;
+
+    // Only allow valid admin status changes
+    const validStatuses = [
+      'Confirmed',
+      'Rejected',
+      'Cancelled'
+    ];
+
+    if (!validStatuses.includes(status)) return;
+
+    if (
+      ['Cancelled', 'Rejected'].includes(selectedBooking.status) ||
+      selectedBooking.status === 'Confirmed'
+    ) {
+      return;
+    }
+
+    setBookings(prev =>
+      prev.map(booking =>
+        booking.id === bookingId
+          ? { ...booking, status }
+          : booking
+      )
+    );
+
+    setBookingDetails(prev =>
+      prev?.id === bookingId
+        ? { ...prev, status }
+        : prev
+    );
+
+    const celebrityName =
+      selectedBooking.celebrity?.name ||
+      selectedBooking.celebrityName ||
+      'your selected celebrity';
+
+    if (status === 'Confirmed') {
+      addNotification({
+        title: 'Booking Approved',
+        message: `Your booking request for ${celebrityName} has been approved.`,
+        category: 'Bookings',
+        type: 'approved'
+      });
+    } else if (status === 'Rejected') {
+      addNotification({
+        title: 'Booking Rejected',
+        message: `Your booking request for ${celebrityName} has been rejected.`,
+        category: 'Bookings',
+        type: 'rejected'
+      });
+    } else if (status === 'Cancelled') {
+      addNotification({
+        title: 'Booking Cancelled',
+        message: `Your booking request for ${celebrityName} has been cancelled by the administrator.`,
+        category: 'Bookings',
+        type: 'cancelled'
+      });
+    }
   };
 
   // =================================
@@ -210,6 +293,17 @@ function App() {
     );
   }
 
+  // Booking Management
+  if (page === 'booking-management') {
+    return (
+      <BookingManagement
+        bookings={bookings}
+        onBack={() => setPage('admin-dashboard')}
+        onUpdateStatus={handleUpdateBookingStatus}
+      />
+    );
+  }
+
   // =================================
   // USER PAGES
   // =================================
@@ -219,7 +313,9 @@ function App() {
     return (
       <UserDashboard
         onNavigate={(nextPage, celebrity) => {
-          if (celebrity) setSelectedCelebrity(celebrity);
+          if (celebrity) {
+            setSelectedCelebrity(celebrity);
+          }
           setPage(nextPage);
         }}
         onLogout={() => setPage('login')}
@@ -232,7 +328,9 @@ function App() {
     return (
       <ExploreCelebrities
         onNavigate={(nextPage, celebrity) => {
-          if (celebrity) setSelectedCelebrity(celebrity);
+          if (celebrity) {
+            setSelectedCelebrity(celebrity);
+          }
           setPage(nextPage);
         }}
         onBack={() => setPage('user-dashboard')}
@@ -242,13 +340,18 @@ function App() {
   }
 
   // Celebrity Profile
-  if (page === 'celebrity-profile' || page === 'celebrityProfile') {
+  if (
+    page === 'celebrity-profile' ||
+    page === 'celebrityProfile'
+  ) {
     return (
       <CelebrityProfile
         celebrity={selectedCelebrity}
         onBack={() => setPage('explore-celebrities')}
         onBook={(celebrity) => {
-          if (celebrity) setSelectedCelebrity(celebrity);
+          if (celebrity) {
+            setSelectedCelebrity(celebrity);
+          }
           setPage('book-celebrity');
         }}
       />
@@ -256,7 +359,10 @@ function App() {
   }
 
   // Book Celebrity
-  if (page === 'book-celebrity' || page === 'booking') {
+  if (
+    page === 'book-celebrity' ||
+    page === 'booking'
+  ) {
     return (
       <BookCelebrity
         celebrity={selectedCelebrity}
