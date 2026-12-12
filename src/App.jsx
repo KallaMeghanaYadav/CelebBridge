@@ -20,6 +20,7 @@ import ContactHelp from './User/ContactHelp';
 import UserSettings from './User/UserSettings';
 import Notifications from './User/Notification';
 
+
 // =================================
 // ADMIN PAGE IMPORTS
 // =================================
@@ -31,6 +32,7 @@ import CelebrityManagement from './Admin/CelebrityManagement';
 import ShopOwnerManagement from './Admin/ShopOwnerManagement';
 import ManagerManagement from './Admin/ManagerManagement';
 import BookingManagement from './Admin/BookingManagement';
+import ReportsAnalytics from './Admin/ReportsAnalytics';
 
 function App() {
   const [page, setPage] = useState('home');
@@ -468,7 +470,14 @@ function App() {
       />
     );
   }
-
+if (page === 'reports') {
+  return (
+    <ReportsAnalytics
+      bookings={bookings}
+      onBack={() => setPage('admin-dashboard')}
+    />
+  );
+}
   // Landing Page
   return (
     <Landing
