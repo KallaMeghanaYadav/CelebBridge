@@ -115,8 +115,11 @@ function App() {
 
     const newBooking = {
       ...details,
+
       id: `CB-${Date.now()}`,
+
       status: 'Pending Review',
+
       submittedAt: new Date().toISOString()
     };
 
@@ -138,10 +141,11 @@ function App() {
       } has been submitted successfully. Await administrator review.`,
 
       category: 'Bookings',
+
       type: 'booking'
     });
 
-    // Navigate to confirmation
+    // Navigate to confirmation page
     setPage('booking-confirmation');
 
   };
@@ -157,6 +161,7 @@ function App() {
       (booking) => booking.id === bookingId
     );
 
+    // Check whether booking exists and is cancellable
     if (
       !selectedBooking ||
       selectedBooking.status === 'Cancelled' ||
@@ -196,6 +201,7 @@ function App() {
       } has been cancelled successfully.`,
 
       category: 'Bookings',
+
       type: 'cancelled'
     });
 
@@ -319,8 +325,11 @@ function App() {
           }
 
           setPage(nextPage);
+
         }}
+
         onLogout={() => setPage('login')}
+
       />
     );
   }
@@ -340,9 +349,13 @@ function App() {
           }
 
           setPage(nextPage);
+
         }}
+
         onBack={() => setPage('user-dashboard')}
+
         onLogout={() => setPage('login')}
+
       />
     );
   }
@@ -359,7 +372,9 @@ function App() {
     return (
       <CelebrityProfile
         celebrity={selectedCelebrity}
+
         onBack={() => setPage('explore-celebrities')}
+
         onBook={(celebrity) => {
 
           if (celebrity) {
@@ -367,7 +382,9 @@ function App() {
           }
 
           setPage('book-celebrity');
+
         }}
+
       />
     );
   }
@@ -384,8 +401,11 @@ function App() {
     return (
       <BookCelebrity
         celebrity={selectedCelebrity}
+
         onBack={() => setPage('explore-celebrities')}
+
         onSubmitBooking={handleBookingSubmit}
+
       />
     );
   }
@@ -399,9 +419,13 @@ function App() {
     return (
       <BookingConfirmation
         booking={bookingDetails}
+
         onExplore={() => setPage('explore-celebrities')}
+
         onDashboard={() => setPage('user-dashboard')}
+
         onMyBookings={() => setPage('my-bookings')}
+
       />
     );
   }
@@ -415,10 +439,15 @@ function App() {
     return (
       <MyBookings
         bookings={bookings}
+
         onBack={() => setPage('user-dashboard')}
+
         onExplore={() => setPage('explore-celebrities')}
+
         onProfile={() => setPage('user-profile')}
+
         onCancelBooking={handleCancelBooking}
+
       />
     );
   }
@@ -432,11 +461,15 @@ function App() {
     return (
       <UserProfile
         user={userProfile}
+
         onBack={() => setPage('user-dashboard')}
+
         onSave={(updatedProfile) => {
           setUserProfile(updatedProfile);
         }}
+
         onLogout={() => setPage('login')}
+
       />
     );
   }
@@ -450,11 +483,17 @@ function App() {
     return (
       <Notifications
         notifications={notifications}
+
         onBack={() => setPage('user-dashboard')}
+
         onMarkRead={handleMarkRead}
+
         onMarkAllRead={handleMarkAllRead}
+
         onDelete={handleDeleteNotification}
+
         onClearAll={handleClearAllNotifications}
+
       />
     );
   }
@@ -468,7 +507,9 @@ function App() {
     return (
       <ContactHelp
         onBack={() => setPage('user-dashboard')}
+
         onLogout={() => setPage('login')}
+
       />
     );
   }
@@ -482,7 +523,9 @@ function App() {
     return (
       <UserSettings
         onBack={() => setPage('user-dashboard')}
+
         onLogout={() => setPage('login')}
+
       />
     );
   }
@@ -496,9 +539,13 @@ function App() {
     return (
       <Login
         onBack={() => setPage('home')}
+
         onSignUp={() => setPage('signup')}
+
         onAdminLogin={() => setPage('admin-login')}
+
         onLogin={() => setPage('user-dashboard')}
+
       />
     );
   }
@@ -512,7 +559,9 @@ function App() {
     return (
       <SignUp
         onBack={() => setPage('login')}
+
         onLogin={() => setPage('login')}
+
       />
     );
   }
@@ -525,7 +574,9 @@ function App() {
   return (
     <Landing
       onJoin={() => setPage('login')}
+
       onAdminLogin={() => setPage('admin-login')}
+
     />
   );
 
