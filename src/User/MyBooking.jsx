@@ -1,6 +1,6 @@
 
 import React from "react";
-import "./MyBookings.css";
+import "./MyBooking.css";
 
 function MyBookings({ bookings = [], onBack, onCancelBooking }) {
 

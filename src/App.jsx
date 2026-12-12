@@ -9,7 +9,7 @@ import UserDashboard from './User/UserDashboard';
 import ExploreCelebrities from './User/ExploreCelebrities';
 import CelebrityProfile from './User/CelebrityProfile';
 import BookCelebrity from './User/BookCelebrity';
-import MyBookings from './User/MyBookings';
+import MyBookings from './User/MyBooking';
 import BookingConfirmation from './User/BookingConfirmation';
 
 // Admin Pages
