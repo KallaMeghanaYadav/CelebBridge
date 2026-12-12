@@ -1,10 +1,14 @@
 
 import { useState } from 'react';
 
-// User Page Imports
+// =================================
+// USER PAGE IMPORTS
+// =================================
+
 import Landing from './landing';
 import Login from './login';
 import SignUp from './signup';
+
 import UserDashboard from './User/UserDashboard';
 import ExploreCelebrities from './User/ExploreCelebrities';
 import CelebrityProfile from './User/CelebrityProfile';
@@ -16,12 +20,16 @@ import ContactHelp from './User/ContactHelp';
 import UserSettings from './User/UserSettings';
 import Notifications from './User/Notification';
 
-// Admin Page Imports
+// =================================
+// ADMIN PAGE IMPORTS
+// =================================
+
 import AdminLogin from './Admin/AdminLogin';
 import AdminDashboard from './Admin/AdminDashboard';
 import UserManagement from './Admin/UserManagement';
 import CelebrityManagement from './Admin/CelebrityManagement';
 import ShopOwnerManagement from './Admin/ShopOwnerManagement';
+import ManagerManagement from './Admin/ManagerManagement';
 
 function App() {
   const [page, setPage] = useState('home');
@@ -44,7 +52,10 @@ function App() {
     createdAt: new Date().toISOString()
   });
 
-  // Add Notification
+  // =================================
+  // NOTIFICATION FUNCTIONS
+  // =================================
+
   const addNotification = ({
     title,
     message,
@@ -64,7 +75,34 @@ function App() {
     setNotifications(prev => [newNotification, ...prev]);
   };
 
-  // Booking Submission
+  const handleMarkRead = (id) => {
+    setNotifications(prev =>
+      prev.map(item =>
+        item.id === id ? { ...item, read: true } : item
+      )
+    );
+  };
+
+  const handleMarkAllRead = () => {
+    setNotifications(prev =>
+      prev.map(item => ({ ...item, read: true }))
+    );
+  };
+
+  const handleDeleteNotification = (id) => {
+    setNotifications(prev =>
+      prev.filter(item => item.id !== id)
+    );
+  };
+
+  const handleClearAllNotifications = () => {
+    setNotifications([]);
+  };
+
+  // =================================
+  // BOOKING FUNCTIONS
+  // =================================
+
   const handleBookingSubmit = (details) => {
     const newBooking = {
       ...details,
@@ -86,7 +124,6 @@ function App() {
     setPage('booking-confirmation');
   };
 
-  // Booking Cancellation
   const handleCancelBooking = (bookingId) => {
     const selectedBooking = bookings.find(b => b.id === bookingId);
 
@@ -113,30 +150,9 @@ function App() {
     });
   };
 
-  // Notification Functions
-  const handleMarkRead = (id) => {
-    setNotifications(prev =>
-      prev.map(item =>
-        item.id === id ? { ...item, read: true } : item
-      )
-    );
-  };
-
-  const handleMarkAllRead = () => {
-    setNotifications(prev =>
-      prev.map(item => ({ ...item, read: true }))
-    );
-  };
-
-  const handleDeleteNotification = (id) => {
-    setNotifications(prev =>
-      prev.filter(item => item.id !== id)
-    );
-  };
-
-  const handleClearAllNotifications = () => {
-    setNotifications([]);
-  };
+  // =================================
+  // ADMIN PAGES
+  // =================================
 
   // Admin Login
   if (page === 'admin-login') {
@@ -184,6 +200,19 @@ function App() {
       />
     );
   }
+
+  // Manager Management
+  if (page === 'manager-management') {
+    return (
+      <ManagerManagement
+        onBack={() => setPage('admin-dashboard')}
+      />
+    );
+  }
+
+  // =================================
+  // USER PAGES
+  // =================================
 
   // User Dashboard
   if (page === 'user-dashboard') {
@@ -307,6 +336,10 @@ function App() {
       />
     );
   }
+
+  // =================================
+  // LOGIN AND SIGNUP
+  // =================================
 
   // Login
   if (page === 'login') {
