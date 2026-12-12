@@ -9,6 +9,8 @@ import UserDashboard from './User/UserDashboard';
 import ExploreCelebrities from './User/ExploreCelebrities';
 import CelebrityProfile from './User/CelebrityProfile';
 import BookCelebrity from './User/BookCelebrity';
+import MyBookings from './User/MyBookings';
+import BookingConfirmation from './User/BookingConfirmation';
 
 // Admin Pages
 import AdminLogin from './Admin/AdminLogin';
@@ -18,6 +20,29 @@ import UserManagement from './Admin/UserManagement';
 function App() {
   const [page, setPage] = useState('home');
   const [selectedCelebrity, setSelectedCelebrity] = useState(null);
+
+  // Booking States
+  const [bookings, setBookings] = useState([]);
+  const [bookingDetails, setBookingDetails] = useState(null);
+
+  // Handle Booking Submission
+  const handleBookingSubmit = (details) => {
+    const newBooking = {
+      ...details,
+      id: `CB-${Date.now()}`,
+      status: 'Pending Review',
+      submittedAt: new Date().toISOString()
+    };
+
+    setBookingDetails(newBooking);
+
+    setBookings((previous) => [
+      newBooking,
+      ...previous
+    ]);
+
+    setPage('booking-confirmation');
+  };
 
   // Admin Login
   if (page === 'admin-login') {
@@ -107,6 +132,29 @@ function App() {
       <BookCelebrity
         celebrity={selectedCelebrity}
         onBack={() => setPage('explore-celebrities')}
+        onSubmitBooking={handleBookingSubmit}
+      />
+    );
+  }
+
+  // Booking Confirmation
+  if (page === 'booking-confirmation') {
+    return (
+      <BookingConfirmation
+        booking={bookingDetails}
+        onExplore={() => setPage('explore-celebrities')}
+        onDashboard={() => setPage('user-dashboard')}
+      />
+    );
+  }
+
+  // My Bookings
+  if (page === 'my-bookings') {
+    return (
+      <MyBookings
+        bookings={bookings}
+        onBack={() => setPage('user-dashboard')}
+        onExplore={() => setPage('explore-celebrities')}
       />
     );
   }
