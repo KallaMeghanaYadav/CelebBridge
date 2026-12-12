@@ -82,19 +82,59 @@
   margin: 0;
 }
 
+/* HEADER ACTION BUTTONS */
+
+.explore-header-actions {
+  position: absolute;
+  top: 10px;
+  right: 0;
+
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  z-index: 5;
+}
+
+/* BACK TO DASHBOARD BUTTON */
+
+.explore-back-btn {
+  padding: 10px 18px;
+  border: 1px solid rgba(202, 169, 255, 0.5);
+  border-radius: 25px;
+
+  background: #211a3e;
+  color: #ffffff;
+
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.explore-back-btn:hover {
+  background: linear-gradient(135deg, #9563d8, #6943a2);
+  box-shadow: 0 0 18px rgba(172, 125, 255, 0.4);
+  transform: translateY(-2px);
+}
+
 /* LOGOUT BUTTON */
 
 .explore-logout-btn {
-  position: absolute;
-  right: 0;
-  top: 10px;
   padding: 10px 22px;
   border: 1px solid rgba(202, 169, 255, 0.5);
   border-radius: 25px;
+
   background: linear-gradient(135deg, #7545b7, #4b2c7e);
   color: #ffffff;
+
   font-size: 14px;
   font-weight: 600;
+  white-space: nowrap;
+
   cursor: pointer;
   transition: all 0.3s ease;
 }
@@ -430,7 +470,7 @@
   .explore-header {
     min-height: 190px;
     align-items: flex-start;
-    padding-top: 48px;
+    padding-top: 55px;
     margin-bottom: 25px;
   }
 
@@ -448,9 +488,22 @@
     line-height: 1.6;
   }
 
-  .explore-logout-btn {
+  /* MOBILE HEADER BUTTONS */
+
+  .explore-header-actions {
     top: 0;
     right: 0;
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .explore-back-btn {
+    padding: 8px 13px;
+    font-size: 12px;
+  }
+
+  .explore-logout-btn {
     padding: 8px 17px;
     font-size: 12px;
   }
@@ -499,6 +552,16 @@
 @media (max-width: 380px) {
   .explore-header h1 {
     font-size: 24px;
+  }
+
+  .explore-back-btn {
+    padding: 7px 10px;
+    font-size: 11px;
+  }
+
+  .explore-logout-btn {
+    padding: 7px 12px;
+    font-size: 11px;
   }
 
   .celebrity-image {
