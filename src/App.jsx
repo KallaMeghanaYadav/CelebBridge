@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 
 // =================================
@@ -39,7 +40,8 @@ import AdminSettings from './Admin/AdminSetting';
 import CelebrityDashboard from './Celebrity/CelebrityDashboard';
 import MyProfile from './Celebrity/MyProfile';
 import BookingRequests from './Celebrity/BookingRequests';
-
+import CelebrityMyBookings from './Celebrity/CelebrityMyBookings';
+import AvailabilityManagement from './Celebrity/AvailabilityManagement';
 
 function App() {
 
@@ -97,6 +99,7 @@ function App() {
       newNotification,
       ...prev
     ]);
+
   };
 
 
@@ -298,6 +301,8 @@ function App() {
   // ADMIN PAGES
   // =================================
 
+  // Admin Login
+
   if (page === 'admin-login') {
 
     return (
@@ -309,6 +314,8 @@ function App() {
 
   }
 
+
+  // Admin Dashboard
 
   if (page === 'admin-dashboard') {
 
@@ -322,6 +329,8 @@ function App() {
   }
 
 
+  // User Management
+
   if (page === 'user-management') {
 
     return (
@@ -332,6 +341,8 @@ function App() {
 
   }
 
+
+  // Celebrity Management
 
   if (page === 'celebrity-management') {
 
@@ -344,6 +355,8 @@ function App() {
   }
 
 
+  // Shop Owner Management
+
   if (page === 'shop-owner-management') {
 
     return (
@@ -355,6 +368,8 @@ function App() {
   }
 
 
+  // Manager Management
+
   if (page === 'manager-management') {
 
     return (
@@ -365,6 +380,8 @@ function App() {
 
   }
 
+
+  // Booking Management
 
   if (page === 'booking-management') {
 
@@ -379,6 +396,8 @@ function App() {
   }
 
 
+  // Admin Settings
+
   if (page === 'admin-settings') {
 
     return (
@@ -390,6 +409,8 @@ function App() {
 
   }
 
+
+  // Reports and Analytics
 
   if (page === 'reports') {
 
@@ -450,6 +471,37 @@ function App() {
         onNavigate={setPage}
         onLogout={() => setPage('login')}
         onUpdateBookingStatus={handleUpdateBookingStatus}
+      />
+    );
+
+  }
+
+
+  // Celebrity My Bookings
+
+  if (page === 'celebrity-my-bookings') {
+
+    return (
+      <CelebrityMyBookings
+        bookings={bookings}
+        onBack={() => setPage('celebrity-dashboard')}
+        onNavigate={setPage}
+        onLogout={() => setPage('login')}
+      />
+    );
+
+  }
+
+
+  // Celebrity Availability Management
+
+  if (page === 'celebrity-availability') {
+
+    return (
+      <AvailabilityManagement
+        onBack={() => setPage('celebrity-dashboard')}
+        onNavigate={setPage}
+        onLogout={() => setPage('login')}
       />
     );
 
@@ -595,7 +647,7 @@ function App() {
   }
 
 
-  // My Bookings
+  // User My Bookings
 
   if (page === 'my-bookings') {
 

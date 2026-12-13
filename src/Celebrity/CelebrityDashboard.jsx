@@ -1,3 +1,4 @@
+
 import React from "react";
 import "./CelebrityDashboard.css";
 
@@ -72,10 +73,14 @@ function CelebrityDashboard({ bookings = [], onNavigate, onLogout }) {
     {
       label: "My Bookings",
       icon: "▤",
+      page: "celebrity-my-bookings",
     },
     {
-      label: "Availability",
-      icon: "▦",
+      
+  label: "Availability",
+  icon: "▦",
+  page: "celebrity-availability",
+
     },
     {
       label: "Earnings & Payments",
@@ -143,6 +148,12 @@ function CelebrityDashboard({ bookings = [], onNavigate, onLogout }) {
   const handleOpenBookingRequests = () => {
     if (onNavigate) {
       onNavigate("celebrity-booking-requests");
+    }
+  };
+
+  const handleOpenMyBookings = () => {
+    if (onNavigate) {
+      onNavigate("celebrity-my-bookings");
     }
   };
 
