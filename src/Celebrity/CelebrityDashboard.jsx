@@ -76,15 +76,14 @@ function CelebrityDashboard({ bookings = [], onNavigate, onLogout }) {
       page: "celebrity-my-bookings",
     },
     {
-      
-  label: "Availability",
-  icon: "▦",
-  page: "celebrity-availability",
-
+      label: "Availability",
+      icon: "▦",
+      page: "celebrity-availability",
     },
     {
       label: "Earnings & Payments",
       icon: "₹",
+      page: "celebrity-earnings-payments",
     },
     {
       label: "Reviews & Ratings",
@@ -156,6 +155,16 @@ function CelebrityDashboard({ bookings = [], onNavigate, onLogout }) {
       onNavigate("celebrity-my-bookings");
     }
   };
+
+  const handleOpenEarningsPayments = () => {
+    if (onNavigate) {
+      onNavigate("celebrity-earnings-payments");
+    }
+  };
+
+  // =================================
+  // DASHBOARD UI
+  // =================================
 
   return (
     <div className="celebrity-dashboard">
@@ -529,6 +538,16 @@ function CelebrityDashboard({ bookings = [], onNavigate, onLogout }) {
               Keep your profile updated to help users
               discover and book you.
             </div>
+
+            {/* EARNINGS & PAYMENTS QUICK LINK */}
+
+            <button
+              type="button"
+              className="celebrity-earnings-quick-btn"
+              onClick={handleOpenEarningsPayments}
+            >
+              💰 View Earnings & Payments →
+            </button>
 
           </div>
 

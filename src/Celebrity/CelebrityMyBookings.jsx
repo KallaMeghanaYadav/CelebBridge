@@ -1,4 +1,3 @@
-
 import React, { useMemo, useState } from "react";
 import "./CelebrityMyBookings.css";
 
@@ -171,6 +170,14 @@ function CelebrityMyBookings({
           <button className="active">
             <span>▣</span>
             My Bookings
+          </button>
+
+          {/* REVIEWS & RATINGS */}
+          <button
+            onClick={() => onNavigate?.("celebrity-reviews-ratings")}
+          >
+            <span>⭐</span>
+            Reviews & Ratings
           </button>
         </nav>
 
@@ -348,7 +355,8 @@ function CelebrityMyBookings({
 
                     <div className="cb-booking-card-footer">
                       <span>
-                        Submitted: {formatDate(
+                        Submitted:{" "}
+                        {formatDate(
                           booking.submittedAt || booking.createdAt
                         )}
                       </span>
