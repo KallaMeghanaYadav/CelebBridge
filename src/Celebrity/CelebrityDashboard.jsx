@@ -49,7 +49,7 @@ function CelebrityDashboard({ bookings = [], onNavigate, onLogout }) {
   };
 
   // =================================
-  // SIDEBAR MENU
+  // NAVIGATION MENU
   // =================================
 
   const menuItems = [
@@ -88,15 +88,17 @@ function CelebrityDashboard({ bookings = [], onNavigate, onLogout }) {
     {
       label: "Reviews & Ratings",
       icon: "☆",
+      page: "celebrity-reviews-ratings",
     },
     {
       label: "Notifications",
       icon: "♧",
+      page: "celebrity-notifications",
     },
     {
       label: "Settings",
       icon: "⚙",
-    },
+      page: "celebrity-settings",},
   ];
 
   // =================================
@@ -138,28 +140,30 @@ function CelebrityDashboard({ bookings = [], onNavigate, onLogout }) {
   // NAVIGATION FUNCTIONS
   // =================================
 
-  const handleOpenProfile = () => {
+  const handleNavigate = (page) => {
     if (onNavigate) {
-      onNavigate("celebrity-my-profile");
+      onNavigate(page);
     }
+  };
+
+  const handleOpenProfile = () => {
+    handleNavigate("celebrity-my-profile");
   };
 
   const handleOpenBookingRequests = () => {
-    if (onNavigate) {
-      onNavigate("celebrity-booking-requests");
-    }
+    handleNavigate("celebrity-booking-requests");
   };
 
   const handleOpenMyBookings = () => {
-    if (onNavigate) {
-      onNavigate("celebrity-my-bookings");
-    }
+    handleNavigate("celebrity-my-bookings");
   };
 
   const handleOpenEarningsPayments = () => {
-    if (onNavigate) {
-      onNavigate("celebrity-earnings-payments");
-    }
+    handleNavigate("celebrity-earnings-payments");
+  };
+
+  const handleOpenReviews = () => {
+    handleNavigate("celebrity-reviews-ratings");
   };
 
   // =================================
@@ -200,9 +204,9 @@ function CelebrityDashboard({ bookings = [], onNavigate, onLogout }) {
         {/* NAVIGATION */}
         <nav className="celebrity-navigation">
 
-          {menuItems.map((item, index) => (
+          {menuItems.map((item) => (
             <button
-              key={index}
+              key={item.label}
               type="button"
               className={`celebrity-nav-item ${
                 item.active ? "active" : ""
@@ -213,9 +217,10 @@ function CelebrityDashboard({ bookings = [], onNavigate, onLogout }) {
                   ? item.label
                   : "This page will be available soon"
               }
+              aria-current={item.active ? "page" : undefined}
               onClick={() => {
-                if (item.page && onNavigate) {
-                  onNavigate(item.page);
+                if (item.page) {
+                  handleNavigate(item.page);
                 }
               }}
             >
@@ -540,13 +545,21 @@ function CelebrityDashboard({ bookings = [], onNavigate, onLogout }) {
             </div>
 
             {/* EARNINGS & PAYMENTS QUICK LINK */}
-
             <button
               type="button"
               className="celebrity-earnings-quick-btn"
               onClick={handleOpenEarningsPayments}
             >
               💰 View Earnings & Payments →
+            </button>
+
+            {/* REVIEWS & RATINGS QUICK LINK */}
+            <button
+              type="button"
+              className="celebrity-earnings-quick-btn"
+              onClick={handleOpenReviews}
+            >
+              ⭐ View Reviews & Ratings →
             </button>
 
           </div>

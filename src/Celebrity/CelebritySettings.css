@@ -1,0 +1,507 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+.celebrity-settings-page,
+.celebrity-settings-page * {
+  box-sizing: border-box;
+}
+
+.celebrity-settings-page {
+  min-height: 100vh;
+  display: flex;
+  color: #f5efff;
+  font-family: 'DM Sans', sans-serif;
+  background:
+    radial-gradient(circle at 15% 10%, #34205f 0%, transparent 35%),
+    radial-gradient(circle at 85% 85%, #512b78 0%, transparent 35%),
+    #090b20;
+}
+
+/* SIDEBAR */
+
+.cs-sidebar {
+  width: 255px;
+  min-width: 255px;
+  height: 100vh;
+  min-height: 100vh;
+  padding: 30px 18px;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  background: rgba(12, 10, 34, 0.96);
+  border-right: 1px solid rgba(181, 138, 255, 0.18);
+}
+
+.cs-logo {
+  padding: 0 12px 38px;
+  color: #f5efff;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+
+.cs-logo span {
+  color: #bb86fc;
+}
+
+.cs-sidebar-label {
+  padding: 0 12px;
+  margin-bottom: 16px;
+  color: #9888b9;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.7px;
+}
+
+.cs-navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cs-nav-item {
+  width: 100%;
+  min-height: 45px;
+  padding: 0 13px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: #c9bddf;
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.cs-nav-item span {
+  width: 20px;
+  color: #b58aff;
+  font-size: 18px;
+  text-align: center;
+}
+
+.cs-nav-item:hover,
+.cs-nav-item.active {
+  color: #ffffff;
+  background: linear-gradient(
+    100deg,
+    rgba(181, 138, 255, 0.22),
+    rgba(117, 71, 174, 0.12)
+  );
+  border-color: rgba(181, 138, 255, 0.22);
+}
+
+.cs-nav-item.active {
+  box-shadow: inset 3px 0 #bb86fc;
+}
+
+.cs-sidebar-bottom {
+  margin-top: auto;
+}
+
+.cs-logout-btn {
+  width: 100%;
+  min-height: 45px;
+  padding: 0 13px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid rgba(255, 111, 145, 0.2);
+  border-radius: 10px;
+  background: rgba(255, 111, 145, 0.07);
+  color: #ff9caf;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.cs-logout-btn span {
+  font-size: 19px;
+}
+
+/* MAIN */
+
+.cs-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.cs-topbar {
+  min-height: 90px;
+  padding: 20px 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(181, 138, 255, 0.14);
+  background: rgba(12, 10, 34, 0.35);
+}
+
+.cs-topbar-label {
+  margin-bottom: 5px;
+  color: #a98bd2;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+}
+
+.cs-topbar h2 {
+  color: #f5efff;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 21px;
+}
+
+.cs-topbar-avatar {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(187, 134, 252, 0.6);
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7547ae, #bb86fc);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* CONTENT */
+
+.cs-content {
+  width: 100%;
+  max-width: 1400px;
+  padding: 38px 42px;
+  margin: auto;
+}
+
+.cs-page-heading {
+  margin-bottom: 28px;
+}
+
+.cs-eyebrow {
+  margin-bottom: 10px;
+  color: #bb86fc;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.cs-page-heading h1 {
+  margin-bottom: 9px;
+  color: #ffffff;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 30px;
+}
+
+.cs-page-heading > div > p:last-child {
+  color: #b9accd;
+  font-size: 13px;
+}
+
+/* SETTINGS CARDS */
+
+.cs-card {
+  margin-bottom: 23px;
+  padding: 25px;
+  border: 1px solid rgba(181, 138, 255, 0.19);
+  border-radius: 16px;
+  background: rgba(18, 14, 43, 0.85);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.13);
+}
+
+.cs-card-heading {
+  margin-bottom: 22px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.cs-card-icon {
+  width: 45px;
+  height: 45px;
+  min-width: 45px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(187, 134, 252, 0.2);
+  border-radius: 12px;
+  background: rgba(187, 134, 252, 0.13);
+  color: #d8baff;
+  font-size: 21px;
+}
+
+.cs-card-heading h2 {
+  margin-bottom: 5px;
+  color: #f5efff;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 17px;
+}
+
+.cs-card-heading p {
+  color: #a99bbb;
+  font-size: 11px;
+}
+
+/* TOGGLE ROWS */
+
+.cs-setting-row {
+  min-height: 75px;
+  padding: 15px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-top: 1px solid rgba(181, 138, 255, 0.12);
+}
+
+.cs-setting-info h4 {
+  margin-bottom: 6px;
+  color: #f5efff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cs-setting-info p {
+  color: #aa9bbb;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.cs-toggle {
+  width: 48px;
+  min-width: 48px;
+  height: 26px;
+  padding: 3px;
+  border: none;
+  border-radius: 30px;
+  background: #514565;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.cs-toggle span {
+  width: 20px;
+  height: 20px;
+  display: block;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: 0.25s ease;
+}
+
+.cs-toggle.enabled {
+  background: #9562d4;
+}
+
+.cs-toggle.enabled span {
+  transform: translateX(22px);
+}
+
+/* PASSWORD FORM */
+
+.cs-password-form {
+  max-width: 650px;
+}
+
+.cs-form-group {
+  margin-bottom: 18px;
+}
+
+.cs-form-group label {
+  display: block;
+  margin-bottom: 8px;
+  color: #e7dafa;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cs-form-group input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  outline: none;
+  border: 1px solid rgba(181, 138, 255, 0.23);
+  border-radius: 9px;
+  background: rgba(9, 11, 32, 0.65);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12px;
+  transition: 0.2s ease;
+}
+
+.cs-form-group input::placeholder {
+  color: #827493;
+}
+
+.cs-form-group input:focus {
+  border-color: #bb86fc;
+  box-shadow: 0 0 0 3px rgba(187, 134, 252, 0.1);
+}
+
+.cs-save-password {
+  min-height: 43px;
+  padding: 0 20px;
+  border: 1px solid rgba(187, 134, 252, 0.45);
+  border-radius: 9px;
+  background: linear-gradient(110deg, #7547ae, #9562d4);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.cs-save-password:hover {
+  filter: brightness(1.15);
+}
+
+.cs-message {
+  margin-bottom: 15px;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.cs-message.error {
+  border: 1px solid rgba(255, 112, 152, 0.3);
+  background: rgba(255, 112, 152, 0.1);
+  color: #ffafc0;
+}
+
+.cs-message.success {
+  border: 1px solid rgba(86, 207, 157, 0.3);
+  background: rgba(86, 207, 157, 0.1);
+  color: #9ceac5;
+}
+
+/* ACCOUNT ACTIONS */
+
+.cs-danger-card {
+  border-color: rgba(255, 112, 152, 0.2);
+}
+
+.cs-danger-card .cs-card-heading {
+  margin-bottom: 15px;
+}
+
+.cs-danger-icon {
+  background: rgba(255, 112, 152, 0.1);
+}
+
+.cs-danger-action {
+  padding-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-top: 1px solid rgba(255, 112, 152, 0.14);
+}
+
+.cs-danger-action h4 {
+  margin-bottom: 6px;
+  color: #f5efff;
+  font-size: 13px;
+}
+
+.cs-danger-action p {
+  color: #aa9bbb;
+  font-size: 11px;
+}
+
+.cs-logout-action {
+  padding: 10px 20px;
+  border: 1px solid rgba(255, 112, 152, 0.35);
+  border-radius: 8px;
+  background: rgba(255, 112, 152, 0.1);
+  color: #ff9caf;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cs-logout-action:hover {
+  background: rgba(255, 112, 152, 0.2);
+}
+
+.cs-footer {
+  padding: 18px 0 5px;
+  color: #9385a5;
+  font-size: 11px;
+  text-align: center;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+  .cs-sidebar {
+    width: 220px;
+    min-width: 220px;
+  }
+
+  .cs-content {
+    padding: 30px 25px;
+  }
+
+  .cs-topbar {
+    padding: 20px 25px;
+  }
+}
+
+@media (max-width: 800px) {
+  .celebrity-settings-page {
+    flex-direction: column;
+  }
+
+  .cs-sidebar {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: auto;
+    position: relative;
+    padding: 18px;
+  }
+
+  .cs-logo {
+    padding-bottom: 18px;
+  }
+
+  .cs-navigation {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cs-sidebar-bottom {
+    margin-top: 15px;
+  }
+}
+
+@media (max-width: 550px) {
+  .cs-content {
+    padding: 23px 15px;
+  }
+
+  .cs-topbar {
+    padding: 15px;
+  }
+
+  .cs-page-heading h1 {
+    font-size: 25px;
+  }
+
+  .cs-card {
+    padding: 17px;
+  }
+
+  .cs-danger-action {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .cs-navigation {
+    grid-template-columns: 1fr;
+  }
+}

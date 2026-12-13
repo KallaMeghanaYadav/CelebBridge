@@ -44,7 +44,8 @@ import CelebrityMyBookings from './Celebrity/CelebrityMyBookings';
 import AvailabilityManagement from './Celebrity/AvailabilityManagement';
 import EarningsPayments from './Celebrity/EarningsPayments';
 import ReviewsRatings from './Celebrity/ReviewsRatings';
-
+import CelebrityNotifications from './Celebrity/CelebrityNotifications';
+import CelebritySettings from './Celebrity/CelebritySettings';
 
 function App() {
 
@@ -493,8 +494,37 @@ function App() {
       />
     );
   }
+// =================================
+// CELEBRITY NOTIFICATIONS
+// =================================
 
+if (page === 'celebrity-notifications') {
+  return (
+    <CelebrityNotifications
+      notifications={notifications}
+      onBack={() => setPage('celebrity-dashboard')}
+      onNavigate={setPage}
+      onMarkRead={handleMarkRead}
+      onMarkAllRead={handleMarkAllRead}
+      onDelete={handleDeleteNotification}
+      onClearAll={handleClearAllNotifications}
+      onLogout={() => setPage('login')}
+    />
+  );
+}
+// =================================
+// CELEBRITY SETTINGS
+// =================================
 
+if (page === 'celebrity-settings') {
+  return (
+    <CelebritySettings
+      onBack={() => setPage('celebrity-dashboard')}
+      onNavigate={setPage}
+      onLogout={() => setPage('login')}
+    />
+  );
+}
   // =================================
   // USER PAGES
   // =================================
