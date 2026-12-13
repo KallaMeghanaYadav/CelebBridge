@@ -39,6 +39,7 @@ import AdminSettings from './Admin/AdminSetting';
 
 import CelebrityDashboard from './Celebrity/CelebrityDashboard';
 import MyProfile from './Celebrity/MyProfile';
+import BookingRequests from './Celebrity/BookingRequests';
 
 
 function App() {
@@ -218,7 +219,7 @@ function App() {
   };
 
 
-  // Admin updates booking status
+  // Admin or Celebrity updates booking status
 
   const handleUpdateBookingStatus = (bookingId, status) => {
 
@@ -434,6 +435,22 @@ function App() {
           setUserProfile(updatedProfile);
         }}
         onLogout={() => setPage('login')}
+      />
+    );
+
+  }
+
+
+  // Celebrity Booking Requests
+
+  if (page === 'celebrity-booking-requests') {
+
+    return (
+      <BookingRequests
+        bookings={bookings}
+        onNavigate={setPage}
+        onLogout={() => setPage('login')}
+        onUpdateBookingStatus={handleUpdateBookingStatus}
       />
     );
 

@@ -67,6 +67,8 @@ function CelebrityDashboard({ bookings = [], onNavigate, onLogout }) {
     {
       label: "Booking Requests",
       icon: "▣",
+      page: "celebrity-booking-requests",
+      count: pendingBookings.length,
     },
     {
       label: "My Bookings",
@@ -130,12 +132,18 @@ function CelebrityDashboard({ bookings = [], onNavigate, onLogout }) {
   ];
 
   // =================================
-  // OPEN MY PROFILE
+  // NAVIGATION FUNCTIONS
   // =================================
 
   const handleOpenProfile = () => {
     if (onNavigate) {
       onNavigate("celebrity-my-profile");
+    }
+  };
+
+  const handleOpenBookingRequests = () => {
+    if (onNavigate) {
+      onNavigate("celebrity-booking-requests");
     }
   };
 
@@ -285,7 +293,6 @@ function CelebrityDashboard({ bookings = [], onNavigate, onLogout }) {
               stay connected with your audience.
             </p>
 
-            {/* MANAGE PROFILE BUTTON */}
             <button
               type="button"
               className="celebrity-primary-btn"
@@ -362,8 +369,7 @@ function CelebrityDashboard({ bookings = [], onNavigate, onLogout }) {
               <button
                 type="button"
                 className="celebrity-view-all"
-                disabled
-                title="Booking Requests page will be added soon"
+                onClick={handleOpenBookingRequests}
               >
                 View All →
               </button>
