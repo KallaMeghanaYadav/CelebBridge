@@ -33,6 +33,7 @@ import ShopOwnerManagement from './Admin/ShopOwnerManagement';
 import ManagerManagement from './Admin/ManagerManagement';
 import BookingManagement from './Admin/BookingManagement';
 import ReportsAnalytics from './Admin/ReportsAnalytics';
+import AdminSettings from './Admin/AdminSetting';
 
 function App() {
   const [page, setPage] = useState('home');
@@ -305,6 +306,15 @@ function App() {
       />
     );
   }
+  // Admin Settings
+if (page === 'admin-settings') {
+  return (
+    <AdminSettings
+      onBack={() => setPage('admin-dashboard')}
+      onLogout={() => setPage('admin-login')}
+    />
+  );
+}
 
   // =================================
   // USER PAGES
