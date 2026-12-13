@@ -1,0 +1,449 @@
+/* ==========================================
+   ADMIN SETTINGS - MIDNIGHT GALAXY
+========================================== */
+
+.admin-settings {
+  min-height: 100vh;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 35px 45px;
+  color: #f5f5ff;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background:
+    radial-gradient(circle at 15% 10%, #25245b 0%, transparent 35%),
+    radial-gradient(circle at 90% 90%, #192c59 0%, transparent 35%),
+    linear-gradient(135deg, #080d22, #10152e 55%, #15102d);
+}
+
+/* HEADER */
+
+.admin-settings-header {
+  width: 100%;
+  margin-bottom: 30px;
+  position: relative;
+}
+
+.settings-header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+  position: relative;
+}
+
+.admin-settings-header h1 {
+  font-size: 30px;
+  font-weight: 700;
+  margin: 0 0 8px;
+  color: #ffffff;
+}
+
+.admin-settings-header p {
+  margin: 0;
+  color: #aeb5d5;
+  font-size: 14px;
+}
+
+/* BACK TO DASHBOARD - TOP RIGHT */
+
+.settings-back-btn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 11px 20px;
+  white-space: nowrap;
+  background: linear-gradient(110deg, #5547a5, #334f91);
+  color: #ffffff;
+  border: 1px solid #7774d5;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: 0.25s;
+}
+
+.settings-back-btn:hover {
+  background: linear-gradient(110deg, #755ee0, #477bd0);
+  border-color: #a49bff;
+  transform: translateY(-2px);
+}
+
+/* MAIN LAYOUT */
+
+.settings-layout {
+  display: grid;
+  grid-template-columns: 255px minmax(0, 1fr);
+  gap: 25px;
+  align-items: start;
+  width: 100%;
+}
+
+/* SIDEBAR */
+
+.settings-sidebar {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 22px 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  background: rgba(23, 29, 62, 0.95);
+  border: 1px solid #343e70;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.settings-admin-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 8px 10px 22px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid #343e65;
+}
+
+.settings-avatar {
+  width: 65px;
+  height: 65px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #805cf5, #398cf4);
+  box-shadow: 0 0 22px rgba(115, 100, 255, 0.3);
+  font-size: 26px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.settings-admin-info h3 {
+  margin: 13px 0 5px;
+  font-size: 16px;
+  color: #ffffff;
+}
+
+.settings-admin-info span {
+  font-size: 12px;
+  color: #aeb5dc;
+}
+
+/* SIDEBAR BUTTONS */
+
+.settings-sidebar button {
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: 12px 13px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #c5cbe5;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.settings-sidebar button:hover {
+  background: #252f5b;
+  color: #ffffff;
+}
+
+.settings-sidebar button.active {
+  background: linear-gradient(100deg, #5547a5, #334f91);
+  border-color: #7774d5;
+  color: #ffffff;
+}
+
+.settings-sidebar .settings-logout {
+  margin-top: 15px;
+  padding-top: 16px;
+  border-top: 1px solid #343e65;
+  border-radius: 0;
+  color: #ff8d9f;
+}
+
+/* MAIN CONTENT */
+
+.settings-main {
+  width: 100%;
+  min-width: 0;
+  min-height: 470px;
+  box-sizing: border-box;
+  padding: 32px 35px;
+  background: rgba(23, 29, 62, 0.96);
+  border: 1px solid #343e70;
+  border-radius: 15px;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.22);
+}
+
+/* SECTION HEADING */
+
+.settings-section-heading {
+  margin-bottom: 30px;
+  padding-bottom: 19px;
+  border-bottom: 1px solid #343e65;
+}
+
+.settings-section-heading h2 {
+  margin: 0 0 8px;
+  font-size: 23px;
+  font-weight: 650;
+  color: #ffffff;
+}
+
+.settings-section-heading p {
+  margin: 0;
+  font-size: 13px;
+  color: #aeb5d5;
+  line-height: 1.6;
+}
+
+/* PROFILE FORM */
+
+.settings-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 25px;
+  row-gap: 23px;
+  width: 100%;
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.settings-field label {
+  color: #dce1f8;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.settings-field input {
+  width: 100%;
+  height: 46px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  background: #101832;
+  color: #ffffff;
+  border: 1px solid #3b4976;
+  border-radius: 8px;
+  outline: none;
+  font-size: 13px;
+  transition: 0.25s;
+}
+
+.settings-field input:focus {
+  border-color: #8b83ff;
+  box-shadow: 0 0 0 3px rgba(120, 110, 255, 0.15);
+}
+
+.settings-field input:disabled {
+  background: #252d4c;
+  color: #aeb5d5;
+  cursor: not-allowed;
+}
+
+/* PASSWORD FORM */
+
+.settings-password-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+  max-width: 550px;
+}
+
+/* SAVE BUTTON */
+
+.settings-save-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 30px;
+  padding: 13px 27px;
+  background: linear-gradient(110deg, #7255df, #397ce0);
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.settings-save-btn:hover {
+  background: linear-gradient(110deg, #9277fa, #5798f5);
+  transform: translateY(-2px);
+  box-shadow: 0 7px 20px rgba(100, 100, 255, 0.25);
+}
+
+/* NOTIFICATION AND SECURITY */
+
+.settings-options {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  width: 100%;
+}
+
+.settings-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 18px 20px;
+  background: #20294b;
+  border: 1px solid #394773;
+  border-radius: 10px;
+  transition: 0.25s;
+}
+
+.settings-option:hover {
+  background: #28345d;
+  border-color: #7169b9;
+}
+
+.settings-option > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.settings-option h4 {
+  margin: 0 0 7px;
+  font-size: 14px;
+  color: #ffffff;
+}
+
+.settings-option p {
+  margin: 0;
+  color: #aeb8d8;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.settings-option input {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  accent-color: #8b7bff;
+  cursor: pointer;
+}
+
+/* MESSAGE */
+
+.settings-message {
+  margin-top: 22px;
+  padding: 14px 17px;
+  border-radius: 9px;
+  color: #a7f3d0;
+  background: rgba(16, 130, 90, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* RESPONSIVE - TABLET */
+
+@media (max-width: 950px) {
+  .admin-settings {
+    padding: 28px 24px;
+  }
+
+  .settings-layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .settings-main {
+    padding: 25px 22px;
+  }
+
+  .settings-form-grid {
+    gap: 20px;
+  }
+}
+
+/* RESPONSIVE - MOBILE */
+
+@media (max-width: 700px) {
+  .admin-settings {
+    padding: 22px 15px;
+  }
+
+  .settings-header-content {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .settings-back-btn {
+    position: static;
+    align-self: flex-end;
+  }
+
+  .settings-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .settings-sidebar {
+    display: flex;
+    width: 100%;
+  }
+
+  .settings-main {
+    min-height: auto;
+    padding: 23px 18px;
+  }
+
+  .settings-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-settings-header h1 {
+    font-size: 25px;
+  }
+
+  .settings-section-heading h2 {
+    font-size: 21px;
+  }
+
+  .settings-save-btn {
+    width: 100%;
+  }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 400px) {
+  .admin-settings {
+    padding: 17px 10px;
+  }
+
+  .settings-main {
+    padding: 19px 13px;
+  }
+
+  .settings-option {
+    padding: 14px 12px;
+  }
+
+  .settings-option p {
+    font-size: 11px;
+  }
+}

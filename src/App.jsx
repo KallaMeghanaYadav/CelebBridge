@@ -15,11 +15,9 @@ import CelebrityProfile from './User/CelebrityProfile';
 import BookCelebrity from './User/BookCelebrity';
 import MyBookings from './User/MyBooking';
 import BookingConfirmation from './User/BookingConfirmation';
-import UserProfile from './User/UserProfile';
 import ContactHelp from './User/ContactHelp';
 import UserSettings from './User/UserSettings';
 import Notifications from './User/Notification';
-
 
 // =================================
 // ADMIN PAGE IMPORTS
@@ -35,12 +33,28 @@ import BookingManagement from './Admin/BookingManagement';
 import ReportsAnalytics from './Admin/ReportsAnalytics';
 import AdminSettings from './Admin/AdminSetting';
 
+// =================================
+// CELEBRITY PAGE IMPORTS
+// =================================
+
+import CelebrityDashboard from './Celebrity/CelebrityDashboard';
+import MyProfile from './Celebrity/MyProfile';
+
+
 function App() {
+
+  // =================================
+  // GLOBAL STATES
+  // =================================
+
   const [page, setPage] = useState('home');
 
   const [selectedCelebrity, setSelectedCelebrity] = useState(null);
+
   const [bookings, setBookings] = useState([]);
+
   const [bookingDetails, setBookingDetails] = useState(null);
+
   const [notifications, setNotifications] = useState([]);
 
   const [userProfile, setUserProfile] = useState({
@@ -57,6 +71,7 @@ function App() {
     createdAt: new Date().toISOString()
   });
 
+
   // =================================
   // NOTIFICATION FUNCTIONS
   // =================================
@@ -67,6 +82,7 @@ function App() {
     category = 'Bookings',
     type = 'booking'
   }) => {
+
     const newNotification = {
       id: `NOTIF-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       title,
@@ -77,39 +93,62 @@ function App() {
       read: false
     };
 
-    setNotifications(prev => [newNotification, ...prev]);
+    setNotifications(prev => [
+      newNotification,
+      ...prev
+    ]);
   };
+
 
   const handleMarkRead = (id) => {
+
     setNotifications(prev =>
       prev.map(item =>
-        item.id === id ? { ...item, read: true } : item
+        item.id === id
+          ? { ...item, read: true }
+          : item
       )
     );
+
   };
+
 
   const handleMarkAllRead = () => {
+
     setNotifications(prev =>
-      prev.map(item => ({ ...item, read: true }))
+      prev.map(item => ({
+        ...item,
+        read: true
+      }))
     );
+
   };
 
+
   const handleDeleteNotification = (id) => {
+
     setNotifications(prev =>
       prev.filter(item => item.id !== id)
     );
+
   };
 
+
   const handleClearAllNotifications = () => {
+
     setNotifications([]);
+
   };
+
 
   // =================================
   // BOOKING FUNCTIONS
   // =================================
 
   // Submit new booking
+
   const handleBookingSubmit = (details) => {
+
     const newBooking = {
       ...details,
       id: `CB-${Date.now()}`,
@@ -118,7 +157,11 @@ function App() {
     };
 
     setBookingDetails(newBooking);
-    setBookings(prev => [newBooking, ...prev]);
+
+    setBookings(prev => [
+      newBooking,
+      ...prev
+    ]);
 
     addNotification({
       title: 'Booking Request Submitted',
@@ -130,10 +173,14 @@ function App() {
     });
 
     setPage('booking-confirmation');
+
   };
 
+
   // User cancels booking
+
   const handleCancelBooking = (bookingId) => {
+
     const selectedBooking = bookings.find(
       booking => booking.id === bookingId
     );
@@ -167,17 +214,20 @@ function App() {
       category: 'Bookings',
       type: 'cancelled'
     });
+
   };
 
+
   // Admin updates booking status
+
   const handleUpdateBookingStatus = (bookingId, status) => {
+
     const selectedBooking = bookings.find(
       booking => booking.id === bookingId
     );
 
     if (!selectedBooking) return;
 
-    // Only allow valid admin status changes
     const validStatuses = [
       'Confirmed',
       'Rejected',
@@ -213,91 +263,111 @@ function App() {
       'your selected celebrity';
 
     if (status === 'Confirmed') {
+
       addNotification({
         title: 'Booking Approved',
         message: `Your booking request for ${celebrityName} has been approved.`,
         category: 'Bookings',
         type: 'approved'
       });
+
     } else if (status === 'Rejected') {
+
       addNotification({
         title: 'Booking Rejected',
         message: `Your booking request for ${celebrityName} has been rejected.`,
         category: 'Bookings',
         type: 'rejected'
       });
+
     } else if (status === 'Cancelled') {
+
       addNotification({
         title: 'Booking Cancelled',
         message: `Your booking request for ${celebrityName} has been cancelled by the administrator.`,
         category: 'Bookings',
         type: 'cancelled'
       });
+
     }
+
   };
+
 
   // =================================
   // ADMIN PAGES
   // =================================
 
-  // Admin Login
   if (page === 'admin-login') {
+
     return (
       <AdminLogin
         onBack={() => setPage('home')}
         onLogin={() => setPage('admin-dashboard')}
       />
     );
+
   }
 
-  // Admin Dashboard
+
   if (page === 'admin-dashboard') {
+
     return (
       <AdminDashboard
         onNavigate={setPage}
         onLogout={() => setPage('admin-login')}
       />
     );
+
   }
 
-  // User Management
+
   if (page === 'user-management') {
+
     return (
       <UserManagement
         onBack={() => setPage('admin-dashboard')}
       />
     );
+
   }
 
-  // Celebrity Management
+
   if (page === 'celebrity-management') {
+
     return (
       <CelebrityManagement
         onBack={() => setPage('admin-dashboard')}
       />
     );
+
   }
 
-  // Shop Owner Management
+
   if (page === 'shop-owner-management') {
+
     return (
       <ShopOwnerManagement
         onBack={() => setPage('admin-dashboard')}
       />
     );
+
   }
 
-  // Manager Management
+
   if (page === 'manager-management') {
+
     return (
       <ManagerManagement
         onBack={() => setPage('admin-dashboard')}
       />
     );
+
   }
 
-  // Booking Management
+
   if (page === 'booking-management') {
+
     return (
       <BookingManagement
         bookings={bookings}
@@ -305,87 +375,198 @@ function App() {
         onUpdateStatus={handleUpdateBookingStatus}
       />
     );
+
   }
-  // Admin Settings
-if (page === 'admin-settings') {
-  return (
-    <AdminSettings
-      onBack={() => setPage('admin-dashboard')}
-      onLogout={() => setPage('admin-login')}
-    />
-  );
-}
+
+
+  if (page === 'admin-settings') {
+
+    return (
+      <AdminSettings
+        onBack={() => setPage('admin-dashboard')}
+        onLogout={() => setPage('admin-login')}
+      />
+    );
+
+  }
+
+
+  if (page === 'reports') {
+
+    return (
+      <ReportsAnalytics
+        bookings={bookings}
+        onBack={() => setPage('admin-dashboard')}
+      />
+    );
+
+  }
+
+
+  // =================================
+  // CELEBRITY PAGES
+  // =================================
+
+  // Celebrity Dashboard
+
+  if (page === 'celebrity-dashboard') {
+
+    return (
+      <CelebrityDashboard
+        bookings={bookings}
+        onNavigate={setPage}
+        onLogout={() => setPage('login')}
+      />
+    );
+
+  }
+
+
+  // Celebrity's Own My Profile
+
+  if (page === 'celebrity-my-profile') {
+
+    return (
+      <MyProfile
+        user={userProfile}
+        onBack={() => setPage('celebrity-dashboard')}
+        onSave={(updatedProfile) => {
+          setUserProfile(updatedProfile);
+        }}
+        onLogout={() => setPage('login')}
+      />
+    );
+
+  }
+
 
   // =================================
   // USER PAGES
   // =================================
 
   // User Dashboard
+
   if (page === 'user-dashboard') {
+
     return (
       <UserDashboard
         onNavigate={(nextPage, celebrity) => {
+
           if (celebrity) {
             setSelectedCelebrity(celebrity);
           }
+
           setPage(nextPage);
+
         }}
         onLogout={() => setPage('login')}
       />
     );
+
   }
 
+
   // Explore Celebrities
+
   if (page === 'explore-celebrities') {
+
     return (
       <ExploreCelebrities
         onNavigate={(nextPage, celebrity) => {
+
           if (celebrity) {
             setSelectedCelebrity(celebrity);
           }
+
           setPage(nextPage);
+
         }}
         onBack={() => setPage('user-dashboard')}
         onLogout={() => setPage('login')}
       />
     );
+
   }
 
-  // Celebrity Profile
+
+  // View Selected Celebrity's Public Profile
+
   if (
     page === 'celebrity-profile' ||
     page === 'celebrityProfile'
   ) {
+
+    if (!selectedCelebrity) {
+
+      return (
+        <ExploreCelebrities
+          onNavigate={(nextPage, celebrity) => {
+
+            if (celebrity) {
+              setSelectedCelebrity(celebrity);
+            }
+
+            setPage(nextPage);
+
+          }}
+          onBack={() => setPage('user-dashboard')}
+          onLogout={() => setPage('login')}
+        />
+      );
+
+    }
+
     return (
       <CelebrityProfile
         celebrity={selectedCelebrity}
-        onBack={() => setPage('explore-celebrities')}
+        onBack={() => {
+          setPage('explore-celebrities');
+        }}
         onBook={(celebrity) => {
+
           if (celebrity) {
             setSelectedCelebrity(celebrity);
           }
+
           setPage('book-celebrity');
+
         }}
       />
     );
+
   }
 
+
   // Book Celebrity
+
   if (
     page === 'book-celebrity' ||
     page === 'booking'
   ) {
+
     return (
       <BookCelebrity
         celebrity={selectedCelebrity}
-        onBack={() => setPage('explore-celebrities')}
+        onBack={() => {
+
+          if (selectedCelebrity) {
+            setPage('celebrity-profile');
+          } else {
+            setPage('explore-celebrities');
+          }
+
+        }}
         onSubmitBooking={handleBookingSubmit}
       />
     );
+
   }
 
+
   // Booking Confirmation
+
   if (page === 'booking-confirmation') {
+
     return (
       <BookingConfirmation
         booking={bookingDetails}
@@ -394,10 +575,14 @@ if (page === 'admin-settings') {
         onMyBookings={() => setPage('my-bookings')}
       />
     );
+
   }
 
+
   // My Bookings
+
   if (page === 'my-bookings') {
+
     return (
       <MyBookings
         bookings={bookings}
@@ -407,22 +592,32 @@ if (page === 'admin-settings') {
         onCancelBooking={handleCancelBooking}
       />
     );
+
   }
 
-  // User Profile
+
+  // User My Profile
+
   if (page === 'user-profile') {
+
     return (
-      <UserProfile
+      <MyProfile
         user={userProfile}
         onBack={() => setPage('user-dashboard')}
-        onSave={setUserProfile}
+        onSave={(updatedProfile) => {
+          setUserProfile(updatedProfile);
+        }}
         onLogout={() => setPage('login')}
       />
     );
+
   }
 
+
   // Notifications
+
   if (page === 'notifications') {
+
     return (
       <Notifications
         notifications={notifications}
@@ -433,68 +628,91 @@ if (page === 'admin-settings') {
         onClearAll={handleClearAllNotifications}
       />
     );
+
   }
 
+
   // Contact and Help
+
   if (page === 'contact-help') {
+
     return (
       <ContactHelp
         onBack={() => setPage('user-dashboard')}
         onLogout={() => setPage('login')}
       />
     );
+
   }
 
+
   // User Settings
+
   if (page === 'user-settings') {
+
     return (
       <UserSettings
         onBack={() => setPage('user-dashboard')}
         onLogout={() => setPage('login')}
       />
     );
+
   }
 
+
   // =================================
-  // LOGIN AND SIGNUP
+  // LOGIN
   // =================================
 
-  // Login
   if (page === 'login') {
+
     return (
       <Login
         onBack={() => setPage('home')}
         onSignUp={() => setPage('signup')}
         onAdminLogin={() => setPage('admin-login')}
-        onLogin={() => setPage('user-dashboard')}
+        onLogin={(role) => {
+
+          if (role === 'celebrity') {
+            setPage('celebrity-dashboard');
+          } else {
+            setPage('user-dashboard');
+          }
+
+        }}
       />
     );
+
   }
 
-  // Signup
+
+  // =================================
+  // SIGNUP
+  // =================================
+
   if (page === 'signup') {
+
     return (
       <SignUp
         onBack={() => setPage('login')}
         onLogin={() => setPage('login')}
       />
     );
+
   }
-if (page === 'reports') {
-  return (
-    <ReportsAnalytics
-      bookings={bookings}
-      onBack={() => setPage('admin-dashboard')}
-    />
-  );
-}
-  // Landing Page
+
+
+  // =================================
+  // LANDING PAGE
+  // =================================
+
   return (
     <Landing
       onJoin={() => setPage('login')}
       onAdminLogin={() => setPage('admin-login')}
     />
   );
+
 }
 
 export default App;

@@ -1,16 +1,17 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 import './Login.css';
 
 function Login({ onBack, onSignUp, onAdminLogin, onLogin }) {
 
-  // Handle User Login
+  const [role, setRole] = useState('user');
+
   const handleLogin = (e) => {
     e.preventDefault();
 
-    // Navigate to User Dashboard
+    // Navigate according to selected account role
     if (onLogin) {
-      onLogin();
+      onLogin(role);
     }
   };
 
@@ -27,7 +28,6 @@ function Login({ onBack, onSignUp, onAdminLogin, onLogin }) {
 
         <h2>Login to your account</h2>
 
-        {/* USER LOGIN FORM */}
         <form onSubmit={handleLogin}>
 
           <input
@@ -42,8 +42,39 @@ function Login({ onBack, onSignUp, onAdminLogin, onLogin }) {
             required
           />
 
+          {/* ROLE SELECTOR */}
+          <div className="role-selector">
+
+            <label className="role-label">
+              Login As
+            </label>
+
+            <div className="role-options">
+
+              <button
+                type="button"
+                className={`role-option ${role === 'user' ? 'active' : ''}`}
+                onClick={() => setRole('user')}
+              >
+                <span>👤</span>
+                <span>User</span>
+              </button>
+
+              <button
+                type="button"
+                className={`role-option ${role === 'celebrity' ? 'active' : ''}`}
+                onClick={() => setRole('celebrity')}
+              >
+                <span>⭐</span>
+                <span>Celebrity</span>
+              </button>
+
+            </div>
+
+          </div>
+
           <button type="submit">
-            Login
+            Login as {role === 'user' ? 'User' : 'Celebrity'} →
           </button>
 
         </form>
