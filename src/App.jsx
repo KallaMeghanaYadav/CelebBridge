@@ -90,12 +90,10 @@ function App() {
 
   const [userPopupNotification, setUserPopupNotification] = useState(null);
 
-  // Remember notification IDs already processed
   const previousUserNotificationIds = useRef(
     new Set(notifications.map(item => item.id))
   );
 
-  // User-side pages
   const userPages = [
     'user-dashboard',
     'explore-celebrities',
@@ -111,7 +109,11 @@ function App() {
     'user-settings'
   ];
 
-  // Detect new notifications only while on User pages
+
+  // =================================
+  // DETECT NEW USER NOTIFICATIONS
+  // =================================
+
   useEffect(() => {
 
     const currentIds = new Set(
@@ -131,7 +133,6 @@ function App() {
       setUserPopupNotification(newNotifications[0]);
     }
 
-    // Update IDs even when visiting Admin or Celebrity pages
     previousUserNotificationIds.current = currentIds;
 
   }, [notifications, page]);
@@ -510,11 +511,79 @@ function App() {
     'shop-owner-management',
     'manager-management',
     'booking-management',
-    'admin-settings',
-    'reports'
+    'reports',
+    'admin-settings'
   ];
 
   if (adminPages.includes(page)) {
+
+    let adminContent = null;
+
+    switch (page) {
+
+      case 'user-management':
+        adminContent = (
+          <UserManagement
+            onBack={() => setPage('admin-dashboard')}
+          />
+        );
+        break;
+
+      case 'celebrity-management':
+        adminContent = (
+          <CelebrityManagement
+            onBack={() => setPage('admin-dashboard')}
+          />
+        );
+        break;
+
+      case 'shop-owner-management':
+        adminContent = (
+          <ShopOwnerManagement
+            onBack={() => setPage('admin-dashboard')}
+          />
+        );
+        break;
+
+      case 'manager-management':
+        adminContent = (
+          <ManagerManagement
+            onBack={() => setPage('admin-dashboard')}
+          />
+        );
+        break;
+
+      case 'booking-management':
+        adminContent = (
+          <BookingManagement
+            bookings={bookings}
+            onBack={() => setPage('admin-dashboard')}
+            onUpdateStatus={handleUpdateBookingStatus}
+          />
+        );
+        break;
+
+      case 'reports':
+        adminContent = (
+          <ReportsAnalytics
+            bookings={bookings}
+            onBack={() => setPage('admin-dashboard')}
+          />
+        );
+        break;
+
+      case 'admin-settings':
+        adminContent = (
+          <AdminSettings
+            onBack={() => setPage('admin-dashboard')}
+            onLogout={() => setPage('admin-login')}
+          />
+        );
+        break;
+
+      default:
+        adminContent = null;
+    }
 
     return (
       <AdminDashboard
@@ -523,53 +592,7 @@ function App() {
         onLogout={() => setPage('admin-login')}
         bookings={bookings}
       >
-
-        {page === 'user-management' && (
-          <UserManagement
-            onBack={() => setPage('admin-dashboard')}
-          />
-        )}
-
-        {page === 'celebrity-management' && (
-          <CelebrityManagement
-            onBack={() => setPage('admin-dashboard')}
-          />
-        )}
-
-        {page === 'shop-owner-management' && (
-          <ShopOwnerManagement
-            onBack={() => setPage('admin-dashboard')}
-          />
-        )}
-
-        {page === 'manager-management' && (
-          <ManagerManagement
-            onBack={() => setPage('admin-dashboard')}
-          />
-        )}
-
-        {page === 'booking-management' && (
-          <BookingManagement
-            bookings={bookings}
-            onBack={() => setPage('admin-dashboard')}
-            onUpdateStatus={handleUpdateBookingStatus}
-          />
-        )}
-
-        {page === 'admin-settings' && (
-          <AdminSettings
-            onBack={() => setPage('admin-dashboard')}
-            onLogout={() => setPage('admin-login')}
-          />
-        )}
-
-        {page === 'reports' && (
-          <ReportsAnalytics
-            bookings={bookings}
-            onBack={() => setPage('admin-dashboard')}
-          />
-        )}
-
+        {adminContent}
       </AdminDashboard>
     );
 
@@ -824,9 +847,7 @@ function App() {
     return renderUserPage(
       <CelebrityProfile
         celebrity={selectedCelebrity}
-        onBack={() => {
-          setPage('explore-celebrities');
-        }}
+        onBack={() => setPage('explore-celebrities')}
         onBook={(celebrity) => {
 
           if (celebrity) {

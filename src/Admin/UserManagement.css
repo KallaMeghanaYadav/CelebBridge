@@ -156,7 +156,7 @@
   width: 100%;
   min-width: 750px;
   border-collapse: collapse;
-  text-align: left;
+  text-align: center;
 }
 
 .user-table th {
@@ -457,4 +457,27 @@
 /* Message */
 .user-message {
   color: #83e3ae !important;
+}
+.user-management-heading {
+  width: 100%;
+  text-align: center;
+  margin: 0 auto 30px;
+  padding: 25px 20px;
+}
+
+.user-management-heading p {
+  color: #a78bfa;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.user-management-heading h1 {
+  color: #ffffff;
+  font-size: 30px;
+  margin-bottom: 10px;
+}
+
+.user-management-heading span {
+  color: #b8b5c9;
+  font-size: 15px;
 }
