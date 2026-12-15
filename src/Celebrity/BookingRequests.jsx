@@ -12,6 +12,10 @@ function BookingRequests({
   const [selectedFilter, setSelectedFilter] = useState("All");
   const [selectedBooking, setSelectedBooking] = useState(null);
 
+  // =====================================
+  // HELPER FUNCTIONS
+  // =====================================
+
   const getStatus = (status) => {
     if (status === "Pending") return "Pending Review";
     return status || "Pending Review";
@@ -39,8 +43,14 @@ function BookingRequests({
       : `₹${budget}`;
   };
 
+  // =====================================
+  // BOOKING STATISTICS
+  // =====================================
+
   const pendingCount = bookings.filter((booking) =>
-    ["Pending", "Pending Review"].includes(getStatus(booking.status))
+    ["Pending", "Pending Review"].includes(
+      getStatus(booking.status)
+    )
   ).length;
 
   const confirmedCount = bookings.filter(
@@ -50,6 +60,10 @@ function BookingRequests({
   const rejectedCount = bookings.filter(
     (booking) => getStatus(booking.status) === "Rejected"
   ).length;
+
+  // =====================================
+  // SEARCH AND FILTER
+  // =====================================
 
   const filteredBookings = useMemo(() => {
     return bookings.filter((booking) => {
@@ -78,9 +92,15 @@ function BookingRequests({
     });
   }, [bookings, selectedFilter, searchTerm]);
 
+  // =====================================
+  // UPDATE BOOKING STATUS
+  // =====================================
+
   const handleStatusUpdate = (booking, newStatus) => {
     if (!onUpdateBookingStatus) {
-      alert("Booking status update is not connected in App.jsx yet.");
+      alert(
+        "Booking status update is not connected in App.jsx yet."
+      );
       return;
     }
 
@@ -91,22 +111,62 @@ function BookingRequests({
     }
   };
 
+  // =====================================
+  // SIDEBAR MENU
+  // =====================================
+
   const menuItems = [
-    { label: "Dashboard", route: "celebrity-dashboard", icon: "⌂" },
-    { label: "My Profile", route: "celebrity-profile", icon: "♙" },
+    {
+      label: "Dashboard",
+      route: "celebrity-dashboard",
+      icon: "⌂",
+    },
+    {
+      label: "My Profile",
+      route: "celebrity-my-profile",
+      icon: "♙",
+    },
     {
       label: "Booking Requests",
       route: "celebrity-booking-requests",
       icon: "▣",
       active: true,
     },
-    { label: "My Bookings", icon: "▤" },
-    { label: "Availability", icon: "▦" },
-    { label: "Earnings & Payments", icon: "₹" },
-    { label: "Reviews & Ratings", icon: "☆" },
-    { label: "Notifications", icon: "♧" },
-    { label: "Settings", icon: "⚙" },
+    {
+      label: "My Bookings",
+      route: "celebrity-my-bookings",
+      icon: "▤",
+    },
+    {
+      label: "Availability",
+      route: "celebrity-availability",
+      icon: "▦",
+    },
+    {
+      label: "Earnings & Payments",
+      route: "celebrity-earnings-payments",
+      icon: "₹",
+    },
+    {
+      label: "Reviews & Ratings",
+      route: "celebrity-reviews-ratings",
+      icon: "☆",
+    },
+    {
+      label: "Notifications",
+      route: "celebrity-notifications",
+      icon: "♧",
+    },
+    {
+      label: "Settings",
+      route: "celebrity-settings",
+      icon: "⚙",
+    },
   ];
+
+  // =====================================
+  // MAIN JSX
+  // =====================================
 
   return (
     <div className="booking-requests-page">
@@ -115,12 +175,15 @@ function BookingRequests({
       <aside className="celebrity-sidebar">
 
         <div className="celebrity-brand">
-          <h2>CelebBridge<span>.</span></h2>
+          <h2>
+            CelebBridge<span>.</span>
+          </h2>
           <p>Celebrity Portal</p>
         </div>
 
         <div className="celebrity-sidebar-profile">
           <div className="celebrity-avatar">C</div>
+
           <div>
             <h3>Celebrity Account</h3>
             <p>Celebrity</p>
@@ -132,44 +195,49 @@ function BookingRequests({
         </div>
 
         <nav className="celebrity-navigation">
-          {menuItems.map((item, index) => (
+
+          {menuItems.map((item) => (
             <button
-              key={index}
+              key={item.route}
               type="button"
               className={`celebrity-nav-item ${
                 item.active ? "active" : ""
               }`}
-              disabled={!item.active && !item.route}
+              disabled={!item.route}
               onClick={() => {
                 if (item.route && onNavigate) {
                   onNavigate(item.route);
                 }
               }}
-              title={
-                item.route
-                  ? item.label
-                  : "This page will be available soon"
+              title={item.label}
+              aria-current={
+                item.active ? "page" : undefined
               }
             >
-              <span className="celebrity-nav-icon">{item.icon}</span>
+              <span className="celebrity-nav-icon">
+                {item.icon}
+              </span>
+
               <span>{item.label}</span>
+
               {item.active && pendingCount > 0 && (
                 <span className="celebrity-nav-count">
                   {pendingCount}
                 </span>
               )}
-              {!item.route && (
-                <span className="celebrity-coming-soon">Soon</span>
-              )}
             </button>
           ))}
+
         </nav>
 
         <div className="celebrity-sidebar-bottom">
+
           <div className="celebrity-help-card">
             <div className="help-icon">✦</div>
             <h4>Need Assistance?</h4>
-            <p>Our support team is here to help you.</p>
+            <p>
+              Our support team is here to help you.
+            </p>
           </div>
 
           <button
@@ -180,6 +248,7 @@ function BookingRequests({
             <span>↪</span>
             Logout
           </button>
+
         </div>
 
       </aside>
@@ -189,17 +258,21 @@ function BookingRequests({
 
         {/* HEADER */}
         <header className="booking-requests-header">
+
           <div>
             <p className="booking-breadcrumb">
               Celebrity Portal / Booking Requests
             </p>
+
             <h1>Booking Requests</h1>
+
             <p className="booking-header-description">
               Review and manage booking requests received from users.
             </p>
           </div>
 
           <div className="booking-header-avatar">C</div>
+
         </header>
 
         {/* STATISTICS */}
@@ -207,6 +280,7 @@ function BookingRequests({
 
           <div className="request-stat-card">
             <div className="request-stat-icon purple">▣</div>
+
             <div>
               <p>Total Requests</p>
               <h2>{bookings.length}</h2>
@@ -216,6 +290,7 @@ function BookingRequests({
 
           <div className="request-stat-card">
             <div className="request-stat-icon orange">◷</div>
+
             <div>
               <p>Pending Requests</p>
               <h2>{pendingCount}</h2>
@@ -225,6 +300,7 @@ function BookingRequests({
 
           <div className="request-stat-card">
             <div className="request-stat-icon green">✓</div>
+
             <div>
               <p>Confirmed</p>
               <h2>{confirmedCount}</h2>
@@ -234,6 +310,7 @@ function BookingRequests({
 
           <div className="request-stat-card">
             <div className="request-stat-icon pink">✕</div>
+
             <div>
               <p>Rejected</p>
               <h2>{rejectedCount}</h2>
@@ -249,48 +326,62 @@ function BookingRequests({
           <div className="requests-panel-heading">
             <div>
               <h2>Incoming Requests</h2>
-              <p>View the details and respond to your booking requests.</p>
+              <p>
+                View the details and respond to your booking requests.
+              </p>
             </div>
           </div>
 
           {/* SEARCH */}
           <div className="requests-toolbar">
+
             <div className="request-search">
               <span>⌕</span>
+
               <input
                 type="text"
                 placeholder="Search by user, event or location..."
                 value={searchTerm}
-                onChange={(event) => setSearchTerm(event.target.value)}
+                onChange={(event) =>
+                  setSearchTerm(event.target.value)
+                }
               />
             </div>
+
           </div>
 
           {/* FILTERS */}
           <div className="request-filter-tabs">
-            {["All", "Pending", "Confirmed", "Rejected"].map((filter) => (
-              <button
-                type="button"
-                key={filter}
-                className={
-                  selectedFilter === filter ? "selected" : ""
-                }
-                onClick={() => setSelectedFilter(filter)}
-              >
-                {filter}
-                {filter === "Pending" && (
-                  <span>{pendingCount}</span>
-                )}
-              </button>
-            ))}
+
+            {["All", "Pending", "Confirmed", "Rejected"].map(
+              (filter) => (
+                <button
+                  type="button"
+                  key={filter}
+                  className={
+                    selectedFilter === filter ? "selected" : ""
+                  }
+                  onClick={() => setSelectedFilter(filter)}
+                >
+                  {filter}
+
+                  {filter === "Pending" && (
+                    <span>{pendingCount}</span>
+                  )}
+                </button>
+              )
+            )}
+
           </div>
 
           {/* REQUEST LIST */}
           <div className="booking-request-cards">
 
             {filteredBookings.length > 0 ? (
+
               filteredBookings.map((booking, index) => {
                 const status = getStatus(booking.status);
+
                 const isPending = [
                   "Pending",
                   "Pending Review",
@@ -301,15 +392,20 @@ function BookingRequests({
                     className="booking-request-card"
                     key={booking.id || index}
                   >
+
+                    {/* CARD HEADER */}
                     <div className="request-card-top">
 
                       <div className="request-user-info">
+
                         <div className="request-user-avatar">
                           {(
                             booking.fullName ||
                             booking.userName ||
                             "U"
-                          ).charAt(0).toUpperCase()}
+                          )
+                            .charAt(0)
+                            .toUpperCase()}
                         </div>
 
                         <div>
@@ -318,10 +414,12 @@ function BookingRequests({
                               booking.userName ||
                               "User Booking"}
                           </h3>
+
                           <p>
                             {booking.eventType || "Event Booking"}
                           </p>
                         </div>
+
                       </div>
 
                       <span
@@ -340,16 +438,21 @@ function BookingRequests({
 
                     </div>
 
+                    {/* BOOKING DETAILS */}
                     <div className="request-card-details">
 
                       <div className="request-detail">
                         <span>EVENT DATE</span>
-                        <strong>{formatDate(booking.eventDate)}</strong>
+                        <strong>
+                          {formatDate(booking.eventDate)}
+                        </strong>
                       </div>
 
                       <div className="request-detail">
                         <span>EVENT TIME</span>
-                        <strong>{booking.eventTime || "Not provided"}</strong>
+                        <strong>
+                          {booking.eventTime || "Not provided"}
+                        </strong>
                       </div>
 
                       <div className="request-detail">
@@ -368,6 +471,7 @@ function BookingRequests({
 
                     </div>
 
+                    {/* ACTION BUTTONS */}
                     <div className="request-card-bottom">
 
                       <button
@@ -388,11 +492,15 @@ function BookingRequests({
 
                       {isPending && (
                         <div className="request-action-buttons">
+
                           <button
                             type="button"
                             className="request-reject-btn"
                             onClick={() =>
-                              handleStatusUpdate(booking, "Rejected")
+                              handleStatusUpdate(
+                                booking,
+                                "Rejected"
+                              )
                             }
                           >
                             Reject
@@ -402,18 +510,24 @@ function BookingRequests({
                             type="button"
                             className="request-accept-btn"
                             onClick={() =>
-                              handleStatusUpdate(booking, "Confirmed")
+                              handleStatusUpdate(
+                                booking,
+                                "Confirmed"
+                              )
                             }
                           >
                             Accept Request
                           </button>
+
                         </div>
                       )}
 
                     </div>
 
+                    {/* EXPANDED DETAILS */}
                     {selectedBooking?.id === booking.id && (
                       <div className="request-expanded-details">
+
                         <h4>Additional Booking Details</h4>
 
                         <div>
@@ -430,31 +544,39 @@ function BookingRequests({
                               "No additional requirements provided."}
                           </p>
                         </div>
+
                       </div>
                     )}
 
                   </article>
                 );
               })
+
             ) : (
+
               <div className="requests-empty-state">
                 <div>▣</div>
+
                 <h3>No Booking Requests Found</h3>
+
                 <p>
                   There are no requests matching your search or selected filter.
                 </p>
               </div>
+
             )}
 
           </div>
 
         </section>
 
+        {/* FOOTER */}
         <footer className="booking-requests-footer">
           © 2026 CelebBridge. All rights reserved.
         </footer>
 
       </main>
+
     </div>
   );
 }
