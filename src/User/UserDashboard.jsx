@@ -2,9 +2,24 @@
 import React from "react";
 import "./UserDashboard.css";
 
-function UserDashboard({ onNavigate, onLogout }) {
+function UserDashboard({
+  onNavigate,
+  onLogout,
+  notifications = []
+}) {
 
-  // Telugu Celebrity Details
+  // =================================
+  // UNREAD NOTIFICATION COUNT
+  // =================================
+
+  const unreadCount = notifications.filter(
+    (item) => !item.read
+  ).length;
+
+  // =================================
+  // TELUGU CELEBRITY DETAILS
+  // =================================
+
   const celebrities = [
     {
       id: 1,
@@ -50,6 +65,10 @@ function UserDashboard({ onNavigate, onLogout }) {
     }
   ];
 
+  // =================================
+  // SAMPLE BOOKINGS
+  // =================================
+
   const bookings = [
     {
       name: "Allu Arjun",
@@ -66,6 +85,10 @@ function UserDashboard({ onNavigate, onLogout }) {
       emoji: "⭐"
     }
   ];
+
+  // =================================
+  // SAMPLE ACTIVITIES
+  // =================================
 
   const activities = [
     {
@@ -88,16 +111,25 @@ function UserDashboard({ onNavigate, onLogout }) {
     }
   ];
 
+  // =================================
+  // NAVIGATION
+  // =================================
+
   const handleNavigation = (page, celebrity = null) => {
     if (onNavigate) {
       onNavigate(page, celebrity);
     }
   };
 
+  // =================================
+  // UI
+  // =================================
+
   return (
     <div className="user-dashboard">
 
-      {/* Sidebar */}
+      {/* SIDEBAR */}
+
       <aside className="user-sidebar">
 
         <div className="user-dashboard-logo">
@@ -147,9 +179,14 @@ function UserDashboard({ onNavigate, onLogout }) {
           >
             <span>🔔</span>
             Notifications
+
+            {unreadCount > 0 && (
+              <span className="sidebar-notification-badge">
+                {unreadCount > 99 ? "99+" : unreadCount}
+              </span>
+            )}
           </button>
 
-          {/* My Profile */}
           <button
             className="user-menu-item"
             onClick={() => handleNavigation("user-profile")}
@@ -158,7 +195,6 @@ function UserDashboard({ onNavigate, onLogout }) {
             My Profile
           </button>
 
-          {/* Contact / Help */}
           <button
             className="user-menu-item"
             onClick={() => handleNavigation("contact-help")}
@@ -177,16 +213,19 @@ function UserDashboard({ onNavigate, onLogout }) {
 
         </nav>
 
-        {/* Sidebar Profile */}
+        {/* SIDEBAR PROFILE */}
+
         <div className="user-sidebar-bottom">
 
           <div className="user-sidebar-profile">
+
             <div className="user-avatar">U</div>
 
             <div>
               <h4>John Doe</h4>
               <p>Member Account</p>
             </div>
+
           </div>
 
           <button
@@ -200,28 +239,45 @@ function UserDashboard({ onNavigate, onLogout }) {
 
       </aside>
 
-      {/* Main Content */}
+      {/* MAIN CONTENT */}
+
       <main className="user-main-content">
 
-        {/* Topbar */}
+        {/* TOPBAR */}
+
         <header className="user-topbar">
 
           <div>
             <p className="user-topbar-label">
               USER PORTAL / DASHBOARD
             </p>
+
             <h2>Dashboard Overview</h2>
           </div>
 
           <div className="user-topbar-actions">
 
+            {/* NOTIFICATION BELL */}
+
             <button
               className="user-notification-button"
               onClick={() => handleNavigation("notifications")}
-              title="Notifications"
+              title={
+                unreadCount > 0
+                  ? `${unreadCount} unread notifications`
+                  : "Notifications"
+              }
+              type="button"
             >
+
               🔔
-              <span></span>
+
+              {unreadCount > 0 && (
+                <span className="user-notification-badge">
+                  {unreadCount > 99 ? "99+" : unreadCount}
+                </span>
+              )}
+
             </button>
 
             <div className="user-topbar-avatar">U</div>
@@ -235,7 +291,8 @@ function UserDashboard({ onNavigate, onLogout }) {
 
         </header>
 
-        {/* Welcome Banner */}
+        {/* WELCOME BANNER */}
+
         <section className="user-welcome-banner">
 
           <div className="user-welcome-text">
@@ -268,7 +325,8 @@ function UserDashboard({ onNavigate, onLogout }) {
 
         </section>
 
-        {/* Statistics */}
+        {/* STATISTICS */}
+
         <section className="user-overview-stats">
 
           <div className="user-overview-card purple">
@@ -294,7 +352,8 @@ function UserDashboard({ onNavigate, onLogout }) {
 
         </section>
 
-        {/* Featured Telugu Celebrities */}
+        {/* FEATURED CELEBRITIES */}
+
         <section className="user-section">
 
           <div className="user-section-heading">
@@ -350,10 +409,12 @@ function UserDashboard({ onNavigate, onLogout }) {
 
         </section>
 
-        {/* Bottom Content */}
+        {/* BOTTOM CONTENT */}
+
         <section className="user-dashboard-bottom">
 
-          {/* Upcoming Bookings */}
+          {/* UPCOMING BOOKINGS */}
+
           <div className="user-content-panel">
 
             <div className="user-section-heading">
@@ -405,7 +466,8 @@ function UserDashboard({ onNavigate, onLogout }) {
 
           </div>
 
-          {/* Recent Activity */}
+          {/* RECENT ACTIVITY */}
+
           <div className="user-content-panel">
 
             <div className="user-section-heading">
@@ -444,7 +506,8 @@ function UserDashboard({ onNavigate, onLogout }) {
 
         </section>
 
-        {/* Footer */}
+        {/* FOOTER */}
+
         <footer className="user-dashboard-footer">
           © 2026 CelebBridge. All Rights Reserved.
         </footer>

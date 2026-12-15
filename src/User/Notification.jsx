@@ -12,11 +12,19 @@ function Notifications({
 }) {
   const [activeFilter, setActiveFilter] = useState("All");
 
+  // =================================
+  // NOTIFICATION COUNTS
+  // =================================
+
   const unreadCount = notifications.filter(
     (item) => !item.read
   ).length;
 
   const readCount = notifications.length - unreadCount;
+
+  // =================================
+  // FILTERS
+  // =================================
 
   const filters = [
     "All",
@@ -27,41 +35,67 @@ function Notifications({
 
   const filteredNotifications = notifications.filter((item) => {
     if (activeFilter === "All") return true;
-
     return item.category === activeFilter;
   });
+
+  // =================================
+  // NOTIFICATION ICON
+  // =================================
 
   const getIcon = (type) => {
     switch (type) {
       case "booking":
         return "📅";
+
       case "confirmed":
+      case "approved":
         return "✓";
+
+      case "rejected":
       case "cancelled":
         return "✕";
+
       case "payment":
         return "₹";
+
       case "account":
         return "👤";
+
       default:
         return "🔔";
     }
   };
 
+  // =================================
+  // NOTIFICATION STYLE
+  // =================================
+
   const getTypeClass = (type) => {
     switch (type) {
       case "confirmed":
+      case "approved":
         return "notification-confirmed";
+
+      case "rejected":
+        return "notification-rejected";
+
       case "cancelled":
         return "notification-cancelled";
+
       case "payment":
         return "notification-payment";
+
       case "account":
         return "notification-account";
+
       default:
         return "notification-booking";
     }
   };
+
+  // =================================
+  // FORMAT DATE
+  // =================================
 
   const formatDate = (date) => {
     if (!date) return "Recently";
@@ -81,10 +115,45 @@ function Notifications({
     });
   };
 
+  // =================================
+  // MARK INDIVIDUAL NOTIFICATION READ
+  // =================================
+
+  const handleMarkRead = (id) => {
+    onMarkRead?.(id);
+  };
+
+  // =================================
+  // MARK ALL READ
+  // =================================
+
+  const handleMarkAllRead = () => {
+    onMarkAllRead?.();
+  };
+
+  // =================================
+  // CLEAR ALL
+  // =================================
+
+  const handleClearAll = () => {
+    if (
+      window.confirm(
+        "Are you sure you want to clear all notifications?"
+      )
+    ) {
+      onClearAll?.();
+    }
+  };
+
+  // =================================
+  // UI
+  // =================================
+
   return (
     <div className="notifications-page">
 
       {/* HEADER */}
+
       <header className="notifications-header">
 
         <div className="notifications-logo">
@@ -102,6 +171,7 @@ function Notifications({
       </header>
 
       {/* PAGE TITLE */}
+
       <section className="notifications-title">
 
         <span>STAY UPDATED</span>
@@ -116,49 +186,71 @@ function Notifications({
       </section>
 
       {/* SUMMARY CARDS */}
+
       <section className="notification-summary">
 
         <div className="notification-summary-card">
-          <div className="notification-summary-icon">🔔</div>
+
+          <div className="notification-summary-icon">
+            🔔
+          </div>
+
           <div>
             <h2>{notifications.length}</h2>
             <p>Total Notifications</p>
           </div>
+
         </div>
 
         <div className="notification-summary-card">
-          <div className="notification-summary-icon">●</div>
+
+          <div className="notification-summary-icon">
+            ●
+          </div>
+
           <div>
             <h2>{unreadCount}</h2>
             <p>Unread</p>
           </div>
+
         </div>
 
         <div className="notification-summary-card">
-          <div className="notification-summary-icon">✓</div>
+
+          <div className="notification-summary-icon">
+            ✓
+          </div>
+
           <div>
             <h2>{readCount}</h2>
             <p>Read</p>
           </div>
+
         </div>
 
       </section>
 
       {/* NOTIFICATION CONTENT */}
+
       <section className="notifications-content">
 
         <div className="notifications-toolbar">
 
           <div>
+
             <h2>Recent Notifications</h2>
-            <p>You have {unreadCount} unread notification(s).</p>
+
+            <p>
+              You have {unreadCount} unread notification(s).
+            </p>
+
           </div>
 
           <div className="notification-toolbar-actions">
 
             <button
               className="mark-all-btn"
-              onClick={onMarkAllRead}
+              onClick={handleMarkAllRead}
               disabled={unreadCount === 0}
               type="button"
             >
@@ -167,15 +259,7 @@ function Notifications({
 
             <button
               className="clear-all-btn"
-              onClick={() => {
-                if (
-                  window.confirm(
-                    "Are you sure you want to clear all notifications?"
-                  )
-                ) {
-                  onClearAll?.();
-                }
-              }}
+              onClick={handleClearAll}
               disabled={notifications.length === 0}
               type="button"
             >
@@ -187,9 +271,11 @@ function Notifications({
         </div>
 
         {/* FILTER TABS */}
+
         <div className="notification-filters">
 
           {filters.map((filter) => (
+
             <button
               key={filter}
               type="button"
@@ -202,11 +288,13 @@ function Notifications({
             >
               {filter}
             </button>
+
           ))}
 
         </div>
 
         {/* NOTIFICATION LIST */}
+
         <div className="notification-list">
 
           {filteredNotifications.length === 0 ? (
@@ -222,7 +310,8 @@ function Notifications({
               <p>
                 {notifications.length === 0
                   ? "You are all caught up! New updates will appear here."
-                  : `There are no notifications in the ${activeFilter} category.`}
+                  : `There are no notifications in the ${activeFilter} category.`
+                }
               </p>
 
             </div>
@@ -239,6 +328,7 @@ function Notifications({
               >
 
                 {/* ICON */}
+
                 <div
                   className={`notification-icon ${getTypeClass(item.type)}`}
                 >
@@ -246,6 +336,7 @@ function Notifications({
                 </div>
 
                 {/* MESSAGE */}
+
                 <div className="notification-message">
 
                   <div className="notification-message-heading">
@@ -267,17 +358,20 @@ function Notifications({
                 </div>
 
                 {/* ACTIONS */}
+
                 <div className="notification-actions">
 
                   {!item.read && (
+
                     <button
                       type="button"
                       className="notification-read-btn"
-                      onClick={() => onMarkRead?.(item.id)}
+                      onClick={() => handleMarkRead(item.id)}
                       title="Mark as read"
                     >
                       Mark Read
                     </button>
+
                   )}
 
                   <button

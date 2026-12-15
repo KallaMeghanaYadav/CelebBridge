@@ -965,3 +965,53 @@
 
 }
 
+/* =================================
+   NOTIFICATION BADGES
+================================= */
+
+.user-notification-button {
+  position: relative;
+}
+
+.user-notification-badge {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50px;
+  background: #ef4444;
+  color: #ffffff;
+
+  font-size: 10px;
+  font-weight: 700;
+
+  border: 2px solid #15132d;
+}
+
+.sidebar-notification-badge {
+  margin-left: auto;
+
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50px;
+  background: #ef4444;
+  color: white;
+
+  font-size: 10px;
+  font-weight: 700;
+}
+

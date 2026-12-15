@@ -1,5 +1,5 @@
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 
 // =================================
 // USER PAGE IMPORTS
@@ -47,9 +47,7 @@ import ReviewsRatings from './Celebrity/ReviewsRatings';
 import CelebrityNotifications from './Celebrity/CelebrityNotifications';
 import CelebritySettings from './Celebrity/CelebritySettings';
 
-// COMMON CELEBRITY LAYOUT
 import CelebrityLayout from './Celebrity/CelebrityLayout';
-
 
 function App() {
 
@@ -83,16 +81,17 @@ function App() {
     createdAt: new Date().toISOString()
   });
 
-
   // =================================
-  // USER NOTIFICATION POPUP STATE
+  // USER NOTIFICATION POPUP STATES
   // =================================
 
   const [userPopupNotification, setUserPopupNotification] = useState(null);
 
-  const previousUserNotificationIds = useRef(
-    new Set(notifications.map(item => item.id))
-  );
+  const [pendingUserPopupNotifications, setPendingUserPopupNotifications] = useState([]);
+
+  // =================================
+  // USER PAGE NAMES
+  // =================================
 
   const userPages = [
     'user-dashboard',
@@ -109,42 +108,40 @@ function App() {
     'user-settings'
   ];
 
-
   // =================================
-  // DETECT NEW USER NOTIFICATIONS
+  // DISPLAY PENDING USER NOTIFICATION
   // =================================
 
   useEffect(() => {
 
-    const currentIds = new Set(
-      notifications.map(item => item.id)
-    );
-
-    const newNotifications = notifications.filter(
-      item =>
-        item.id &&
-        !previousUserNotificationIds.current.has(item.id)
-    );
-
-    if (
-      userPages.includes(page) &&
-      newNotifications.length > 0
-    ) {
-      setUserPopupNotification(newNotifications[0]);
+    if (!userPages.includes(page)) {
+      return;
     }
 
-    previousUserNotificationIds.current = currentIds;
+    if (pendingUserPopupNotifications.length === 0) {
+      return;
+    }
 
-  }, [notifications, page]);
+    const nextNotification = pendingUserPopupNotifications[0];
 
+    setUserPopupNotification(nextNotification);
+
+    setPendingUserPopupNotifications(prev =>
+      prev.filter(item => item.id !== nextNotification.id)
+    );
+
+  }, [page, pendingUserPopupNotifications]);
 
   // =================================
-  // AUTO CLOSE USER POPUP
+  // AUTOMATICALLY CLOSE POPUP
+  // AFTER 5 SECONDS
   // =================================
 
   useEffect(() => {
 
-    if (!userPopupNotification) return;
+    if (!userPopupNotification) {
+      return;
+    }
 
     const timer = setTimeout(() => {
       setUserPopupNotification(null);
@@ -154,312 +151,125 @@ function App() {
 
   }, [userPopupNotification]);
 
+  // =================================
+  // ADD NOTIFICATION
+  // =================================
+
+  const addNotification = ({
+    title,
+    message,
+    category = 'Bookings',
+    type = 'booking'
+  }) => {
+
+    const newNotification = {
+      id: `NOTIF-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      title,
+      message,
+      category,
+      type,
+      date: new Date().toISOString(),
+      read: false
+    };
+
+    console.log('NEW NOTIFICATION CREATED:', newNotification);
+
+    // SAVE IN GLOBAL NOTIFICATION STATE
+
+    setNotifications(prev => [
+      newNotification,
+      ...prev
+    ]);
+
+    // ADD TO USER POPUP QUEUE
+
+    setPendingUserPopupNotifications(prev => [
+      ...prev,
+      newNotification
+    ]);
+
+  };
 
   // =================================
-  // USER PAGE WRAPPER WITH LEFT SIDEBAR
+  // MARK SINGLE NOTIFICATION AS READ
+  // =================================
+
+  const handleMarkRead = (id) => {
+
+    setNotifications(prev =>
+      prev.map(item =>
+        item.id === id
+          ? { ...item, read: true }
+          : item
+      )
+    );
+
+  };
+
+  // =================================
+  // MARK ALL NOTIFICATIONS AS READ
+  // =================================
+
+  const handleMarkAllRead = () => {
+
+    setNotifications(prev => {
+
+      if (!prev.some(item => !item.read)) {
+        return prev;
+      }
+
+      return prev.map(item => ({
+        ...item,
+        read: true
+      }));
+
+    });
+
+  };
+
+  // =================================
+  // DELETE SINGLE NOTIFICATION
+  // =================================
+
+  const handleDeleteNotification = (id) => {
+
+    setNotifications(prev =>
+      prev.filter(item => item.id !== id)
+    );
+
+    setPendingUserPopupNotifications(prev =>
+      prev.filter(item => item.id !== id)
+    );
+
+    setUserPopupNotification(prev =>
+      prev?.id === id ? null : prev
+    );
+
+  };
+
+  // =================================
+  // CLEAR ALL NOTIFICATIONS
+  // =================================
+
+  const handleClearAllNotifications = () => {
+
+    setNotifications([]);
+
+    setPendingUserPopupNotifications([]);
+
+    setUserPopupNotification(null);
+
+  };
+
+  // =================================
+  // USER PAGE WRAPPER WITH POPUP
   // =================================
 
   const renderUserPage = (content) => {
 
-    // USER SIDEBAR MENU
-
-    const userMenu = [
-      {
-        heading: 'MAIN MENU',
-        items: [
-          {
-            name: 'Dashboard',
-            icon: '🏠',
-            page: 'user-dashboard'
-          },
-          {
-            name: 'Explore Celebrities',
-            icon: '🌟',
-            page: 'explore-celebrities'
-          },
-          {
-            name: 'My Bookings',
-            icon: '📅',
-            page: 'my-bookings'
-          },
-          {
-            name: 'Notifications',
-            icon: '🔔',
-            page: 'notifications'
-          }
-        ]
-      },
-      {
-        heading: 'ACCOUNT',
-        items: [
-          {
-            name: 'My Profile',
-            icon: '👤',
-            page: 'user-profile'
-          },
-          {
-            name: 'Settings',
-            icon: '⚙️',
-            page: 'user-settings'
-          },
-          {
-            name: 'Contact & Help',
-            icon: '💬',
-            page: 'contact-help'
-          }
-        ]
-      }
-    ];
-
-    // ACTIVE MENU HIGHLIGHT
-
-    const activeMenuPage = [
-      'celebrity-profile',
-      'celebrityProfile',
-      'book-celebrity',
-      'booking',
-      'booking-confirmation'
-    ].includes(page)
-      ? 'explore-celebrities'
-      : page;
-
     return (
-
-      <div
-        className="user-main-layout"
-        style={{
-          display: 'flex',
-          minHeight: '100vh',
-          width: '100%',
-          background: '#090B20',
-          color: '#ffffff'
-        }}
-      >
-
-        {/* =================================
-            LEFT SIDE MAIN MENU
-        ================================= */}
-
-        <aside
-          className="user-main-sidebar"
-          style={{
-            width: '260px',
-            minWidth: '260px',
-            height: '100vh',
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            background: '#111329',
-            borderRight: '1px solid rgba(179,138,255,0.2)',
-            padding: '25px 16px',
-            display: 'flex',
-            flexDirection: 'column',
-            zIndex: 1000,
-            overflowY: 'auto',
-            boxSizing: 'border-box'
-          }}
-        >
-
-          {/* LOGO */}
-
-          <div
-            style={{
-              fontSize: '25px',
-              fontWeight: '800',
-              marginBottom: '35px',
-              paddingLeft: '8px',
-              letterSpacing: '-1px',
-              color: '#ffffff'
-            }}
-          >
-            Celeb<span style={{ color: '#B38AFF' }}>Bridge.</span>
-          </div>
-
-
-          {/* WELCOME SECTION */}
-
-          <div
-            style={{
-              background: 'rgba(179,138,255,0.09)',
-              padding: '15px',
-              borderRadius: '12px',
-              marginBottom: '30px'
-            }}
-          >
-
-            <p
-              style={{
-                color: '#aaa6c3',
-                fontSize: '13px',
-                margin: '0 0 6px'
-              }}
-            >
-              Welcome Back!
-            </p>
-
-            <h3
-              style={{
-                margin: 0,
-                fontSize: '16px',
-                color: '#ffffff'
-              }}
-            >
-              User Dashboard
-            </h3>
-
-          </div>
-
-
-          {/* NAVIGATION MENU */}
-
-          <nav style={{ flex: 1 }}>
-
-            {userMenu.map((section) => (
-
-              <div
-                key={section.heading}
-                style={{ marginBottom: '28px' }}
-              >
-
-                <p
-                  style={{
-                    color: '#77758f',
-                    fontSize: '11px',
-                    fontWeight: '700',
-                    letterSpacing: '1.5px',
-                    paddingLeft: '12px',
-                    marginBottom: '12px'
-                  }}
-                >
-                  {section.heading}
-                </p>
-
-                {section.items.map((item) => (
-
-                  <button
-                    key={item.page}
-                    type="button"
-                    onClick={() => setPage(item.page)}
-                    className={
-                      activeMenuPage === item.page
-                        ? 'user-main-menu-item active'
-                        : 'user-main-menu-item'
-                    }
-                    style={{
-                      width: '100%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '13px',
-                      padding: '13px 14px',
-                      marginBottom: '7px',
-                      border: 'none',
-                      borderRadius: '9px',
-                      background:
-                        activeMenuPage === item.page
-                          ? 'linear-gradient(90deg, #7545BD, #512B78)'
-                          : 'transparent',
-                      color:
-                        activeMenuPage === item.page
-                          ? '#ffffff'
-                          : '#c4c2d5',
-                      fontSize: '14px',
-                      textAlign: 'left',
-                      cursor: 'pointer',
-                      transition: '0.3s',
-                      fontWeight:
-                        activeMenuPage === item.page
-                          ? '600'
-                          : '400'
-                    }}
-                  >
-
-                    <span
-                      style={{
-                        fontSize: '18px',
-                        width: '23px',
-                        textAlign: 'center'
-                      }}
-                    >
-                      {item.icon}
-                    </span>
-
-                    <span>{item.name}</span>
-
-                  </button>
-
-                ))}
-
-              </div>
-
-            ))}
-
-          </nav>
-
-
-          {/* LOGOUT BUTTON */}
-
-          <div
-            style={{
-              marginTop: 'auto',
-              paddingTop: '20px',
-              borderTop: '1px solid rgba(255,255,255,0.1)'
-            }}
-          >
-
-            <button
-              type="button"
-              onClick={() => {
-                setUserPopupNotification(null);
-                setPage('login');
-              }}
-              style={{
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '13px',
-                padding: '13px 14px',
-                background: 'transparent',
-                border: 'none',
-                color: '#ff8585',
-                fontSize: '15px',
-                cursor: 'pointer',
-                borderRadius: '9px',
-                textAlign: 'left'
-              }}
-            >
-              <span>🚪</span>
-              Logout
-            </button>
-
-          </div>
-
-        </aside>
-
-
-        {/* =================================
-            RIGHT SIDE PAGE CONTENT
-        ================================= */}
-
-        <main
-          className="user-main-page-content"
-          style={{
-            marginLeft: '260px',
-            width: 'calc(100% - 260px)',
-            minHeight: '100vh',
-            boxSizing: 'border-box',
-            overflowX: 'hidden',
-            position: 'relative'
-          }}
-        >
-
-          {content}
-
-        </main>
-
-
-        {/* =================================
-            USER NOTIFICATION POPUP
-        ================================= */}
+      <>
+        {content}
 
         {userPopupNotification && (
 
@@ -467,8 +277,13 @@ function App() {
             className="user-notification-toast"
             role="status"
             onClick={() => {
+
+              handleMarkRead(userPopupNotification.id);
+
               setUserPopupNotification(null);
+
               setPage('notifications');
+
             }}
           >
 
@@ -504,8 +319,11 @@ function App() {
               className="user-toast-close"
               aria-label="Close notification"
               onClick={(event) => {
+
                 event.stopPropagation();
+
                 setUserPopupNotification(null);
+
               }}
             >
               ×
@@ -515,12 +333,10 @@ function App() {
 
         )}
 
-      </div>
-
+      </>
     );
 
   };
-
 
   // =================================
   // ADD CUSTOMER REVIEW
@@ -538,79 +354,8 @@ function App() {
 
   };
 
-
   // =================================
-  // NOTIFICATION FUNCTIONS
-  // =================================
-
-  const addNotification = ({
-    title,
-    message,
-    category = 'Bookings',
-    type = 'booking'
-  }) => {
-
-    const newNotification = {
-      id: `NOTIF-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      title,
-      message,
-      category,
-      type,
-      date: new Date().toISOString(),
-      read: false
-    };
-
-    setNotifications(prev => [
-      newNotification,
-      ...prev
-    ]);
-
-  };
-
-
-  const handleMarkRead = (id) => {
-
-    setNotifications(prev =>
-      prev.map(item =>
-        item.id === id
-          ? { ...item, read: true }
-          : item
-      )
-    );
-
-  };
-
-
-  const handleMarkAllRead = () => {
-
-    setNotifications(prev =>
-      prev.map(item => ({
-        ...item,
-        read: true
-      }))
-    );
-
-  };
-
-
-  const handleDeleteNotification = (id) => {
-
-    setNotifications(prev =>
-      prev.filter(item => item.id !== id)
-    );
-
-  };
-
-
-  const handleClearAllNotifications = () => {
-
-    setNotifications([]);
-
-  };
-
-
-  // =================================
-  // BOOKING FUNCTIONS
+  // BOOKING SUBMISSION
   // =================================
 
   const handleBookingSubmit = (details) => {
@@ -630,18 +375,24 @@ function App() {
     ]);
 
     addNotification({
+
       title: 'Booking Request Submitted',
+
       message: `Your booking request for ${
-        newBooking.celebrity?.name || 'the selected celebrity'
+        newBooking.celebrity?.name ||
+        newBooking.celebrityName ||
+        'the selected celebrity'
       } has been submitted successfully. Await administrator review.`,
+
       category: 'Bookings',
+
       type: 'booking'
+
     });
 
     setPage('booking-confirmation');
 
   };
-
 
   // =================================
   // USER CANCELS BOOKING
@@ -675,29 +426,42 @@ function App() {
     );
 
     addNotification({
+
       title: 'Booking Cancelled',
+
       message: `Your booking for ${
-        selectedBooking.celebrity?.name || 'the selected celebrity'
+        selectedBooking.celebrity?.name ||
+        selectedBooking.celebrityName ||
+        'the selected celebrity'
       } has been cancelled successfully.`,
+
       category: 'Bookings',
+
       type: 'cancelled'
+
     });
 
   };
 
-
   // =================================
-  // ADMIN OR CELEBRITY UPDATES
-  // BOOKING STATUS
+  // ADMIN OR CELEBRITY UPDATES BOOKING
   // =================================
 
   const handleUpdateBookingStatus = (bookingId, status) => {
+
+    console.log('Updating booking:', bookingId, status);
 
     const selectedBooking = bookings.find(
       booking => booking.id === bookingId
     );
 
-    if (!selectedBooking) return;
+    if (!selectedBooking) {
+
+      console.error('Booking not found:', bookingId);
+
+      return;
+
+    }
 
     const validStatuses = [
       'Confirmed',
@@ -705,14 +469,25 @@ function App() {
       'Cancelled'
     ];
 
-    if (!validStatuses.includes(status)) return;
+    if (!validStatuses.includes(status)) {
+
+      console.error('Invalid booking status:', status);
+
+      return;
+
+    }
 
     if (
-      ['Cancelled', 'Rejected'].includes(selectedBooking.status) ||
-      selectedBooking.status === 'Confirmed'
+      ['Cancelled', 'Rejected', 'Confirmed'].includes(selectedBooking.status)
     ) {
+
+      console.warn('Booking already has a final status.');
+
       return;
+
     }
+
+    // UPDATE BOOKING STATUS
 
     setBookings(prev =>
       prev.map(booking =>
@@ -733,37 +508,46 @@ function App() {
       selectedBooking.celebrityName ||
       'your selected celebrity';
 
+    // CREATE APPROPRIATE NOTIFICATION
+
+    let notification;
+
     if (status === 'Confirmed') {
 
-      addNotification({
-        title: 'Booking Approved',
-        message: `Your booking request for ${celebrityName} has been approved.`,
+      notification = {
+        title: 'Booking Approved!',
+        message: `Your booking request for ${celebrityName} has been approved by the celebrity.`,
         category: 'Bookings',
         type: 'approved'
-      });
+      };
 
     } else if (status === 'Rejected') {
 
-      addNotification({
+      notification = {
         title: 'Booking Rejected',
         message: `Your booking request for ${celebrityName} has been rejected.`,
         category: 'Bookings',
         type: 'rejected'
-      });
+      };
 
-    } else if (status === 'Cancelled') {
+    } else {
 
-      addNotification({
+      notification = {
         title: 'Booking Cancelled',
-        message: `Your booking request for ${celebrityName} has been cancelled by the administrator.`,
+        message: `Your booking request for ${celebrityName} has been cancelled.`,
         category: 'Bookings',
         type: 'cancelled'
-      });
+      };
 
     }
 
-  };
+    // SEND NOTIFICATION TO SHARED STATE
 
+    addNotification(notification);
+
+    console.log('BOOKING NOTIFICATION SENT:', notification);
+
+  };
 
   // =================================
   // COMMON CELEBRITY PAGE LAYOUT
@@ -772,18 +556,26 @@ function App() {
   const renderCelebrityPage = (content) => {
 
     return (
+
       <CelebrityLayout
+
         activePage={page}
+
         onNavigate={setPage}
+
         onLogout={() => setPage('login')}
+
         notifications={notifications}
+
       >
+
         {content}
+
       </CelebrityLayout>
+
     );
 
   };
-
 
   // =================================
   // ADMIN LOGIN
@@ -792,21 +584,25 @@ function App() {
   if (page === 'admin-login') {
 
     return (
+
       <AdminLogin
+
         onBack={() => setPage('home')}
+
         onLogin={() => setPage('admin-dashboard')}
+
       />
+
     );
 
   }
 
-
   // =================================
-  // ALL ADMIN PAGES
-  // SHARED ADMIN DASHBOARD LAYOUT
+  // ADMIN PAGES
   // =================================
 
   const adminPages = [
+
     'admin-dashboard',
     'user-management',
     'celebrity-management',
@@ -815,6 +611,7 @@ function App() {
     'booking-management',
     'reports',
     'admin-settings'
+
   ];
 
   if (adminPages.includes(page)) {
@@ -824,38 +621,47 @@ function App() {
     switch (page) {
 
       case 'user-management':
+
         adminContent = (
           <UserManagement
             onBack={() => setPage('admin-dashboard')}
           />
         );
+
         break;
 
       case 'celebrity-management':
+
         adminContent = (
           <CelebrityManagement
             onBack={() => setPage('admin-dashboard')}
           />
         );
+
         break;
 
       case 'shop-owner-management':
+
         adminContent = (
           <ShopOwnerManagement
             onBack={() => setPage('admin-dashboard')}
           />
         );
+
         break;
 
       case 'manager-management':
+
         adminContent = (
           <ManagerManagement
             onBack={() => setPage('admin-dashboard')}
           />
         );
+
         break;
 
       case 'booking-management':
+
         adminContent = (
           <BookingManagement
             bookings={bookings}
@@ -863,43 +669,52 @@ function App() {
             onUpdateStatus={handleUpdateBookingStatus}
           />
         );
+
         break;
 
       case 'reports':
+
         adminContent = (
           <ReportsAnalytics
             bookings={bookings}
             onBack={() => setPage('admin-dashboard')}
           />
         );
+
         break;
 
       case 'admin-settings':
+
         adminContent = (
           <AdminSettings
             onBack={() => setPage('admin-dashboard')}
             onLogout={() => setPage('admin-login')}
           />
         );
+
         break;
 
       default:
         adminContent = null;
+
     }
 
     return (
+
       <AdminDashboard
         activePage={page}
         onNavigate={setPage}
         onLogout={() => setPage('admin-login')}
         bookings={bookings}
       >
+
         {adminContent}
+
       </AdminDashboard>
+
     );
 
   }
-
 
   // =================================
   // CELEBRITY DASHBOARD
@@ -908,15 +723,16 @@ function App() {
   if (page === 'celebrity-dashboard') {
 
     return renderCelebrityPage(
+
       <CelebrityDashboard
         bookings={bookings}
         onNavigate={setPage}
         onLogout={() => setPage('login')}
       />
+
     );
 
   }
-
 
   // =================================
   // CELEBRITY PROFILE
@@ -925,6 +741,7 @@ function App() {
   if (page === 'celebrity-my-profile') {
 
     return renderCelebrityPage(
+
       <MyProfile
         user={userProfile}
         onBack={() => setPage('celebrity-dashboard')}
@@ -934,10 +751,10 @@ function App() {
         onLogout={() => setPage('login')}
         hideSidebar
       />
+
     );
 
   }
-
 
   // =================================
   // CELEBRITY BOOKING REQUESTS
@@ -946,16 +763,17 @@ function App() {
   if (page === 'celebrity-booking-requests') {
 
     return renderCelebrityPage(
+
       <BookingRequests
         bookings={bookings}
         onNavigate={setPage}
         onLogout={() => setPage('login')}
         onUpdateBookingStatus={handleUpdateBookingStatus}
       />
+
     );
 
   }
-
 
   // =================================
   // CELEBRITY MY BOOKINGS
@@ -964,16 +782,17 @@ function App() {
   if (page === 'celebrity-my-bookings') {
 
     return renderCelebrityPage(
+
       <CelebrityMyBookings
         bookings={bookings}
         onBack={() => setPage('celebrity-dashboard')}
         onNavigate={setPage}
         onLogout={() => setPage('login')}
       />
+
     );
 
   }
-
 
   // =================================
   // CELEBRITY AVAILABILITY
@@ -982,15 +801,16 @@ function App() {
   if (page === 'celebrity-availability') {
 
     return renderCelebrityPage(
+
       <AvailabilityManagement
         onBack={() => setPage('celebrity-dashboard')}
         onNavigate={setPage}
         onLogout={() => setPage('login')}
       />
+
     );
 
   }
-
 
   // =================================
   // CELEBRITY EARNINGS & PAYMENTS
@@ -999,16 +819,17 @@ function App() {
   if (page === 'celebrity-earnings-payments') {
 
     return renderCelebrityPage(
+
       <EarningsPayments
         bookings={bookings}
         onBack={() => setPage('celebrity-dashboard')}
         onNavigateBookings={() => setPage('celebrity-my-bookings')}
         onNavigateProfile={() => setPage('celebrity-my-profile')}
       />
+
     );
 
   }
-
 
   // =================================
   // CELEBRITY REVIEWS & RATINGS
@@ -1017,6 +838,7 @@ function App() {
   if (page === 'celebrity-reviews-ratings') {
 
     return renderCelebrityPage(
+
       <ReviewsRatings
         reviews={reviews}
         onBack={() => setPage('celebrity-dashboard')}
@@ -1024,10 +846,10 @@ function App() {
         onNavigateEarnings={() => setPage('celebrity-earnings-payments')}
         onNavigateProfile={() => setPage('celebrity-my-profile')}
       />
+
     );
 
   }
-
 
   // =================================
   // CELEBRITY NOTIFICATIONS
@@ -1036,6 +858,7 @@ function App() {
   if (page === 'celebrity-notifications') {
 
     return renderCelebrityPage(
+
       <CelebrityNotifications
         notifications={notifications}
         onBack={() => setPage('celebrity-dashboard')}
@@ -1046,10 +869,10 @@ function App() {
         onClearAll={handleClearAllNotifications}
         onLogout={() => setPage('login')}
       />
+
     );
 
   }
-
 
   // =================================
   // CELEBRITY SETTINGS
@@ -1058,15 +881,16 @@ function App() {
   if (page === 'celebrity-settings') {
 
     return renderCelebrityPage(
+
       <CelebritySettings
         onBack={() => setPage('celebrity-dashboard')}
         onNavigate={setPage}
         onLogout={() => setPage('login')}
       />
+
     );
 
   }
-
 
   // =================================
   // USER DASHBOARD
@@ -1075,6 +899,7 @@ function App() {
   if (page === 'user-dashboard') {
 
     return renderUserPage(
+
       <UserDashboard
         onNavigate={(nextPage, celebrity) => {
 
@@ -1086,11 +911,12 @@ function App() {
 
         }}
         onLogout={() => setPage('login')}
+        notifications={notifications}
       />
+
     );
 
   }
-
 
   // =================================
   // EXPLORE CELEBRITIES
@@ -1099,6 +925,7 @@ function App() {
   if (page === 'explore-celebrities') {
 
     return renderUserPage(
+
       <ExploreCelebrities
         onNavigate={(nextPage, celebrity) => {
 
@@ -1112,10 +939,10 @@ function App() {
         onBack={() => setPage('user-dashboard')}
         onLogout={() => setPage('login')}
       />
+
     );
 
   }
-
 
   // =================================
   // CELEBRITY PROFILE FOR USER
@@ -1129,6 +956,7 @@ function App() {
     if (!selectedCelebrity) {
 
       return renderUserPage(
+
         <ExploreCelebrities
           onNavigate={(nextPage, celebrity) => {
 
@@ -1142,11 +970,13 @@ function App() {
           onBack={() => setPage('user-dashboard')}
           onLogout={() => setPage('login')}
         />
+
       );
 
     }
 
     return renderUserPage(
+
       <CelebrityProfile
         celebrity={selectedCelebrity}
         onBack={() => setPage('explore-celebrities')}
@@ -1160,10 +990,10 @@ function App() {
 
         }}
       />
+
     );
 
   }
-
 
   // =================================
   // BOOK CELEBRITY
@@ -1175,6 +1005,7 @@ function App() {
   ) {
 
     return renderUserPage(
+
       <BookCelebrity
         celebrity={selectedCelebrity}
         onBack={() => {
@@ -1188,10 +1019,10 @@ function App() {
         }}
         onSubmitBooking={handleBookingSubmit}
       />
+
     );
 
   }
-
 
   // =================================
   // BOOKING CONFIRMATION
@@ -1200,16 +1031,17 @@ function App() {
   if (page === 'booking-confirmation') {
 
     return renderUserPage(
+
       <BookingConfirmation
         booking={bookingDetails}
         onExplore={() => setPage('explore-celebrities')}
         onDashboard={() => setPage('user-dashboard')}
         onMyBookings={() => setPage('my-bookings')}
       />
+
     );
 
   }
-
 
   // =================================
   // USER MY BOOKINGS
@@ -1218,6 +1050,7 @@ function App() {
   if (page === 'my-bookings') {
 
     return renderUserPage(
+
       <MyBookings
         bookings={bookings}
         onBack={() => setPage('user-dashboard')}
@@ -1225,10 +1058,10 @@ function App() {
         onProfile={() => setPage('user-profile')}
         onCancelBooking={handleCancelBooking}
       />
+
     );
 
   }
-
 
   // =================================
   // USER PROFILE
@@ -1237,6 +1070,7 @@ function App() {
   if (page === 'user-profile') {
 
     return renderUserPage(
+
       <MyProfile
         user={userProfile}
         onBack={() => setPage('user-dashboard')}
@@ -1245,10 +1079,10 @@ function App() {
         }}
         onLogout={() => setPage('login')}
       />
+
     );
 
   }
-
 
   // =================================
   // USER NOTIFICATIONS
@@ -1257,6 +1091,7 @@ function App() {
   if (page === 'notifications') {
 
     return renderUserPage(
+
       <Notifications
         notifications={notifications}
         onBack={() => setPage('user-dashboard')}
@@ -1265,10 +1100,10 @@ function App() {
         onDelete={handleDeleteNotification}
         onClearAll={handleClearAllNotifications}
       />
+
     );
 
   }
-
 
   // =================================
   // CONTACT & HELP
@@ -1277,14 +1112,15 @@ function App() {
   if (page === 'contact-help') {
 
     return renderUserPage(
+
       <ContactHelp
         onBack={() => setPage('user-dashboard')}
         onLogout={() => setPage('login')}
       />
+
     );
 
   }
-
 
   // =================================
   // USER SETTINGS
@@ -1293,14 +1129,15 @@ function App() {
   if (page === 'user-settings') {
 
     return renderUserPage(
+
       <UserSettings
         onBack={() => setPage('user-dashboard')}
         onLogout={() => setPage('login')}
       />
+
     );
 
   }
-
 
   // =================================
   // LOGIN
@@ -1309,6 +1146,7 @@ function App() {
   if (page === 'login') {
 
     return (
+
       <Login
         onBack={() => setPage('home')}
         onSignUp={() => setPage('signup')}
@@ -1323,10 +1161,10 @@ function App() {
 
         }}
       />
+
     );
 
   }
-
 
   // =================================
   // SIGNUP
@@ -1335,24 +1173,27 @@ function App() {
   if (page === 'signup') {
 
     return (
+
       <SignUp
         onBack={() => setPage('login')}
         onLogin={() => setPage('login')}
       />
+
     );
 
   }
-
 
   // =================================
   // LANDING PAGE
   // =================================
 
   return (
+
     <Landing
       onJoin={() => setPage('login')}
       onAdminLogin={() => setPage('admin-login')}
     />
+
   );
 
 }
