@@ -65,87 +65,7 @@ function EarningsPayments({
   return (
     <div className="ep-layout">
 
-      {/* =================================
-          CELEBRITY DASHBOARD SIDEBAR
-      ================================= */}
-
-      <aside className="earnings-sidebar">
-
-        <div className="earnings-logo">
-          Celeb<span>Bridge</span>
-        </div>
-
-        <div className="earnings-sidebar-title">
-          Celebrity Menu
-        </div>
-
-        <nav className="earnings-sidebar-nav">
-
-          <button
-            type="button"
-            onClick={onBack}
-          >
-            <span className="earnings-nav-icon">⌂</span>
-            Dashboard
-          </button>
-
-          <button
-            type="button"
-            onClick={onNavigateBookings}
-          >
-            <span className="earnings-nav-icon">▣</span>
-            My Bookings
-          </button>
-
-          <button
-            type="button"
-            className="active"
-          >
-            <span className="earnings-nav-icon">₹</span>
-            Earnings & Payments
-          </button>
-
-          <button
-            type="button"
-            onClick={onNavigateProfile}
-          >
-            <span className="earnings-nav-icon">♙</span>
-            My Profile
-          </button>
-
-          <button
-            type="button"
-            onClick={onNavigateSettings}
-          >
-            <span className="earnings-nav-icon">⚙</span>
-            Settings
-          </button>
-
-        </nav>
-
-        <div className="earnings-sidebar-bottom">
-
-          <div className="earnings-profile-menu">
-
-            <div className="earnings-profile-avatar">
-              C
-            </div>
-
-            <div className="earnings-profile-info">
-              <strong>Celebrity Account</strong>
-              <span>Celebrity Portal</span>
-            </div>
-
-          </div>
-
-        </div>
-
-      </aside>
-
-
-      {/* =================================
-          MAIN EARNINGS CONTENT
-      ================================= */}
+      {/* MAIN EARNINGS CONTENT */}
 
       <main className="earnings-main ep-page">
 
@@ -161,6 +81,7 @@ function EarningsPayments({
           </div>
 
           <button
+            type="button"
             className="ep-back"
             onClick={onBack}
           >
@@ -169,12 +90,12 @@ function EarningsPayments({
 
         </div>
 
-
         {/* TABS */}
 
         <div className="ep-tabs">
 
           <button
+            type="button"
             className={activeTab === 'earnings' ? 'active' : ''}
             onClick={() => setActiveTab('earnings')}
           >
@@ -182,6 +103,7 @@ function EarningsPayments({
           </button>
 
           <button
+            type="button"
             className={activeTab === 'payments' ? 'active' : ''}
             onClick={() => setActiveTab('payments')}
           >
@@ -190,10 +112,7 @@ function EarningsPayments({
 
         </div>
 
-
-        {/* =================================
-            EARNINGS SECTION
-        ================================= */}
+        {/* EARNINGS SECTION */}
 
         {activeTab === 'earnings' && (
 
@@ -238,7 +157,6 @@ function EarningsPayments({
               </div>
 
             </div>
-
 
             {/* BOOKING EARNINGS TABLE */}
 
@@ -330,10 +248,7 @@ function EarningsPayments({
 
         )}
 
-
-        {/* =================================
-            PAYMENTS SECTION
-        ================================= */}
+        {/* PAYMENTS SECTION */}
 
         {activeTab === 'payments' && (
 
@@ -344,7 +259,6 @@ function EarningsPayments({
             <p className="ep-subtitle">
               View your payment transactions and payment history.
             </p>
-
 
             {/* PAYMENT SUMMARY */}
 
@@ -372,7 +286,6 @@ function EarningsPayments({
               </div>
 
             </div>
-
 
             {/* PAYMENT HISTORY */}
 
@@ -463,7 +376,6 @@ function EarningsPayments({
               </div>
 
             </div>
-
 
             {/* PAYMENT INFORMATION */}
 

@@ -4,8 +4,6 @@ import "./CelebrityMyBookings.css";
 function CelebrityMyBookings({
   bookings = [],
   onBack,
-  onNavigate,
-  onLogout,
 }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("All");
@@ -141,55 +139,7 @@ function CelebrityMyBookings({
 
   return (
     <div className="celebrity-bookings-page">
-      {/* SIDEBAR */}
-      <aside className="celebrity-bookings-sidebar">
-        <div className="cb-sidebar-logo">
-          CelebBridge<span>.</span>
-        </div>
-
-        <div className="cb-sidebar-label">CELEBRITY PANEL</div>
-
-        <nav className="cb-sidebar-nav">
-          <button onClick={onBack}>
-            <span>⌂</span>
-            Dashboard
-          </button>
-
-          <button onClick={() => onNavigate?.("celebrity-my-profile")}>
-            <span>♙</span>
-            My Profile
-          </button>
-
-          <button
-            onClick={() => onNavigate?.("celebrity-booking-requests")}
-          >
-            <span>▤</span>
-            Booking Requests
-          </button>
-
-          <button className="active">
-            <span>▣</span>
-            My Bookings
-          </button>
-
-          {/* REVIEWS & RATINGS */}
-          <button
-            onClick={() => onNavigate?.("celebrity-reviews-ratings")}
-          >
-            <span>⭐</span>
-            Reviews & Ratings
-          </button>
-        </nav>
-
-        <div className="cb-sidebar-bottom">
-          <button className="cb-logout-button" onClick={onLogout}>
-            <span>↪</span>
-            Logout
-          </button>
-        </div>
-      </aside>
-
-      {/* MAIN CONTENT */}
+      {/* MAIN CONTENT - SHARED SIDEBAR IS PROVIDED BY CelebrityLayout */}
       <main className="celebrity-bookings-main">
         <header className="cb-topbar">
           <div>
@@ -197,7 +147,11 @@ function CelebrityMyBookings({
             <h2>My Bookings</h2>
           </div>
 
-          <button className="cb-dashboard-button" onClick={onBack}>
+          <button
+            type="button"
+            className="cb-dashboard-button"
+            onClick={onBack}
+          >
             ← Dashboard
           </button>
         </header>
@@ -276,7 +230,7 @@ function CelebrityMyBookings({
                 type="text"
                 placeholder="Search by customer, event or booking ID..."
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={(event) => setSearchTerm(event.target.value)}
               />
             </div>
           </div>
@@ -285,6 +239,7 @@ function CelebrityMyBookings({
           <div className="cb-booking-filters">
             {filters.map((status) => (
               <button
+                type="button"
                 key={status}
                 className={
                   selectedStatus === status ? "selected" : ""
@@ -339,7 +294,9 @@ function CelebrityMyBookings({
 
                       <div>
                         <span>EVENT DATE</span>
-                        <strong>{formatDate(getEventDate(booking))}</strong>
+                        <strong>
+                          {formatDate(getEventDate(booking))}
+                        </strong>
                       </div>
 
                       <div>
@@ -349,7 +306,9 @@ function CelebrityMyBookings({
 
                       <div>
                         <span>BOOKING AMOUNT</span>
-                        <strong>{formatAmount(getAmount(booking))}</strong>
+                        <strong>
+                          {formatAmount(getAmount(booking))}
+                        </strong>
                       </div>
                     </div>
 
@@ -362,6 +321,7 @@ function CelebrityMyBookings({
                       </span>
 
                       <button
+                        type="button"
                         onClick={() => setSelectedBooking(booking)}
                       >
                         View Details →
@@ -382,6 +342,7 @@ function CelebrityMyBookings({
 
                 {(searchTerm || selectedStatus !== "All") && (
                   <button
+                    type="button"
                     onClick={() => {
                       setSearchTerm("");
                       setSelectedStatus("All");
@@ -404,7 +365,7 @@ function CelebrityMyBookings({
         >
           <div
             className="cb-booking-modal"
-            onClick={(e) => e.stopPropagation()}
+            onClick={(event) => event.stopPropagation()}
           >
             <div className="cb-modal-header">
               <div>
@@ -413,6 +374,7 @@ function CelebrityMyBookings({
               </div>
 
               <button
+                type="button"
                 className="cb-modal-close"
                 onClick={() => setSelectedBooking(null)}
               >
@@ -436,7 +398,9 @@ function CelebrityMyBookings({
             <div className="cb-modal-details">
               <div>
                 <span>Booking ID</span>
-                <strong>{selectedBooking.id || "Not available"}</strong>
+                <strong>
+                  {selectedBooking.id || "Not available"}
+                </strong>
               </div>
 
               <div>
@@ -468,7 +432,9 @@ function CelebrityMyBookings({
 
               <div>
                 <span>Event Date</span>
-                <strong>{formatDate(getEventDate(selectedBooking))}</strong>
+                <strong>
+                  {formatDate(getEventDate(selectedBooking))}
+                </strong>
               </div>
 
               <div>
@@ -478,7 +444,9 @@ function CelebrityMyBookings({
 
               <div>
                 <span>Booking Amount</span>
-                <strong>{formatAmount(getAmount(selectedBooking))}</strong>
+                <strong>
+                  {formatAmount(getAmount(selectedBooking))}
+                </strong>
               </div>
 
               <div className="cb-modal-message">
@@ -493,6 +461,7 @@ function CelebrityMyBookings({
             </div>
 
             <button
+              type="button"
               className="cb-modal-done"
               onClick={() => setSelectedBooking(null)}
             >

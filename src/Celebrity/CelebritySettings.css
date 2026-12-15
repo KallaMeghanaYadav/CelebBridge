@@ -7,128 +7,18 @@
 }
 
 .celebrity-settings-page {
-  min-height: 100vh;
-  display: flex;
+  width: 100%;
+  min-height: 100%;
+  display: block;
   color: #f5efff;
   font-family: 'DM Sans', sans-serif;
-  background:
-    radial-gradient(circle at 15% 10%, #34205f 0%, transparent 35%),
-    radial-gradient(circle at 85% 85%, #512b78 0%, transparent 35%),
-    #090b20;
-}
-
-/* SIDEBAR */
-
-.cs-sidebar {
-  width: 255px;
-  min-width: 255px;
-  height: 100vh;
-  min-height: 100vh;
-  padding: 30px 18px;
-  display: flex;
-  flex-direction: column;
-  position: sticky;
-  top: 0;
-  background: rgba(12, 10, 34, 0.96);
-  border-right: 1px solid rgba(181, 138, 255, 0.18);
-}
-
-.cs-logo {
-  padding: 0 12px 38px;
-  color: #f5efff;
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 27px;
-  font-weight: 700;
-  letter-spacing: -1px;
-}
-
-.cs-logo span {
-  color: #bb86fc;
-}
-
-.cs-sidebar-label {
-  padding: 0 12px;
-  margin-bottom: 16px;
-  color: #9888b9;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1.7px;
-}
-
-.cs-navigation {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.cs-nav-item {
-  width: 100%;
-  min-height: 45px;
-  padding: 0 13px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  border: 1px solid transparent;
-  border-radius: 10px;
   background: transparent;
-  color: #c9bddf;
-  font-family: inherit;
-  font-size: 13px;
-  text-align: left;
-  cursor: pointer;
-  transition: 0.25s ease;
-}
-
-.cs-nav-item span {
-  width: 20px;
-  color: #b58aff;
-  font-size: 18px;
-  text-align: center;
-}
-
-.cs-nav-item:hover,
-.cs-nav-item.active {
-  color: #ffffff;
-  background: linear-gradient(
-    100deg,
-    rgba(181, 138, 255, 0.22),
-    rgba(117, 71, 174, 0.12)
-  );
-  border-color: rgba(181, 138, 255, 0.22);
-}
-
-.cs-nav-item.active {
-  box-shadow: inset 3px 0 #bb86fc;
-}
-
-.cs-sidebar-bottom {
-  margin-top: auto;
-}
-
-.cs-logout-btn {
-  width: 100%;
-  min-height: 45px;
-  padding: 0 13px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  border: 1px solid rgba(255, 111, 145, 0.2);
-  border-radius: 10px;
-  background: rgba(255, 111, 145, 0.07);
-  color: #ff9caf;
-  font-family: inherit;
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.cs-logout-btn span {
-  font-size: 19px;
 }
 
 /* MAIN */
 
 .cs-main {
-  flex: 1;
+  width: 100%;
   min-width: 0;
 }
 
@@ -174,7 +64,7 @@
   width: 100%;
   max-width: 1400px;
   padding: 38px 42px;
-  margin: auto;
+  margin: 0 auto;
 }
 
 .cs-page-heading {
@@ -437,45 +327,12 @@
 /* RESPONSIVE */
 
 @media (max-width: 1000px) {
-  .cs-sidebar {
-    width: 220px;
-    min-width: 220px;
-  }
-
   .cs-content {
     padding: 30px 25px;
   }
 
   .cs-topbar {
     padding: 20px 25px;
-  }
-}
-
-@media (max-width: 800px) {
-  .celebrity-settings-page {
-    flex-direction: column;
-  }
-
-  .cs-sidebar {
-    width: 100%;
-    min-width: 0;
-    height: auto;
-    min-height: auto;
-    position: relative;
-    padding: 18px;
-  }
-
-  .cs-logo {
-    padding-bottom: 18px;
-  }
-
-  .cs-navigation {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .cs-sidebar-bottom {
-    margin-top: 15px;
   }
 }
 
@@ -499,9 +356,5 @@
   .cs-danger-action {
     align-items: flex-start;
     flex-direction: column;
-  }
-
-  .cs-navigation {
-    grid-template-columns: 1fr;
   }
 }

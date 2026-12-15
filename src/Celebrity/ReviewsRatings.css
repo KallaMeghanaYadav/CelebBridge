@@ -1,15 +1,18 @@
 
 /* ==========================================
    REVIEWS & RATINGS - MIDNIGHT GALAXY
+   COMMON CELEBRITY SIDEBAR LAYOUT
 ========================================== */
 
 * {
   box-sizing: border-box;
 }
 
+/* MAIN LAYOUT */
+
 .rr-layout {
   width: 100%;
-  min-height: 100vh;
+  min-height: 100%;
   background:
     radial-gradient(ellipse at 75% 5%, rgba(91, 62, 170, 0.22), transparent 38%),
     radial-gradient(ellipse at 15% 85%, rgba(35, 85, 145, 0.15), transparent 35%),
@@ -18,145 +21,13 @@
   font-family: "Inter", "Segoe UI", sans-serif;
 }
 
-/* SIDEBAR */
-
-.rr-sidebar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  z-index: 1000;
-
-  width: 255px;
-  height: 100vh;
-
-  display: flex;
-  flex-direction: column;
-
-  padding: 28px 18px;
-
-  overflow-y: auto;
-
-  background: linear-gradient(180deg, #111a32, #0b1225);
-  border-right: 1px solid rgba(165, 180, 252, 0.13);
-  box-shadow: 8px 0 30px rgba(0, 0, 0, 0.2);
-}
-
-.rr-logo {
-  padding: 4px 10px 32px;
-  color: #ffffff;
-  font-size: 25px;
-  font-weight: 800;
-  letter-spacing: -1px;
-}
-
-.rr-logo span {
-  color: #a78bfa;
-}
-
-.rr-sidebar-title {
-  margin-bottom: 14px;
-  padding: 0 12px;
-  color: #8492b5;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-}
-
-.rr-sidebar-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.rr-sidebar-nav button {
-  width: 100%;
-  min-height: 48px;
-  padding: 12px 14px;
-
-  display: flex;
-  align-items: center;
-  gap: 12px;
-
-  text-align: left;
-
-  border: 1px solid transparent;
-  border-radius: 10px;
-
-  background: transparent;
-  color: #aeb9d3;
-
-  font-size: 14px;
-  font-weight: 600;
-
-  cursor: pointer;
-  transition: 0.2s ease;
-}
-
-.rr-sidebar-nav button:hover {
-  color: white;
-  background: rgba(139, 92, 246, 0.12);
-  border-color: rgba(167, 139, 250, 0.2);
-}
-
-.rr-sidebar-nav button.active {
-  color: white;
-  background: linear-gradient(110deg, #7048d8, #4c3a9e);
-  border-color: rgba(196, 181, 253, 0.3);
-  box-shadow: 0 6px 18px rgba(109, 72, 216, 0.25);
-}
-
-.rr-sidebar-bottom {
-  margin-top: auto;
-  padding-top: 22px;
-  border-top: 1px solid rgba(165, 180, 252, 0.12);
-}
-
-.rr-profile-menu {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.045);
-}
-
-.rr-avatar {
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #a78bfa, #5265d8);
-  color: white;
-  font-size: 17px;
-  font-weight: 800;
-}
-
-.rr-profile-info {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.rr-profile-info strong {
-  color: white;
-  font-size: 13px;
-}
-
-.rr-profile-info span {
-  color: #929fbd;
-  font-size: 11px;
-}
-
 /* MAIN CONTENT */
 
 .rr-main {
-  width: calc(100% - 255px);
-  min-height: 100vh;
-  margin-left: 255px;
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+  margin: 0;
   padding: 38px 42px 55px;
 }
 
@@ -571,14 +442,8 @@
 
 /* TABLET */
 
-@media (max-width: 1100px) and (min-width: 701px) {
-  .rr-sidebar {
-    width: 220px;
-  }
-
+@media (max-width: 1100px) {
   .rr-main {
-    width: calc(100% - 220px);
-    margin-left: 220px;
     padding: 30px 24px;
   }
 
@@ -590,46 +455,9 @@
 /* MOBILE */
 
 @media (max-width: 700px) {
-  .rr-sidebar {
-    position: relative;
-    top: auto;
-    left: auto;
-    bottom: auto;
-    width: 100%;
-    height: auto;
-    min-height: 0;
-    overflow: visible;
-    padding: 16px;
-  }
-
-  .rr-logo {
-    padding: 2px 5px 17px;
-    font-size: 22px;
-  }
-
-  .rr-sidebar-title {
-    margin-bottom: 9px;
-  }
-
-  .rr-sidebar-nav {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 7px;
-  }
-
-  .rr-sidebar-nav button {
-    min-height: 42px;
-    padding: 10px;
-    font-size: 12px;
-  }
-
-  .rr-sidebar-bottom {
-    display: none;
-  }
-
   .rr-main {
     width: 100%;
-    margin-left: 0;
+    margin: 0;
     padding: 25px 16px 40px;
   }
 
@@ -689,10 +517,6 @@
 }
 
 @media (max-width: 380px) {
-  .rr-sidebar-nav {
-    grid-template-columns: 1fr;
-  }
-
   .rr-header h1 {
     font-size: 22px;
   }

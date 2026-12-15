@@ -112,153 +112,17 @@ function BookingRequests({
   };
 
   // =====================================
-  // SIDEBAR MENU
-  // =====================================
-
-  const menuItems = [
-    {
-      label: "Dashboard",
-      route: "celebrity-dashboard",
-      icon: "⌂",
-    },
-    {
-      label: "My Profile",
-      route: "celebrity-my-profile",
-      icon: "♙",
-    },
-    {
-      label: "Booking Requests",
-      route: "celebrity-booking-requests",
-      icon: "▣",
-      active: true,
-    },
-    {
-      label: "My Bookings",
-      route: "celebrity-my-bookings",
-      icon: "▤",
-    },
-    {
-      label: "Availability",
-      route: "celebrity-availability",
-      icon: "▦",
-    },
-    {
-      label: "Earnings & Payments",
-      route: "celebrity-earnings-payments",
-      icon: "₹",
-    },
-    {
-      label: "Reviews & Ratings",
-      route: "celebrity-reviews-ratings",
-      icon: "☆",
-    },
-    {
-      label: "Notifications",
-      route: "celebrity-notifications",
-      icon: "♧",
-    },
-    {
-      label: "Settings",
-      route: "celebrity-settings",
-      icon: "⚙",
-    },
-  ];
-
-  // =====================================
   // MAIN JSX
   // =====================================
 
   return (
     <div className="booking-requests-page">
 
-      {/* SIDEBAR */}
-      <aside className="celebrity-sidebar">
-
-        <div className="celebrity-brand">
-          <h2>
-            CelebBridge<span>.</span>
-          </h2>
-          <p>Celebrity Portal</p>
-        </div>
-
-        <div className="celebrity-sidebar-profile">
-          <div className="celebrity-avatar">C</div>
-
-          <div>
-            <h3>Celebrity Account</h3>
-            <p>Celebrity</p>
-          </div>
-        </div>
-
-        <div className="celebrity-menu-heading">
-          MAIN MENU
-        </div>
-
-        <nav className="celebrity-navigation">
-
-          {menuItems.map((item) => (
-            <button
-              key={item.route}
-              type="button"
-              className={`celebrity-nav-item ${
-                item.active ? "active" : ""
-              }`}
-              disabled={!item.route}
-              onClick={() => {
-                if (item.route && onNavigate) {
-                  onNavigate(item.route);
-                }
-              }}
-              title={item.label}
-              aria-current={
-                item.active ? "page" : undefined
-              }
-            >
-              <span className="celebrity-nav-icon">
-                {item.icon}
-              </span>
-
-              <span>{item.label}</span>
-
-              {item.active && pendingCount > 0 && (
-                <span className="celebrity-nav-count">
-                  {pendingCount}
-                </span>
-              )}
-            </button>
-          ))}
-
-        </nav>
-
-        <div className="celebrity-sidebar-bottom">
-
-          <div className="celebrity-help-card">
-            <div className="help-icon">✦</div>
-            <h4>Need Assistance?</h4>
-            <p>
-              Our support team is here to help you.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            className="celebrity-logout-btn"
-            onClick={onLogout}
-          >
-            <span>↪</span>
-            Logout
-          </button>
-
-        </div>
-
-      </aside>
-
       {/* MAIN CONTENT */}
       <main className="booking-requests-main">
 
         {/* HEADER */}
         <header className="booking-requests-header">
-
           <div>
             <p className="booking-breadcrumb">
               Celebrity Portal / Booking Requests
@@ -272,7 +136,6 @@ function BookingRequests({
           </div>
 
           <div className="booking-header-avatar">C</div>
-
         </header>
 
         {/* STATISTICS */}
@@ -334,7 +197,6 @@ function BookingRequests({
 
           {/* SEARCH */}
           <div className="requests-toolbar">
-
             <div className="request-search">
               <span>⌕</span>
 
@@ -347,12 +209,10 @@ function BookingRequests({
                 }
               />
             </div>
-
           </div>
 
           {/* FILTERS */}
           <div className="request-filter-tabs">
-
             {["All", "Pending", "Confirmed", "Rejected"].map(
               (filter) => (
                 <button
@@ -371,7 +231,6 @@ function BookingRequests({
                 </button>
               )
             )}
-
           </div>
 
           {/* REQUEST LIST */}
@@ -397,7 +256,6 @@ function BookingRequests({
                     <div className="request-card-top">
 
                       <div className="request-user-info">
-
                         <div className="request-user-avatar">
                           {(
                             booking.fullName ||
@@ -419,7 +277,6 @@ function BookingRequests({
                             {booking.eventType || "Event Booking"}
                           </p>
                         </div>
-
                       </div>
 
                       <span
@@ -576,7 +433,6 @@ function BookingRequests({
         </footer>
 
       </main>
-
     </div>
   );
 }

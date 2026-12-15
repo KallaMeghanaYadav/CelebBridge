@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import "./AvailabilityManagement.css";
 
-function AvailabilityManagement({ onBack, onNavigate, onLogout }) {
+function AvailabilityManagement({ onBack }) {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState("");
   const [availability, setAvailability] = useState({});
@@ -28,6 +28,7 @@ function AvailabilityManagement({ onBack, onNavigate, onLogout }) {
     if (savedData) {
       try {
         const parsedData = JSON.parse(savedData);
+
         setAvailability(parsedData.availability || {});
         setSelectedSlots(
           parsedData.selectedSlots || [
@@ -68,7 +69,7 @@ function AvailabilityManagement({ onBack, onNavigate, onLogout }) {
     ...Array.from({ length: daysInMonth }, (_, index) => index + 1),
   ];
 
-  // Change month
+  // Change calendar month
   const changeMonth = (direction) => {
     setCurrentDate(new Date(year, month + direction, 1));
   };
@@ -118,12 +119,16 @@ function AvailabilityManagement({ onBack, onNavigate, onLogout }) {
       selectedSlots,
     };
 
-    localStorage.setItem(
-      "celebrityAvailability",
-      JSON.stringify(data)
-    );
+    try {
+      localStorage.setItem(
+        "celebrityAvailability",
+        JSON.stringify(data)
+      );
 
-    setSavedMessage("Your availability has been saved successfully!");
+      setSavedMessage("Your availability has been saved successfully!");
+    } catch {
+      setSavedMessage("Unable to save availability. Please try again.");
+    }
   };
 
   const availableCount = Object.values(availability).filter(
@@ -140,78 +145,6 @@ function AvailabilityManagement({ onBack, onNavigate, onLogout }) {
 
   return (
     <div className="availability-page">
-
-      {/* SIDEBAR */}
-      <aside className="availability-sidebar">
-        <div className="availability-logo">
-          Celeb<span>Bridge.</span>
-        </div>
-
-        <p className="availability-sidebar-label">
-          CELEBRITY PANEL
-        </p>
-
-        <nav className="availability-nav">
-          <button
-            onClick={() => onNavigate?.("celebrity-dashboard")}
-          >
-            <span>▦</span> Dashboard
-          </button>
-
-          <button
-            onClick={() => onNavigate?.("celebrity-my-profile")}
-          >
-            <span>♙</span> My Profile
-          </button>
-
-          <button
-            onClick={() => onNavigate?.("celebrity-booking-requests")}
-          >
-            <span>▤</span> Booking Requests
-          </button>
-
-          <button
-            onClick={() => onNavigate?.("celebrity-my-bookings")}
-          >
-            <span>▣</span> My Bookings
-          </button>
-
-          <button className="active">
-            <span>▦</span> Availability
-          </button>
-
-          <button
-            onClick={() => onNavigate?.("celebrity-earnings")}
-          >
-            <span>₹</span> Earnings & Payments
-          </button>
-
-          <button
-            onClick={() => onNavigate?.("celebrity-reviews")}
-          >
-            <span>☆</span> Reviews & Ratings
-          </button>
-
-          <button
-            onClick={() => onNavigate?.("celebrity-notifications")}
-          >
-            <span>♧</span> Notifications
-          </button>
-
-          <button
-            onClick={() => onNavigate?.("celebrity-settings")}
-          >
-            <span>⚙</span> Settings
-          </button>
-        </nav>
-
-        <button
-          className="availability-logout"
-          onClick={onLogout}
-        >
-          <span>↪</span> Logout
-        </button>
-      </aside>
 
       {/* MAIN CONTENT */}
       <main className="availability-main">
@@ -293,10 +226,18 @@ function AvailabilityManagement({ onBack, onNavigate, onLogout }) {
               </div>
 
               <div className="calendar-navigation">
-                <button onClick={() => changeMonth(-1)}>
+                <button
+                  type="button"
+                  onClick={() => changeMonth(-1)}
+                  aria-label="Previous month"
+                >
                   ‹
                 </button>
-                <button onClick={() => changeMonth(1)}>
+                <button
+                  type="button"
+                  onClick={() => changeMonth(1)}
+                  aria-label="Next month"
+                >
                   ›
                 </button>
               </div>
@@ -335,8 +276,11 @@ function AvailabilityManagement({ onBack, onNavigate, onLogout }) {
                 return (
                   <button
                     key={date}
+                    type="button"
                     disabled={isPast}
                     onClick={() => handleDateClick(day)}
+                    aria-label={`${date}${status ? `, ${status}` : ""}`}
+                    aria-pressed={isSelected}
                     className={[
                       "calendar-day",
                       status === "available" ? "day-available" : "",
@@ -412,6 +356,7 @@ function AvailabilityManagement({ onBack, onNavigate, onLogout }) {
 
             <div className="date-action-buttons">
               <button
+                type="button"
                 className="mark-available-button"
                 onClick={() => updateDateStatus("available")}
                 disabled={!selectedDate}
@@ -420,6 +365,7 @@ function AvailabilityManagement({ onBack, onNavigate, onLogout }) {
               </button>
 
               <button
+                type="button"
                 className="mark-unavailable-button"
                 onClick={() => updateDateStatus("unavailable")}
                 disabled={!selectedDate}
@@ -461,10 +407,12 @@ function AvailabilityManagement({ onBack, onNavigate, onLogout }) {
               return (
                 <button
                   key={slot}
+                  type="button"
                   className={`time-slot-button ${
                     isSelected ? "time-slot-active" : ""
                   }`}
                   onClick={() => toggleTimeSlot(slot)}
+                  aria-pressed={isSelected}
                 >
                   <span>{isSelected ? "✓" : "◷"}</span>
                   {slot}
@@ -483,13 +431,17 @@ function AvailabilityManagement({ onBack, onNavigate, onLogout }) {
             </p>
 
             {savedMessage && (
-              <p className="availability-save-message">
+              <p
+                className="availability-save-message"
+                role="status"
+              >
                 {savedMessage}
               </p>
             )}
           </div>
 
           <button
+            type="button"
             className="save-availability-button"
             onClick={handleSave}
           >

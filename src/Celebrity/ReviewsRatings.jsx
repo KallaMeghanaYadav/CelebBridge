@@ -93,104 +93,15 @@ function ReviewsRatings({
     );
   };
 
-  // =================================
-  // SIDEBAR NAVIGATION
-  // =================================
-
   return (
     <div className="rr-layout">
 
-      {/* LEFT SIDEBAR */}
-      <aside className="rr-sidebar">
-
-        <div className="rr-logo">
-          Celeb<span>Bridge</span>
-        </div>
-
-        <div className="rr-sidebar-title">
-          Celebrity Menu
-        </div>
-
-        <nav className="rr-sidebar-nav">
-
-          <button
-            type="button"
-            onClick={onBack}
-          >
-            <span>⌂</span>
-            Dashboard
-          </button>
-
-          <button
-            type="button"
-            onClick={onNavigateProfile}
-          >
-            <span>♙</span>
-            My Profile
-          </button>
-
-          <button
-            type="button"
-            onClick={onNavigateBookings}
-          >
-            <span>▤</span>
-            My Bookings
-          </button>
-
-          <button
-            type="button"
-            onClick={onNavigateEarnings}
-          >
-            <span>₹</span>
-            Earnings & Payments
-          </button>
-
-          {/* ACTIVE PAGE */}
-          <button
-            type="button"
-            className="active"
-            aria-current="page"
-          >
-            <span>★</span>
-            Reviews & Ratings
-          </button>
-
-          {onNavigateSettings && (
-            <button
-              type="button"
-              onClick={onNavigateSettings}
-            >
-              <span>⚙</span>
-              Settings
-            </button>
-          )}
-
-        </nav>
-
-        {/* SIDEBAR BOTTOM */}
-        <div className="rr-sidebar-bottom">
-
-          <div className="rr-profile-menu">
-
-            <div className="rr-avatar">
-              C
-            </div>
-
-            <div className="rr-profile-info">
-              <strong>Celebrity Account</strong>
-              <span>Celebrity Portal</span>
-            </div>
-
-          </div>
-
-        </div>
-
-      </aside>
-
       {/* MAIN CONTENT */}
+
       <main className="rr-main">
 
         {/* HEADER */}
+
         <header className="rr-header">
 
           <div>
@@ -215,6 +126,7 @@ function ReviewsRatings({
         </header>
 
         {/* RATING SUMMARY */}
+
         <section className="rr-summary">
 
           <div className="rr-summary-card rr-average-card">
@@ -283,6 +195,7 @@ function ReviewsRatings({
         </section>
 
         {/* RATING BREAKDOWN */}
+
         <section className="rr-breakdown-section">
 
           <div className="rr-section-heading">
@@ -335,6 +248,7 @@ function ReviewsRatings({
         </section>
 
         {/* CUSTOMER REVIEWS */}
+
         <section className="rr-reviews-section">
 
           <div className="rr-section-heading">
@@ -354,6 +268,7 @@ function ReviewsRatings({
           </div>
 
           {/* FILTERS */}
+
           <div className="rr-filters">
 
             {["All", 5, 4, 3, 2, 1].map((filter) => (
@@ -376,6 +291,7 @@ function ReviewsRatings({
           </div>
 
           {/* REVIEW LIST */}
+
           <div className="rr-review-list">
 
             {filteredReviews.length > 0 ? (
@@ -484,6 +400,7 @@ function ReviewsRatings({
         </section>
 
         {/* INFORMATION */}
+
         <div className="rr-info">
 
           <h3>💡 About Your Reviews</h3>
@@ -498,6 +415,7 @@ function ReviewsRatings({
         </div>
 
         {/* FOOTER */}
+
         <footer className="rr-footer">
           © 2026 CelebBridge. All rights reserved.
         </footer>

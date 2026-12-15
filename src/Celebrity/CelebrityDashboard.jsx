@@ -2,7 +2,7 @@
 import React from "react";
 import "./CelebrityDashboard.css";
 
-function CelebrityDashboard({ bookings = [], onNavigate, onLogout }) {
+function CelebrityDashboard({ bookings = [], onNavigate }) {
 
   // =================================
   // BOOKING DATA
@@ -49,57 +49,30 @@ function CelebrityDashboard({ bookings = [], onNavigate, onLogout }) {
   };
 
   // =================================
-  // NAVIGATION MENU
+  // NAVIGATION FUNCTIONS
   // =================================
 
-  const menuItems = [
-    {
-      label: "Dashboard",
-      icon: "⌂",
-      page: "celebrity-dashboard",
-      active: true,
-    },
-    {
-      label: "My Profile",
-      icon: "♙",
-      page: "celebrity-my-profile",
-    },
-    {
-      label: "Booking Requests",
-      icon: "▣",
-      page: "celebrity-booking-requests",
-      count: pendingBookings.length,
-    },
-    {
-      label: "My Bookings",
-      icon: "▤",
-      page: "celebrity-my-bookings",
-    },
-    {
-      label: "Availability",
-      icon: "▦",
-      page: "celebrity-availability",
-    },
-    {
-      label: "Earnings & Payments",
-      icon: "₹",
-      page: "celebrity-earnings-payments",
-    },
-    {
-      label: "Reviews & Ratings",
-      icon: "☆",
-      page: "celebrity-reviews-ratings",
-    },
-    {
-      label: "Notifications",
-      icon: "♧",
-      page: "celebrity-notifications",
-    },
-    {
-      label: "Settings",
-      icon: "⚙",
-      page: "celebrity-settings",},
-  ];
+  const handleNavigate = (page) => {
+    if (onNavigate) {
+      onNavigate(page);
+    }
+  };
+
+  const handleOpenProfile = () => {
+    handleNavigate("celebrity-my-profile");
+  };
+
+  const handleOpenBookingRequests = () => {
+    handleNavigate("celebrity-booking-requests");
+  };
+
+  const handleOpenEarningsPayments = () => {
+    handleNavigate("celebrity-earnings-payments");
+  };
+
+  const handleOpenReviews = () => {
+    handleNavigate("celebrity-reviews-ratings");
+  };
 
   // =================================
   // DASHBOARD STATISTICS
@@ -137,138 +110,11 @@ function CelebrityDashboard({ bookings = [], onNavigate, onLogout }) {
   ];
 
   // =================================
-  // NAVIGATION FUNCTIONS
-  // =================================
-
-  const handleNavigate = (page) => {
-    if (onNavigate) {
-      onNavigate(page);
-    }
-  };
-
-  const handleOpenProfile = () => {
-    handleNavigate("celebrity-my-profile");
-  };
-
-  const handleOpenBookingRequests = () => {
-    handleNavigate("celebrity-booking-requests");
-  };
-
-  const handleOpenMyBookings = () => {
-    handleNavigate("celebrity-my-bookings");
-  };
-
-  const handleOpenEarningsPayments = () => {
-    handleNavigate("celebrity-earnings-payments");
-  };
-
-  const handleOpenReviews = () => {
-    handleNavigate("celebrity-reviews-ratings");
-  };
-
-  // =================================
   // DASHBOARD UI
   // =================================
 
   return (
     <div className="celebrity-dashboard">
-
-      {/* SIDEBAR */}
-      <aside className="celebrity-sidebar">
-
-        <div className="celebrity-brand">
-          <h2>
-            CelebBridge<span>.</span>
-          </h2>
-          <p>Celebrity Portal</p>
-        </div>
-
-        {/* SIDEBAR PROFILE */}
-        <div className="celebrity-sidebar-profile">
-
-          <div className="celebrity-avatar">
-            C
-          </div>
-
-          <div>
-            <h3>Celebrity Account</h3>
-            <p>Celebrity</p>
-          </div>
-
-        </div>
-
-        <div className="celebrity-menu-heading">
-          MAIN MENU
-        </div>
-
-        {/* NAVIGATION */}
-        <nav className="celebrity-navigation">
-
-          {menuItems.map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              className={`celebrity-nav-item ${
-                item.active ? "active" : ""
-              }`}
-              disabled={!item.page}
-              title={
-                item.page
-                  ? item.label
-                  : "This page will be available soon"
-              }
-              aria-current={item.active ? "page" : undefined}
-              onClick={() => {
-                if (item.page) {
-                  handleNavigate(item.page);
-                }
-              }}
-            >
-
-              <span className="celebrity-nav-icon">
-                {item.icon}
-              </span>
-
-              <span>{item.label}</span>
-
-              {item.count > 0 && (
-                <span className="celebrity-nav-count">
-                  {item.count}
-                </span>
-              )}
-
-              {!item.page && (
-                <span className="celebrity-coming-soon">
-                  Soon
-                </span>
-              )}
-
-            </button>
-          ))}
-
-        </nav>
-
-        {/* SIDEBAR BOTTOM */}
-        <div className="celebrity-sidebar-bottom">
-
-          <div className="celebrity-help-card">
-            <div className="help-icon">✦</div>
-            <h4>Need Assistance?</h4>
-            <p>Our support team is here to help you.</p>
-          </div>
-
-          <button
-            type="button"
-            className="celebrity-logout-btn"
-            onClick={onLogout}
-          >
-            <span>↪</span>
-            Logout
-          </button>
-
-        </div>
-
-      </aside>
 
       {/* MAIN CONTENT */}
       <main className="celebrity-main-content">

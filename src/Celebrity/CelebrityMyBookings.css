@@ -1,164 +1,28 @@
-
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 /* =========================================
    CELEBRITY MY BOOKINGS
    MIDNIGHT GALAXY THEME
+   Shared CelebrityLayout handles the sidebar
    ========================================= */
-
-* {
-  box-sizing: border-box;
-}
 
 .celebrity-bookings-page {
-  min-height: 100vh;
-  display: flex;
-  font-family: 'Inter', sans-serif;
+  width: 100%;
+  min-height: 100%;
+  display: block;
   color: #f5f3ff;
-  background:
-    radial-gradient(circle at 15% 15%, rgba(124, 58, 237, 0.2), transparent 32%),
-    radial-gradient(circle at 85% 75%, rgba(37, 99, 235, 0.16), transparent 35%),
-    linear-gradient(135deg, #050816 0%, #0b1028 55%, #11102c 100%);
-}
-
-/* =========================================
-   LEFT SIDEBAR
-   ========================================= */
-
-.celebrity-bookings-sidebar {
-  width: 260px;
-  min-width: 260px;
-  height: 100vh;
-  position: fixed;
-  top: 0;
-  left: 0;
-  display: flex;
-  flex-direction: column;
-  padding: 30px 18px;
-  background: rgba(6, 9, 29, 0.97);
-  border-right: 1px solid rgba(167, 139, 250, 0.2);
-  box-shadow: 10px 0 35px rgba(0, 0, 0, 0.35);
-  z-index: 100;
-  backdrop-filter: blur(18px);
-  overflow-y: auto;
-}
-
-.cb-sidebar-logo {
-  font-size: 25px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  color: #ffffff;
-  margin-bottom: 35px;
-  white-space: nowrap;
-}
-
-.cb-sidebar-logo span {
-  color: #a78bfa;
-}
-
-.cb-sidebar-label {
-  margin: 0 0 15px 12px;
-  color: #77769e;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-}
-
-.cb-sidebar-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.cb-sidebar-nav button {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  width: 100%;
-  min-height: 48px;
-  padding: 13px 15px;
-  border: 1px solid transparent;
-  border-radius: 12px;
+  font-family: 'Inter', sans-serif;
   background: transparent;
-  color: #aaaac8;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  text-align: left;
-  cursor: pointer;
-  transition: all 0.25s ease;
 }
-
-.cb-sidebar-nav button span {
-  width: 22px;
-  min-width: 22px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-}
-
-.cb-sidebar-nav button:hover {
-  color: #ffffff;
-  background: rgba(124, 58, 237, 0.16);
-  border-color: rgba(167, 139, 250, 0.2);
-  transform: translateX(3px);
-}
-
-.cb-sidebar-nav button.active {
-  color: #ffffff;
-  background: linear-gradient(
-    110deg,
-    rgba(124, 58, 237, 0.4),
-    rgba(59, 130, 246, 0.2)
-  );
-  border-color: rgba(167, 139, 250, 0.4);
-  box-shadow: 0 0 20px rgba(139, 92, 246, 0.14);
-}
-
-.cb-sidebar-bottom {
-  margin-top: auto;
-  padding-top: 20px;
-  border-top: 1px solid rgba(167, 139, 250, 0.15);
-}
-
-.cb-sidebar-bottom button {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  width: 100%;
-  padding: 13px 15px;
-  border: 1px solid transparent;
-  border-radius: 12px;
-  background: transparent;
-  color: #fca5a5;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-  transition: 0.25s ease;
-}
-
-.cb-sidebar-bottom button:hover {
-  background: rgba(239, 68, 68, 0.12);
-  border-color: rgba(239, 68, 68, 0.2);
-}
-
-.cb-logout-button span {
-  font-size: 19px;
-}
-
-/* =========================================
-   MAIN CONTENT
-   ========================================= */
 
 .celebrity-bookings-main {
-  width: calc(100% - 260px);
-  min-height: 100vh;
-  margin-left: 260px;
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+  height: auto;
+  margin: 0;
   padding: 35px 40px;
-  overflow-x: hidden;
+  overflow: visible;
 }
 
 /* =========================================
@@ -917,62 +781,9 @@
    ========================================= */
 
 @media (max-width: 700px) {
-  .celebrity-bookings-page {
-    display: block;
-  }
-
-  .celebrity-bookings-sidebar {
-    position: relative;
-    width: 100%;
-    min-width: 0;
-    height: auto;
-    padding: 18px 15px;
-    overflow: visible;
-    border-right: none;
-    border-bottom: 1px solid rgba(167, 139, 250, 0.2);
-  }
-
-  .cb-sidebar-logo {
-    margin-bottom: 15px;
-    font-size: 22px;
-  }
-
-  .cb-sidebar-label {
-    margin-bottom: 10px;
-  }
-
-  .cb-sidebar-nav {
-    flex-direction: row;
-    gap: 8px;
-    overflow-x: auto;
-    padding-bottom: 9px;
-    scrollbar-width: thin;
-  }
-
-  .cb-sidebar-nav button {
-    width: auto;
-    min-width: max-content;
-    min-height: 42px;
-    flex-shrink: 0;
-    padding: 10px 13px;
-    font-size: 11px;
-  }
-
-  .cb-sidebar-nav button:hover {
-    transform: none;
-  }
-
-  .cb-sidebar-nav button span {
-    font-size: 15px;
-  }
-
-  .cb-sidebar-bottom {
-    display: none;
-  }
-
   .celebrity-bookings-main {
     width: 100%;
-    margin-left: 0;
+    margin: 0;
     padding: 22px 15px;
   }
 

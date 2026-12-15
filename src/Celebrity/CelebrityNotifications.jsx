@@ -10,7 +10,6 @@ function CelebrityNotifications({
   onMarkAllRead,
   onDelete,
   onClearAll,
-  onLogout,
 }) {
   const [activeFilter, setActiveFilter] = useState("All");
 
@@ -157,115 +156,6 @@ function CelebrityNotifications({
     <div className="celebrity-notifications-page">
 
       {/* =================================
-          SIDEBAR
-      ================================= */}
-
-      <aside className="cn-sidebar">
-
-        <div className="cn-logo">
-          CelebBridge<span>.</span>
-        </div>
-
-        <div className="cn-sidebar-label">
-          CELEBRITY PANEL
-        </div>
-
-        <nav className="cn-navigation">
-
-          <button
-            className="cn-nav-item"
-            onClick={() => handleNavigation("celebrity-dashboard")}
-          >
-            <span>⌂</span>
-            Dashboard
-          </button>
-
-          <button
-            className="cn-nav-item"
-            onClick={() => handleNavigation("celebrity-my-profile")}
-          >
-            <span>♙</span>
-            My Profile
-          </button>
-
-          <button
-            className="cn-nav-item"
-            onClick={() => handleNavigation("celebrity-booking-requests")}
-          >
-            <span>▣</span>
-            Booking Requests
-          </button>
-
-          <button
-            className="cn-nav-item"
-            onClick={() => handleNavigation("celebrity-my-bookings")}
-          >
-            <span>▤</span>
-            My Bookings
-          </button>
-
-          <button
-            className="cn-nav-item"
-            onClick={() => handleNavigation("celebrity-availability")}
-          >
-            <span>◷</span>
-            Availability
-          </button>
-
-          <button
-            className="cn-nav-item"
-            onClick={() => handleNavigation("celebrity-earnings-payments")}
-          >
-            <span>₹</span>
-            Earnings & Payments
-          </button>
-
-          <button
-            className="cn-nav-item"
-            onClick={() => handleNavigation("celebrity-reviews-ratings")}
-          >
-            <span>☆</span>
-            Reviews & Ratings
-          </button>
-
-          <button className="cn-nav-item active">
-            <span>♧</span>
-            Notifications
-
-            {unreadCount > 0 && (
-              <span className="cn-sidebar-badge">
-                {unreadCount}
-              </span>
-            )}
-          </button>
-
-        </nav>
-
-        {/* SIDEBAR BOTTOM */}
-
-        <div className="cn-sidebar-bottom">
-
-          <button
-            className="cn-nav-item"
-            onClick={() => handleNavigation("celebrity-settings")}
-          >
-            <span>⚙</span>
-            Settings
-          </button>
-
-          <button
-            className="cn-logout-btn"
-            onClick={onLogout || onBack}
-          >
-            <span>↪</span>
-            Logout
-          </button>
-
-        </div>
-
-      </aside>
-
-      {/* =================================
           MAIN CONTENT
       ================================= */}
 
@@ -334,9 +224,7 @@ function CelebrityNotifications({
 
           </div>
 
-          {/* =================================
-              SUMMARY CARDS
-          ================================= */}
+          {/* SUMMARY CARDS */}
 
           <div className="cn-summary-grid">
 
@@ -381,13 +269,9 @@ function CelebrityNotifications({
 
           </div>
 
-          {/* =================================
-              NOTIFICATION PANEL
-          ================================= */}
+          {/* NOTIFICATION PANEL */}
 
           <div className="cn-notification-panel">
-
-            {/* PANEL HEADER */}
 
             <div className="cn-panel-heading">
 
@@ -421,9 +305,7 @@ function CelebrityNotifications({
 
             </div>
 
-            {/* =================================
-                FILTER BUTTONS
-            ================================= */}
+            {/* FILTER BUTTONS */}
 
             <div className="cn-filter-row">
 
@@ -445,9 +327,7 @@ function CelebrityNotifications({
 
             </div>
 
-            {/* =================================
-                NOTIFICATION LIST
-            ================================= */}
+            {/* NOTIFICATION LIST */}
 
             <div className="cn-notification-list">
 
@@ -467,13 +347,9 @@ function CelebrityNotifications({
                     }}
                   >
 
-                    {/* NOTIFICATION ICON */}
-
                     <div className="cn-notification-icon">
                       {getNotificationIcon(notification)}
                     </div>
-
-                    {/* NOTIFICATION DETAILS */}
 
                     <div className="cn-notification-details">
 
@@ -511,8 +387,6 @@ function CelebrityNotifications({
 
                     </div>
 
-                    {/* NOTIFICATION ACTIONS */}
-
                     <div className="cn-notification-actions">
 
                       {!notification.read && (
@@ -545,8 +419,6 @@ function CelebrityNotifications({
                 ))
 
               ) : (
-
-                /* EMPTY STATE */
 
                 <div className="cn-empty-state">
 

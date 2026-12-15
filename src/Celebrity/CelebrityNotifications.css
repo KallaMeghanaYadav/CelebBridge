@@ -6,148 +6,18 @@
 }
 
 .celebrity-notifications-page {
-  min-height: 100vh;
-  display: flex;
+  width: 100%;
+  min-height: 100%;
+  display: block;
   color: #f5efff;
   font-family: 'DM Sans', sans-serif;
-  background:
-    radial-gradient(circle at 15% 10%, #34205f 0%, transparent 35%),
-    radial-gradient(circle at 85% 85%, #512b78 0%, transparent 35%),
-    #090b20;
-}
-
-/* SIDEBAR */
-
-.cn-sidebar {
-  width: 255px;
-  min-width: 255px;
-  min-height: 100vh;
-  padding: 30px 18px;
-  display: flex;
-  flex-direction: column;
-  background: rgba(12, 10, 34, 0.96);
-  border-right: 1px solid rgba(181, 138, 255, 0.18);
-  position: sticky;
-  top: 0;
-  height: 100vh;
-}
-
-.cn-logo {
-  padding: 0 12px 38px;
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 27px;
-  font-weight: 700;
-  letter-spacing: -1px;
-}
-
-.cn-logo span {
-  color: #bb86fc;
-}
-
-.cn-sidebar-label {
-  padding: 0 12px;
-  margin-bottom: 16px;
-  color: #9888b9;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1.7px;
-}
-
-.cn-navigation {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.cn-nav-item {
-  width: 100%;
-  min-height: 47px;
-  padding: 0 13px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  border: 1px solid transparent;
-  border-radius: 10px;
   background: transparent;
-  color: #c9bddf;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  text-align: left;
-  cursor: pointer;
-  transition: 0.25s ease;
-}
-
-.cn-nav-item > span:first-child {
-  width: 20px;
-  color: #b58aff;
-  font-size: 18px;
-  text-align: center;
-}
-
-.cn-nav-item:hover,
-.cn-nav-item.active {
-  color: #ffffff;
-  background: linear-gradient(
-    100deg,
-    rgba(181, 138, 255, 0.22),
-    rgba(117, 71, 174, 0.12)
-  );
-  border-color: rgba(181, 138, 255, 0.22);
-}
-
-.cn-nav-item.active {
-  box-shadow: inset 3px 0 #bb86fc;
-}
-
-.cn-sidebar-badge {
-  width: 21px;
-  height: 21px;
-  margin-left: auto;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: #bb86fc;
-  color: #170d2c;
-  font-size: 10px;
-  font-weight: 700;
-}
-
-.cn-sidebar-bottom {
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.cn-logout-btn {
-  min-height: 45px;
-  padding: 0 13px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  border: 1px solid rgba(255, 111, 145, 0.2);
-  border-radius: 10px;
-  background: rgba(255, 111, 145, 0.07);
-  color: #ff9caf;
-  font-family: inherit;
-  font-size: 13px;
-  cursor: pointer;
-  transition: 0.25s ease;
-}
-
-.cn-logout-btn:hover {
-  background: rgba(255, 111, 145, 0.16);
-}
-
-.cn-logout-btn span {
-  font-size: 19px;
 }
 
 /* MAIN CONTENT */
 
 .cn-main {
-  flex: 1;
+  width: 100%;
   min-width: 0;
 }
 
@@ -225,7 +95,7 @@
   width: 100%;
   max-width: 1450px;
   padding: 38px 42px;
-  margin: auto;
+  margin: 0 auto;
 }
 
 .cn-welcome-section {
@@ -522,7 +392,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 9px;
-  color: #9385aa;
+  color: #c8badc;
   font-size: 10px;
 }
 
@@ -585,7 +455,7 @@
 
 .cn-empty-state p {
   max-width: 380px;
-  color: #a99cbd;
+  color: #c8badc;
   font-size: 12px;
   line-height: 1.7;
 }
@@ -594,19 +464,43 @@
 
 .cn-footer {
   padding: 25px 0 5px;
-  color: #817493;
+  color: #a99cbd;
   font-size: 11px;
   text-align: center;
+}
+
+/* TEXT VISIBILITY */
+
+.celebrity-notifications-page h1,
+.celebrity-notifications-page h2,
+.celebrity-notifications-page h3,
+.celebrity-notifications-page p,
+.celebrity-notifications-page span,
+.celebrity-notifications-page label,
+.celebrity-notifications-page strong {
+  color: #f5efff;
+}
+
+.cn-welcome-section p,
+.cn-panel-heading p,
+.cn-notification-details > p,
+.cn-notification-meta,
+.cn-summary-card span {
+  color: #c8badc;
+}
+
+.celebrity-notifications-page button {
+  color: #f5efff;
+}
+
+.celebrity-notifications-page button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 /* RESPONSIVE DESIGN */
 
 @media (max-width: 1100px) {
-  .cn-sidebar {
-    width: 220px;
-    min-width: 220px;
-  }
-
   .cn-content {
     padding: 30px 25px;
   }
@@ -617,32 +511,6 @@
 }
 
 @media (max-width: 800px) {
-  .celebrity-notifications-page {
-    flex-direction: column;
-  }
-
-  .cn-sidebar {
-    width: 100%;
-    min-width: 0;
-    min-height: auto;
-    height: auto;
-    position: relative;
-    padding: 18px;
-  }
-
-  .cn-logo {
-    padding-bottom: 18px;
-  }
-
-  .cn-navigation {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .cn-sidebar-bottom {
-    margin-top: 15px;
-  }
-
   .cn-topbar {
     min-height: 75px;
   }
@@ -691,42 +559,4 @@
     width: 100%;
     justify-content: flex-end;
   }
-
-  .cn-navigation {
-    grid-template-columns: 1fr;
-  }
-}
-/* FIX BLACK / INVISIBLE TEXT */
-
-.celebrity-notifications-page {
-  color: #f5efff;
-}
-
-.celebrity-notifications-page h1,
-.celebrity-notifications-page h2,
-.celebrity-notifications-page h3,
-.celebrity-notifications-page p,
-.celebrity-notifications-page span,
-.celebrity-notifications-page label,
-.celebrity-notifications-page strong {
-  color: #f5efff;
-}
-
-/* Keep muted descriptions readable */
-.cn-welcome-section p,
-.cn-panel-heading p,
-.cn-notification-details > p,
-.cn-notification-meta,
-.cn-summary-card span {
-  color: #c8badc;
-}
-
-/* Buttons */
-.celebrity-notifications-page button {
-  color: #f5efff;
-}
-
-/* Disabled buttons */
-.celebrity-notifications-page button:disabled {
-  opacity: 0.45;
 }
