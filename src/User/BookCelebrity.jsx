@@ -23,50 +23,69 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
     }));
   };
 
+  // =====================================
   // SUBMIT BOOKING REQUEST
+  // =====================================
+
   const handleSubmit = (event) => {
     event.preventDefault();
 
+    if (!celebrity) {
+      alert("Please select a celebrity before booking.");
+      return;
+    }
+
+    if (typeof onSubmitBooking !== "function") {
+      alert("Booking submission is not connected. Please try again.");
+      console.error("onSubmitBooking function is missing.");
+      return;
+    }
+
     const bookingDetails = {
-      id: `CB-${Date.now()}`,
       celebrity: celebrity,
+      celebrityName: celebrity.name || "Selected Celebrity",
+
       eventType: formData.eventType,
       eventDate: formData.eventDate,
       eventTime: formData.eventTime,
       eventLocation: formData.eventLocation,
       budget: formData.budget,
       contactNumber: formData.contactNumber,
-      requirements: formData.requirements,
-      status: "Pending Review",
-      submittedAt: new Date().toISOString()
+      requirements: formData.requirements
     };
 
-    // Send booking details to App.jsx
-    if (onSubmitBooking) {
-      onSubmitBooking(bookingDetails);
-    } else {
-      alert("Booking submitted, but confirmation navigation is not connected.");
-    }
+    console.log("Submitting booking request:", bookingDetails);
+
+    onSubmitBooking(bookingDetails);
   };
 
+  // =====================================
   // CHECK SELECTED CELEBRITY
+  // =====================================
+
   if (!celebrity) {
     return (
       <div className="booking-page">
         <div className="booking-message">
+
           <h2>No celebrity selected</h2>
 
           <p>
             Please select a celebrity before booking.
           </p>
 
-          <button onClick={onBack}>
+          <button type="button" onClick={onBack}>
             Back to Explore
           </button>
+
         </div>
       </div>
     );
   }
+
+  // =====================================
+  // MAIN JSX
+  // =====================================
 
   return (
     <div className="booking-page">
@@ -75,6 +94,7 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
       <header className="booking-header">
 
         <button
+          type="button"
           className="booking-back-btn"
           onClick={onBack}
         >
@@ -108,7 +128,7 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
             {celebrity.image && (
               <img
                 src={celebrity.image}
-                alt={celebrity.name}
+                alt={celebrity.name || "Selected celebrity"}
                 onError={(event) => {
                   event.currentTarget.style.display = "none";
                 }}
@@ -116,7 +136,9 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
             )}
 
             <span>
-              {celebrity.initial || celebrity.name.charAt(0)}
+              {celebrity.initial ||
+                celebrity.name?.charAt(0) ||
+                "C"}
             </span>
 
           </div>
@@ -128,7 +150,7 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
             <h2>{celebrity.name}</h2>
 
             <p>
-              {celebrity.category} | Telugu Entertainment
+              {celebrity.category || "Celebrity"} | Telugu Entertainment
             </p>
 
           </div>

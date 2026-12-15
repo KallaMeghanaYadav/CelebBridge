@@ -1,5 +1,5 @@
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import "./BookingRequests.css";
 
 function BookingRequests({
@@ -13,12 +13,61 @@ function BookingRequests({
   const [selectedBooking, setSelectedBooking] = useState(null);
 
   // =====================================
+  // DEBUG: CHECK BOOKINGS FROM APP.JSX
+  // =====================================
+
+  useEffect(() => {
+    console.log(
+      "CELEBRITY SIDE RECEIVED BOOKINGS:",
+      bookings
+    );
+
+    console.log(
+      "TOTAL BOOKINGS RECEIVED:",
+      bookings.length
+    );
+  }, [bookings]);
+
+  // =====================================
+  // SAFE BOOKING DATA
+  // =====================================
+
+  const safeBookings = Array.isArray(bookings)
+    ? bookings.filter(
+        (booking) =>
+          booking && typeof booking === "object"
+      )
+    : [];
+
+  // =====================================
   // HELPER FUNCTIONS
   // =====================================
 
   const getStatus = (status) => {
-    if (status === "Pending") return "Pending Review";
-    return status || "Pending Review";
+    if (
+      !status ||
+      status === "Pending"
+    ) {
+      return "Pending Review";
+    }
+
+    return status;
+  };
+
+  const getCelebrityName = (booking) => {
+    return (
+      booking.celebrity?.name ||
+      booking.celebrityName ||
+      "Celebrity not specified"
+    );
+  };
+
+  const getUserName = (booking) => {
+    return (
+      booking.fullName ||
+      booking.userName ||
+      "User Booking"
+    );
   };
 
   const formatDate = (date) => {
@@ -26,7 +75,9 @@ function BookingRequests({
 
     const parsedDate = new Date(date);
 
-    if (Number.isNaN(parsedDate.getTime())) return date;
+    if (Number.isNaN(parsedDate.getTime())) {
+      return date;
+    }
 
     return parsedDate.toLocaleDateString("en-IN", {
       day: "numeric",
@@ -47,18 +98,19 @@ function BookingRequests({
   // BOOKING STATISTICS
   // =====================================
 
-  const pendingCount = bookings.filter((booking) =>
-    ["Pending", "Pending Review"].includes(
-      getStatus(booking.status)
-    )
+  const pendingCount = safeBookings.filter(
+    (booking) =>
+      getStatus(booking.status) === "Pending Review"
   ).length;
 
-  const confirmedCount = bookings.filter(
-    (booking) => getStatus(booking.status) === "Confirmed"
+  const confirmedCount = safeBookings.filter(
+    (booking) =>
+      getStatus(booking.status) === "Confirmed"
   ).length;
 
-  const rejectedCount = bookings.filter(
-    (booking) => getStatus(booking.status) === "Rejected"
+  const rejectedCount = safeBookings.filter(
+    (booking) =>
+      getStatus(booking.status) === "Rejected"
   ).length;
 
   // =====================================
@@ -66,49 +118,61 @@ function BookingRequests({
   // =====================================
 
   const filteredBookings = useMemo(() => {
-    return bookings.filter((booking) => {
+    return safeBookings.filter((booking) => {
       const status = getStatus(booking.status);
 
       const matchesFilter =
         selectedFilter === "All" ||
         (selectedFilter === "Pending" &&
-          ["Pending", "Pending Review"].includes(status)) ||
+          status === "Pending Review") ||
         status === selectedFilter;
 
-      const searchValue = searchTerm.toLowerCase();
+      const searchValue = searchTerm
+        .trim()
+        .toLowerCase();
+
+      const searchableFields = [
+        getUserName(booking),
+        getCelebrityName(booking),
+        booking.eventType || "",
+        booking.eventLocation || "",
+        booking.id || "",
+      ];
 
       const matchesSearch =
-        (booking.fullName || booking.userName || "")
-          .toLowerCase()
-          .includes(searchValue) ||
-        (booking.eventType || "")
-          .toLowerCase()
-          .includes(searchValue) ||
-        (booking.eventLocation || "")
-          .toLowerCase()
-          .includes(searchValue);
+        searchableFields.some((field) =>
+          String(field).toLowerCase().includes(searchValue)
+        );
 
       return matchesFilter && matchesSearch;
     });
-  }, [bookings, selectedFilter, searchTerm]);
+  }, [safeBookings, selectedFilter, searchTerm]);
 
   // =====================================
   // UPDATE BOOKING STATUS
   // =====================================
 
   const handleStatusUpdate = (booking, newStatus) => {
-    if (!onUpdateBookingStatus) {
-      alert(
-        "Booking status update is not connected in App.jsx yet."
-      );
+    if (!booking.id) {
+      alert("Booking ID is missing. Cannot update this booking.");
       return;
     }
 
+    if (typeof onUpdateBookingStatus !== "function") {
+      alert(
+        "Booking status update is not connected in App.jsx yet."
+      );
+      console.error("onUpdateBookingStatus callback is missing.");
+      return;
+    }
+
+    console.log(
+      `Updating booking ${booking.id} to ${newStatus}`
+    );
+
     onUpdateBookingStatus(booking.id, newStatus);
 
-    if (selectedBooking?.id === booking.id) {
-      setSelectedBooking(null);
-    }
+    setSelectedBooking(null);
   };
 
   // =====================================
@@ -118,10 +182,10 @@ function BookingRequests({
   return (
     <div className="booking-requests-page">
 
-      {/* MAIN CONTENT */}
       <main className="booking-requests-main">
 
         {/* HEADER */}
+
         <header className="booking-requests-header">
           <div>
             <p className="booking-breadcrumb">
@@ -139,20 +203,25 @@ function BookingRequests({
         </header>
 
         {/* STATISTICS */}
+
         <section className="request-stats-grid">
 
           <div className="request-stat-card">
-            <div className="request-stat-icon purple">▣</div>
+            <div className="request-stat-icon purple">
+              ▣
+            </div>
 
             <div>
               <p>Total Requests</p>
-              <h2>{bookings.length}</h2>
+              <h2>{safeBookings.length}</h2>
               <span>All received requests</span>
             </div>
           </div>
 
           <div className="request-stat-card">
-            <div className="request-stat-icon orange">◷</div>
+            <div className="request-stat-icon orange">
+              ◷
+            </div>
 
             <div>
               <p>Pending Requests</p>
@@ -162,7 +231,9 @@ function BookingRequests({
           </div>
 
           <div className="request-stat-card">
-            <div className="request-stat-icon green">✓</div>
+            <div className="request-stat-icon green">
+              ✓
+            </div>
 
             <div>
               <p>Confirmed</p>
@@ -172,7 +243,9 @@ function BookingRequests({
           </div>
 
           <div className="request-stat-card">
-            <div className="request-stat-icon pink">✕</div>
+            <div className="request-stat-icon pink">
+              ✕
+            </div>
 
             <div>
               <p>Rejected</p>
@@ -184,11 +257,13 @@ function BookingRequests({
         </section>
 
         {/* REQUESTS PANEL */}
+
         <section className="booking-requests-panel">
 
           <div className="requests-panel-heading">
             <div>
               <h2>Incoming Requests</h2>
+
               <p>
                 View the details and respond to your booking requests.
               </p>
@@ -196,13 +271,14 @@ function BookingRequests({
           </div>
 
           {/* SEARCH */}
+
           <div className="requests-toolbar">
             <div className="request-search">
               <span>⌕</span>
 
               <input
                 type="text"
-                placeholder="Search by user, event or location..."
+                placeholder="Search by user, celebrity, event, location or booking ID..."
                 value={searchTerm}
                 onChange={(event) =>
                   setSearchTerm(event.target.value)
@@ -212,28 +288,36 @@ function BookingRequests({
           </div>
 
           {/* FILTERS */}
-          <div className="request-filter-tabs">
-            {["All", "Pending", "Confirmed", "Rejected"].map(
-              (filter) => (
-                <button
-                  type="button"
-                  key={filter}
-                  className={
-                    selectedFilter === filter ? "selected" : ""
-                  }
-                  onClick={() => setSelectedFilter(filter)}
-                >
-                  {filter}
 
-                  {filter === "Pending" && (
-                    <span>{pendingCount}</span>
-                  )}
-                </button>
-              )
-            )}
+          <div className="request-filter-tabs">
+            {[
+              "All",
+              "Pending",
+              "Confirmed",
+              "Rejected",
+              "Cancelled",
+            ].map((filter) => (
+              <button
+                type="button"
+                key={filter}
+                className={
+                  selectedFilter === filter
+                    ? "selected"
+                    : ""
+                }
+                onClick={() => setSelectedFilter(filter)}
+              >
+                {filter}
+
+                {filter === "Pending" && (
+                  <span>{pendingCount}</span>
+                )}
+              </button>
+            ))}
           </div>
 
           {/* REQUEST LIST */}
+
           <div className="booking-request-cards">
 
             {filteredBookings.length > 0 ? (
@@ -241,10 +325,8 @@ function BookingRequests({
               filteredBookings.map((booking, index) => {
                 const status = getStatus(booking.status);
 
-                const isPending = [
-                  "Pending",
-                  "Pending Review",
-                ].includes(status);
+                const isPending =
+                  status === "Pending Review";
 
                 return (
                   <article
@@ -253,28 +335,25 @@ function BookingRequests({
                   >
 
                     {/* CARD HEADER */}
+
                     <div className="request-card-top">
 
                       <div className="request-user-info">
                         <div className="request-user-avatar">
-                          {(
-                            booking.fullName ||
-                            booking.userName ||
-                            "U"
-                          )
+                          {getUserName(booking)
                             .charAt(0)
                             .toUpperCase()}
                         </div>
 
                         <div>
-                          <h3>
-                            {booking.fullName ||
-                              booking.userName ||
-                              "User Booking"}
-                          </h3>
+                          <h3>{getUserName(booking)}</h3>
 
                           <p>
                             {booking.eventType || "Event Booking"}
+                          </p>
+
+                          <p>
+                            Celebrity: {getCelebrityName(booking)}
                           </p>
                         </div>
                       </div>
@@ -296,7 +375,15 @@ function BookingRequests({
                     </div>
 
                     {/* BOOKING DETAILS */}
+
                     <div className="request-card-details">
+
+                      <div className="request-detail">
+                        <span>BOOKING ID</span>
+                        <strong>
+                          {booking.id || "Not available"}
+                        </strong>
+                      </div>
 
                       <div className="request-detail">
                         <span>EVENT DATE</span>
@@ -329,6 +416,7 @@ function BookingRequests({
                     </div>
 
                     {/* ACTION BUTTONS */}
+
                     <div className="request-card-bottom">
 
                       <button
@@ -382,6 +470,7 @@ function BookingRequests({
                     </div>
 
                     {/* EXPANDED DETAILS */}
+
                     {selectedBooking?.id === booking.id && (
                       <div className="request-expanded-details">
 
@@ -389,6 +478,7 @@ function BookingRequests({
 
                         <div>
                           <span>Contact Number</span>
+
                           <strong>
                             {booking.contactNumber || "Not provided"}
                           </strong>
@@ -396,10 +486,19 @@ function BookingRequests({
 
                         <div>
                           <span>Requirements</span>
+
                           <p>
                             {booking.requirements ||
                               "No additional requirements provided."}
                           </p>
+                        </div>
+
+                        <div>
+                          <span>Submitted On</span>
+
+                          <strong>
+                            {formatDate(booking.submittedAt)}
+                          </strong>
                         </div>
 
                       </div>
@@ -417,7 +516,9 @@ function BookingRequests({
                 <h3>No Booking Requests Found</h3>
 
                 <p>
-                  There are no requests matching your search or selected filter.
+                  {safeBookings.length === 0
+                    ? "No bookings have been received yet. New user booking requests will appear here."
+                    : "No bookings match your search or selected filter."}
                 </p>
               </div>
 
@@ -428,6 +529,7 @@ function BookingRequests({
         </section>
 
         {/* FOOTER */}
+
         <footer className="booking-requests-footer">
           © 2026 CelebBridge. All rights reserved.
         </footer>

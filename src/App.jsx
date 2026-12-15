@@ -2,6 +2,23 @@
 import { useState, useEffect } from 'react';
 
 // =================================
+// STORAGE HELPERS
+// =================================
+
+const BOOKINGS_STORAGE_KEY = 'celebridge_bookings';
+const NOTIFICATIONS_STORAGE_KEY = 'celebridge_notifications';
+
+const readStorage = (key, fallback = []) => {
+  try {
+    const savedData = localStorage.getItem(key);
+    return savedData ? JSON.parse(savedData) : fallback;
+  } catch (error) {
+    console.error(`Unable to read ${key}:`, error);
+    return fallback;
+  }
+};
+
+// =================================
 // USER PAGE IMPORTS
 // =================================
 
@@ -59,11 +76,17 @@ function App() {
 
   const [selectedCelebrity, setSelectedCelebrity] = useState(null);
 
-  const [bookings, setBookings] = useState([]);
+  // Load bookings from localStorage
+  const [bookings, setBookings] = useState(() =>
+    readStorage(BOOKINGS_STORAGE_KEY, [])
+  );
 
   const [bookingDetails, setBookingDetails] = useState(null);
 
-  const [notifications, setNotifications] = useState([]);
+  // Load notifications from localStorage
+  const [notifications, setNotifications] = useState(() =>
+    readStorage(NOTIFICATIONS_STORAGE_KEY, [])
+  );
 
   const [reviews, setReviews] = useState([]);
 
@@ -88,6 +111,60 @@ function App() {
   const [userPopupNotification, setUserPopupNotification] = useState(null);
 
   const [pendingUserPopupNotifications, setPendingUserPopupNotifications] = useState([]);
+
+  // =================================
+  // SAVE BOOKINGS TO LOCAL STORAGE
+  // =================================
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        BOOKINGS_STORAGE_KEY,
+        JSON.stringify(bookings)
+      );
+    } catch (error) {
+      console.error('Unable to save bookings:', error);
+    }
+  }, [bookings]);
+
+  // =================================
+  // SAVE NOTIFICATIONS TO LOCAL STORAGE
+  // =================================
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        NOTIFICATIONS_STORAGE_KEY,
+        JSON.stringify(notifications)
+      );
+    } catch (error) {
+      console.error('Unable to save notifications:', error);
+    }
+  }, [notifications]);
+
+  // =================================
+  // SYNC DATA BETWEEN BROWSER TABS
+  // =================================
+
+  useEffect(() => {
+    const handleStorageChange = (event) => {
+      if (!event.key) return;
+
+      if (event.key === BOOKINGS_STORAGE_KEY) {
+        setBookings(readStorage(BOOKINGS_STORAGE_KEY, []));
+      }
+
+      if (event.key === NOTIFICATIONS_STORAGE_KEY) {
+        setNotifications(readStorage(NOTIFICATIONS_STORAGE_KEY, []));
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, []);
 
   // =================================
   // USER PAGE NAMES
@@ -117,6 +194,10 @@ function App() {
       return;
     }
 
+    if (userPopupNotification) {
+      return;
+    }
+
     if (pendingUserPopupNotifications.length === 0) {
       return;
     }
@@ -129,7 +210,7 @@ function App() {
       prev.filter(item => item.id !== nextNotification.id)
     );
 
-  }, [page, pendingUserPopupNotifications]);
+  }, [page, pendingUserPopupNotifications, userPopupNotification]);
 
   // =================================
   // AUTOMATICALLY CLOSE POPUP
@@ -179,6 +260,8 @@ function App() {
       ...prev,
       newNotification
     ]);
+
+    return newNotification;
   };
 
   // =================================
@@ -200,16 +283,12 @@ function App() {
   // =================================
 
   const handleMarkAllRead = () => {
-    setNotifications(prev => {
-      if (!prev.some(item => !item.read)) {
-        return prev;
-      }
-
-      return prev.map(item => ({
+    setNotifications(prev =>
+      prev.map(item => ({
         ...item,
         read: true
-      }));
-    });
+      }))
+    );
   };
 
   // =================================
@@ -337,31 +416,50 @@ function App() {
   // =================================
 
   const handleBookingSubmit = (details) => {
+
+    if (!details || !details.celebrity) {
+      console.error('Booking submission failed: Celebrity details missing.');
+      alert('Please select a celebrity before submitting your booking.');
+      return;
+    }
+
+    const celebrityName =
+      details.celebrity.name ||
+      details.celebrityName ||
+      'Selected Celebrity';
+
     const newBooking = {
       ...details,
-      id: `CB-${Date.now()}`,
+
+      id: `CB-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+
+      celebrityName,
+
       status: 'Pending Review',
+
       submittedAt: new Date().toISOString()
     };
 
-    setBookingDetails(newBooking);
+    console.log('BOOKING SUBMITTED:', newBooking);
 
+    // Update global booking state
     setBookings(prev => [
       newBooking,
       ...prev
     ]);
 
+    // Save latest booking for confirmation page
+    setBookingDetails(newBooking);
+
+    // Notify user
     addNotification({
       title: 'Booking Request Submitted',
-      message: `Your booking request for ${
-        newBooking.celebrity?.name ||
-        newBooking.celebrityName ||
-        'the selected celebrity'
-      } has been submitted successfully. Await administrator review.`,
+      message: `Your booking request for ${celebrityName} has been submitted successfully. Await administrator review.`,
       category: 'Bookings',
       type: 'booking'
     });
 
+    // Navigate to confirmation
     setPage('booking-confirmation');
   };
 
@@ -370,24 +468,31 @@ function App() {
   // =================================
 
   const handleCancelBooking = (bookingId) => {
+
     const selectedBooking = bookings.find(
       booking => booking.id === bookingId
     );
 
+    if (!selectedBooking) {
+      console.error('Booking not found:', bookingId);
+      return;
+    }
+
     if (
-      !selectedBooking ||
-      ['Cancelled', 'Confirmed', 'Rejected'].includes(selectedBooking.status)
+      ['Cancelled', 'Confirmed', 'Rejected'].includes(
+        selectedBooking.status
+      )
     ) {
       return;
     }
 
-    setBookings(prev =>
-      prev.map(booking =>
-        booking.id === bookingId
-          ? { ...booking, status: 'Cancelled' }
-          : booking
-      )
+    const updatedBookings = bookings.map(booking =>
+      booking.id === bookingId
+        ? { ...booking, status: 'Cancelled' }
+        : booking
     );
+
+    setBookings(updatedBookings);
 
     setBookingDetails(prev =>
       prev?.id === bookingId
@@ -395,13 +500,14 @@ function App() {
         : prev
     );
 
+    const celebrityName =
+      selectedBooking.celebrity?.name ||
+      selectedBooking.celebrityName ||
+      'the selected celebrity';
+
     addNotification({
       title: 'Booking Cancelled',
-      message: `Your booking for ${
-        selectedBooking.celebrity?.name ||
-        selectedBooking.celebrityName ||
-        'the selected celebrity'
-      } has been cancelled successfully.`,
+      message: `Your booking for ${celebrityName} has been cancelled successfully.`,
       category: 'Bookings',
       type: 'cancelled'
     });
@@ -412,6 +518,7 @@ function App() {
   // =================================
 
   const handleUpdateBookingStatus = (bookingId, status) => {
+
     const selectedBooking = bookings.find(
       booking => booking.id === bookingId
     );
@@ -433,19 +540,25 @@ function App() {
     }
 
     if (
-      ['Cancelled', 'Rejected', 'Confirmed'].includes(selectedBooking.status)
+      ['Cancelled', 'Rejected', 'Confirmed'].includes(
+        selectedBooking.status
+      )
     ) {
       console.warn('Booking already has a final status.');
       return;
     }
 
-    setBookings(prev =>
-      prev.map(booking =>
-        booking.id === bookingId
-          ? { ...booking, status }
-          : booking
-      )
+    const updatedBookings = bookings.map(booking =>
+      booking.id === bookingId
+        ? {
+            ...booking,
+            status,
+            updatedAt: new Date().toISOString()
+          }
+        : booking
     );
+
+    setBookings(updatedBookings);
 
     setBookingDetails(prev =>
       prev?.id === bookingId
@@ -484,6 +597,8 @@ function App() {
     }
 
     addNotification(notification);
+
+    console.log(`Booking ${bookingId} updated to ${status}`);
   };
 
   // =================================
@@ -535,6 +650,7 @@ function App() {
     let adminContent = null;
 
     switch (page) {
+
       case 'user-management':
         adminContent = (
           <UserManagement
