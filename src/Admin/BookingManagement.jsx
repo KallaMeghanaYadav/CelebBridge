@@ -1,3 +1,4 @@
+
 import React, { useMemo, useState } from "react";
 import "./BookingManagement.css";
 
@@ -9,6 +10,7 @@ function BookingManagement({
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
 
+  // Booking Status Options
   const statuses = [
     "All",
     "Pending Review",
@@ -17,6 +19,7 @@ function BookingManagement({
     "Cancelled",
   ];
 
+  // Search and Filter Bookings
   const filteredBookings = useMemo(() => {
     return bookings.filter((booking) => {
       const searchText = search.toLowerCase().trim();
@@ -32,6 +35,7 @@ function BookingManagement({
       );
 
       const bookingStatus = booking.status || "Pending Review";
+
       const matchesStatus =
         filter === "All" || bookingStatus === filter;
 
@@ -39,31 +43,39 @@ function BookingManagement({
     });
   }, [bookings, search, filter]);
 
+  // Count Bookings by Status
   const countStatus = (status) =>
     bookings.filter((booking) => {
       const currentStatus = booking.status || "Pending Review";
       return currentStatus === status;
     }).length;
 
+  // Get Status CSS Class
   const getStatusClass = (status) => {
     switch (status) {
       case "Confirmed":
         return "confirmed";
+
       case "Rejected":
         return "rejected";
+
       case "Cancelled":
         return "cancelled";
+
       default:
         return "pending";
     }
   };
 
+  // Update Booking Status
   const updateStatus = (booking, status) => {
     if (!onUpdateStatus) return;
 
     if (
       status === "Cancelled" &&
-      !window.confirm("Are you sure you want to cancel this booking?")
+      !window.confirm(
+        "Are you sure you want to cancel this booking?"
+      )
     ) {
       return;
     }
@@ -71,6 +83,7 @@ function BookingManagement({
     onUpdateStatus(booking.id, status);
   };
 
+  // Statistics
   const stats = [
     {
       title: "Total Bookings",
@@ -108,49 +121,41 @@ function BookingManagement({
       {/* HEADER */}
       <header className="booking-header">
 
-        <div className="booking-header-top">
-          <button
-            className="booking-back"
-            onClick={onBack}
-          >
-            <span>←</span> Back to Dashboard
-          </button>
+        <div className="booking-header-title">
 
-          <div className="booking-header-tag">
-            <span className="header-tag-dot"></span>
-            ADMIN PANEL
-          </div>
+          <p className="booking-breadcrumb">
+            Admin Panel / Booking Management
+          </p>
+
+          <h1>Booking Management</h1>
+
+          <p className="booking-subtitle">
+            Monitor, review and manage all celebrity booking requests.
+          </p>
+
         </div>
 
-        <div className="booking-heading">
-          <div>
-            <span className="booking-eyebrow">
-              MANAGEMENT / BOOKINGS
-            </span>
-
-            <h1>Booking Management</h1>
-
-            <p>
-              Monitor, review and manage all celebrity booking requests
-              from one place.
-            </p>
-          </div>
-
-          <div className="booking-heading-icon">
-            📋
-          </div>
-        </div>
+        <button
+          className="booking-back"
+          onClick={onBack}
+          type="button"
+        >
+          ← Dashboard
+        </button>
 
       </header>
 
       {/* STATISTICS */}
       <section className="booking-stats">
+
         {stats.map((stat) => (
           <div
             className={`booking-stat-card ${stat.className}`}
             key={stat.title}
           >
+
             <div className="stat-top">
+
               <div className="stat-icon">
                 {stat.icon}
               </div>
@@ -158,26 +163,32 @@ function BookingManagement({
               <span className="stat-indicator">
                 ●
               </span>
+
             </div>
 
             <div className="stat-details">
+
               <p>{stat.title}</p>
+
               <h2>{stat.value}</h2>
+
               <span>{stat.description}</span>
+
             </div>
+
           </div>
         ))}
+
       </section>
 
       {/* BOOKING TABLE SECTION */}
       <section className="booking-content">
 
         <div className="booking-content-header">
+
           <div>
-            <span className="booking-section-label">
-              BOOKING OVERVIEW
-            </span>
             <h2>All Booking Requests</h2>
+
             <p>
               View booking details and manage request statuses.
             </p>
@@ -187,12 +198,14 @@ function BookingManagement({
             <span className="booking-live-dot"></span>
             {filteredBookings.length} Records
           </div>
+
         </div>
 
         {/* SEARCH AND FILTER */}
         <div className="booking-toolbar">
 
           <div className="booking-search">
+
             <span className="search-icon">⌕</span>
 
             <input
@@ -207,14 +220,17 @@ function BookingManagement({
               <button
                 className="clear-search"
                 onClick={() => setSearch("")}
+                type="button"
                 aria-label="Clear search"
               >
                 ×
               </button>
             )}
+
           </div>
 
           <div className="booking-filter">
+
             <span>Filter by status</span>
 
             <select
@@ -228,11 +244,12 @@ function BookingManagement({
                 </option>
               ))}
             </select>
+
           </div>
 
         </div>
 
-        {/* TABLE */}
+        {/* BOOKING TABLE */}
         <div className="booking-table-wrapper">
 
           <table className="booking-table">
@@ -250,22 +267,28 @@ function BookingManagement({
             </thead>
 
             <tbody>
+
               {filteredBookings.length > 0 ? (
+
                 filteredBookings.map((booking) => {
+
                   const status =
                     booking.status || "Pending Review";
 
                   return (
                     <tr key={booking.id}>
 
+                      {/* BOOKING ID */}
                       <td>
                         <span className="booking-id">
                           #{booking.id}
                         </span>
                       </td>
 
+                      {/* USER DETAILS */}
                       <td>
                         <div className="booking-user">
+
                           <div className="user-avatar">
                             {(booking.fullName || booking.name || "U")
                               .charAt(0)
@@ -277,31 +300,36 @@ function BookingManagement({
                               booking.name ||
                               "N/A"}
                           </span>
+
                         </div>
                       </td>
 
+                      {/* CELEBRITY */}
                       <td>
                         <span className="celebrity-name">
                           {booking.celebrityName || "N/A"}
                         </span>
                       </td>
 
+                      {/* EVENT TYPE */}
                       <td>
                         <span className="event-type">
                           {booking.eventType || "N/A"}
                         </span>
                       </td>
 
+                      {/* EVENT DATE */}
                       <td>
                         <span className="event-date">
                           {booking.eventDate
                             ? new Date(
                                 booking.eventDate
-                              ).toLocaleDateString()
+                              ).toLocaleDateString("en-IN")
                             : "N/A"}
                         </span>
                       </td>
 
+                      {/* BOOKING STATUS */}
                       <td>
                         <span
                           className={`booking-status ${getStatusClass(
@@ -313,16 +341,19 @@ function BookingManagement({
                         </span>
                       </td>
 
+                      {/* ACTIONS */}
                       <td>
                         <div className="booking-actions">
 
                           {status === "Pending Review" && (
                             <>
+
                               <button
                                 className="approve-btn"
                                 onClick={() =>
                                   updateStatus(booking, "Confirmed")
                                 }
+                                type="button"
                               >
                                 ✓ Approve
                               </button>
@@ -332,21 +363,26 @@ function BookingManagement({
                                 onClick={() =>
                                   updateStatus(booking, "Rejected")
                                 }
+                                type="button"
                               >
                                 ✕ Reject
                               </button>
+
                             </>
                           )}
 
                           {status === "Confirmed" && (
+
                             <button
                               className="reject-btn cancel-btn"
                               onClick={() =>
                                 updateStatus(booking, "Cancelled")
                               }
+                              type="button"
                             >
                               Cancel
                             </button>
+
                           )}
 
                           {["Rejected", "Cancelled"].includes(status) && (
@@ -360,13 +396,20 @@ function BookingManagement({
 
                     </tr>
                   );
+
                 })
+
               ) : (
+
                 <tr>
                   <td colSpan="7">
+
                     <div className="booking-empty">
+
                       <div className="empty-icon">📭</div>
+
                       <h3>No bookings found</h3>
+
                       <p>
                         {search || filter !== "All"
                           ? "Try changing your search or filter."
@@ -374,27 +417,36 @@ function BookingManagement({
                       </p>
 
                       {(search || filter !== "All") && (
+
                         <button
                           className="reset-filter-btn"
                           onClick={() => {
                             setSearch("");
                             setFilter("All");
                           }}
+                          type="button"
                         >
                           Clear Filters
                         </button>
+
                       )}
+
                     </div>
+
                   </td>
                 </tr>
+
               )}
+
             </tbody>
 
           </table>
+
         </div>
 
-        {/* FOOTER */}
+        {/* TABLE FOOTER */}
         <div className="booking-table-footer">
+
           <span>
             Showing <strong>{filteredBookings.length}</strong> of{" "}
             <strong>{bookings.length}</strong> bookings
@@ -403,6 +455,7 @@ function BookingManagement({
           <span className="booking-footer-note">
             CelebBridge Admin Panel
           </span>
+
         </div>
 
       </section>

@@ -30,21 +30,27 @@ function ReportsAnalytics({ bookings = [], onBack }) {
   }, [bookings, search, filter]);
 
   const total = filteredBookings.length;
+
   const confirmed = filteredBookings.filter(
     (b) => getStatus(b) === "Confirmed"
   ).length;
+
   const pending = filteredBookings.filter(
     (b) => getStatus(b) === "Pending Review"
   ).length;
+
   const rejected = filteredBookings.filter(
     (b) => getStatus(b) === "Rejected"
   ).length;
+
   const cancelled = filteredBookings.filter(
     (b) => getStatus(b) === "Cancelled"
   ).length;
 
   const percent = (value) =>
     total === 0 ? 0 : Math.round((value / total) * 100);
+
+  // MONTHLY BOOKING DATA
 
   const monthlyData = useMemo(() => {
     const months = [];
@@ -64,11 +70,14 @@ function ReportsAnalytics({ bookings = [], onBack }) {
 
     filteredBookings.forEach((booking) => {
       const value =
-        booking.createdAt || booking.bookingDate || booking.eventDate;
+        booking.createdAt ||
+        booking.bookingDate ||
+        booking.eventDate;
 
       if (!value) return;
 
       const date = new Date(value);
+
       if (Number.isNaN(date.getTime())) return;
 
       const month = months.find(
@@ -87,6 +96,8 @@ function ReportsAnalytics({ bookings = [], onBack }) {
     ...monthlyData.map((item) => item.count),
     1
   );
+
+  // DOWNLOAD CSV REPORT
 
   const downloadCSV = () => {
     const headers = [
@@ -124,7 +135,10 @@ function ReportsAnalytics({ bookings = [], onBack }) {
 
     link.href = url;
     link.download = "CelebBridge_Reports.csv";
+
+    document.body.appendChild(link);
     link.click();
+    document.body.removeChild(link);
 
     URL.revokeObjectURL(url);
   };
@@ -133,29 +147,38 @@ function ReportsAnalytics({ bookings = [], onBack }) {
     <div className="ra-page">
 
       {/* HEADER */}
+
       <header className="ra-header">
-        <button className="ra-back" onClick={onBack}>
+
+        <div className="ra-heading">
+          <span className="ra-eyebrow">
+            ADMIN PANEL / REPORTS & ANALYTICS
+          </span>
+
+          <h1>Reports & Analytics</h1>
+
+          <p>
+            Monitor bookings, review platform activity and understand
+            your performance.
+          </p>
+        </div>
+
+        {/* BACK TO DASHBOARD - TOP RIGHT */}
+
+        <button
+          className="ra-back"
+          onClick={onBack}
+          type="button"
+        >
           ← Back to Dashboard
         </button>
 
-        <div className="ra-heading">
-          <div>
-            <span className="ra-eyebrow">ADMINISTRATION / ANALYTICS</span>
-            <h1>Reports & Analytics</h1>
-            <p>
-              Monitor bookings, review platform activity and understand
-              your performance.
-            </p>
-          </div>
-
-          <button className="ra-download" onClick={downloadCSV}>
-            ↓ Download Report
-          </button>
-        </div>
       </header>
 
       {/* STATISTICS */}
+
       <section className="ra-stats">
+
         <div className="ra-stat-card">
           <span className="ra-icon">▣</span>
           <p>Total Bookings</p>
@@ -183,24 +206,35 @@ function ReportsAnalytics({ bookings = [], onBack }) {
           <h2>{rejected}</h2>
           <span>{percent(rejected)}% of total</span>
         </div>
+
       </section>
 
       {/* CHARTS */}
+
       <section className="ra-charts">
 
+        {/* MONTHLY BOOKING TRENDS */}
+
         <div className="ra-panel">
+
           <div className="ra-panel-heading">
             <div>
               <h2>Monthly Booking Trends</h2>
               <p>Booking activity over the last six months</p>
             </div>
+
             <span className="ra-panel-icon">▥</span>
           </div>
 
           <div className="ra-chart">
+
             {monthlyData.map((item) => (
-              <div className="ra-bar-column" key={`${item.name}-${item.year}`}>
+              <div
+                className="ra-bar-column"
+                key={`${item.name}-${item.year}`}
+              >
                 <strong>{item.count}</strong>
+
                 <div className="ra-bar-track">
                   <div
                     className="ra-bar"
@@ -209,22 +243,29 @@ function ReportsAnalytics({ bookings = [], onBack }) {
                     }}
                   />
                 </div>
+
                 <span>{item.name}</span>
               </div>
             ))}
+
           </div>
         </div>
 
+        {/* BOOKING STATUS */}
+
         <div className="ra-panel">
+
           <div className="ra-panel-heading">
             <div>
               <h2>Booking Status</h2>
               <p>Booking request distribution</p>
             </div>
+
             <span className="ra-panel-icon">◉</span>
           </div>
 
           <div className="ra-status-list">
+
             <div className="ra-status-row">
               <span className="ra-status-dot green" />
               <span>Confirmed</span>
@@ -252,23 +293,33 @@ function ReportsAnalytics({ bookings = [], onBack }) {
               <strong>{cancelled}</strong>
               <small>{percent(cancelled)}%</small>
             </div>
+
           </div>
         </div>
+
       </section>
 
       {/* BOOKING REPORT */}
+
       <section className="ra-panel ra-report-panel">
+
         <div className="ra-panel-heading">
+
           <div>
             <h2>Booking Reports</h2>
             <p>View and filter all booking records</p>
           </div>
+
           <span className="ra-record-count">
             {filteredBookings.length} Records
           </span>
+
         </div>
 
+        {/* SEARCH AND FILTER */}
+
         <div className="ra-filters">
+
           <input
             type="text"
             placeholder="Search by user, celebrity or event..."
@@ -286,10 +337,15 @@ function ReportsAnalytics({ bookings = [], onBack }) {
             <option value="Rejected">Rejected</option>
             <option value="Cancelled">Cancelled</option>
           </select>
+
         </div>
 
+        {/* BOOKING TABLE */}
+
         <div className="ra-table-wrapper">
+
           <table className="ra-table">
+
             <thead>
               <tr>
                 <th>BOOKING ID</th>
@@ -302,21 +358,37 @@ function ReportsAnalytics({ bookings = [], onBack }) {
             </thead>
 
             <tbody>
+
               {filteredBookings.length > 0 ? (
+
                 filteredBookings.map((booking, index) => {
                   const status = getStatus(booking);
 
                   return (
                     <tr key={booking.id || index}>
+
                       <td>#{booking.id || "N/A"}</td>
-                      <td>{booking.fullName || booking.name || "N/A"}</td>
-                      <td>{booking.celebrityName || "N/A"}</td>
-                      <td>{booking.eventType || "N/A"}</td>
+
+                      <td>
+                        {booking.fullName || booking.name || "N/A"}
+                      </td>
+
+                      <td>
+                        {booking.celebrityName || "N/A"}
+                      </td>
+
+                      <td>
+                        {booking.eventType || "N/A"}
+                      </td>
+
                       <td>
                         {booking.eventDate
-                          ? new Date(booking.eventDate).toLocaleDateString()
+                          ? new Date(
+                              booking.eventDate
+                            ).toLocaleDateString()
                           : "N/A"}
                       </td>
+
                       <td>
                         <span
                           className={`ra-badge ${status
@@ -326,28 +398,53 @@ function ReportsAnalytics({ bookings = [], onBack }) {
                           {status}
                         </span>
                       </td>
+
                     </tr>
                   );
                 })
+
               ) : (
+
                 <tr>
                   <td colSpan="6" className="ra-empty">
                     No booking records found.
                   </td>
                 </tr>
+
               )}
+
             </tbody>
+
           </table>
+
         </div>
 
         <div className="ra-table-footer">
           Showing {filteredBookings.length} of {bookings.length} bookings
         </div>
+
       </section>
+
+      {/* FOOTER */}
 
       <footer className="ra-footer">
         CelebBridge · Reports & Analytics
       </footer>
+
+      {/* DOWNLOAD REPORT - BOTTOM */}
+
+      <div className="ra-download-section">
+
+        <button
+          className="ra-download"
+          onClick={downloadCSV}
+          type="button"
+        >
+          ↓ Download Report
+        </button>
+
+      </div>
+
     </div>
   );
 }

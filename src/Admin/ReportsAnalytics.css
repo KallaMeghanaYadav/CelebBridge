@@ -1,4 +1,8 @@
 
+/* =========================================
+   REPORTS & ANALYTICS - MIDNIGHT GALAXY
+========================================= */
+
 .ra-page {
   min-height: 100vh;
   padding: 35px;
@@ -10,31 +14,21 @@
   font-family: Arial, sans-serif;
 }
 
+/* =========================================
+   HEADER
+========================================= */
+
 .ra-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 15px;
   margin-bottom: 30px;
 }
 
-.ra-back {
-  padding: 10px 18px;
-  margin-bottom: 28px;
-  border: 1px solid #7456a5;
-  border-radius: 9px;
-  background: #24163f;
-  color: #e8d9ff;
-  cursor: pointer;
-  font-size: 14px;
-}
-
-.ra-back:hover,
-.ra-download:hover {
-  background: #6843a0;
-}
-
 .ra-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
+  grid-column: 2;
+  text-align: center;
 }
 
 .ra-eyebrow {
@@ -50,11 +44,29 @@
   color: #ffffff;
 }
 
-.ra-heading p,
-.ra-panel-heading p {
+.ra-heading p {
   margin: 0;
   color: #bcb0d2;
   font-size: 14px;
+}
+
+.ra-back {
+  grid-column: 3;
+  justify-self: end;
+  padding: 10px 18px;
+  border: 1px solid #7456a5;
+  border-radius: 9px;
+  background: #24163f;
+  color: #e8d9ff;
+  cursor: pointer;
+  font-size: 14px;
+  transition: 0.25s ease;
+}
+
+.ra-back:hover,
+.ra-download:hover {
+  background: #6843a0;
+  transform: translateY(-2px);
 }
 
 .ra-download {
@@ -65,6 +77,7 @@
   color: white;
   font-weight: bold;
   cursor: pointer;
+  transition: 0.25s ease;
 }
 
 /* STATISTICS */
@@ -157,6 +170,12 @@
   margin: 0 0 8px;
   color: #ffffff;
   font-size: 19px;
+}
+
+.ra-panel-heading p {
+  margin: 0;
+  color: #bcb0d2;
+  font-size: 14px;
 }
 
 .ra-panel-icon {
@@ -415,13 +434,25 @@
     padding: 18px;
   }
 
+  .ra-header {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
   .ra-heading {
-    align-items: flex-start;
-    flex-direction: column;
+    grid-column: 1;
+    grid-row: 1;
+    text-align: center;
   }
 
   .ra-heading h1 {
     font-size: 27px;
+  }
+
+  .ra-back {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: center;
   }
 
   .ra-download {
@@ -446,5 +477,179 @@
 
   .ra-bar-track {
     width: 70%;
+  }
+}
+/* Bottom action buttons */
+.ra-bottom-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 35px;
+  margin-bottom: 25px;
+}
+
+.ra-bottom-actions .ra-back-btn,
+.ra-bottom-actions .ra-download-btn {
+  width: 220px;
+  padding: 13px 20px;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.ra-bottom-actions .ra-back-btn {
+  background: linear-gradient(135deg, #6241a5, #8b5cf6);
+}
+
+.ra-bottom-actions .ra-download-btn {
+  background: linear-gradient(135deg, #8b5cf6, #bd75f5);
+}
+
+.ra-bottom-actions button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px rgba(139, 92, 246, 0.3);
+}
+
+/* Bottom action buttons */
+
+.ra-bottom-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 30px;
+  margin-bottom: 30px;
+}
+
+.ra-bottom-actions button {
+  width: 220px;
+  padding: 13px 20px;
+  border: none;
+  border-radius: 10px;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.ra-back-btn {
+  background: linear-gradient(135deg, #6241a5, #8b5cf6);
+}
+
+.ra-download-btn {
+  background: linear-gradient(135deg, #8b5cf6, #bd75f5);
+}
+
+.ra-bottom-actions button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px rgba(139, 92, 246, 0.3);
+}
+/* Header alignment */
+.ra-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+/* Back to Dashboard - top right */
+.ra-back {
+  flex-shrink: 0;
+}
+
+/* Download Report - bottom center */
+.ra-download-section {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin-top: 25px;
+  margin-bottom: 30px;
+}
+
+.ra-download {
+  min-width: 220px;
+  padding: 13px 22px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #8b5cf6, #bd75f5);
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.ra-download:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px rgba(139, 92, 246, 0.3);
+}
+
+@media (max-width: 600px) {
+  .ra-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* HEADER ALIGNMENT */
+
+.ra-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+/* BACK TO DASHBOARD - TOP RIGHT */
+
+.ra-back {
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+/* DOWNLOAD REPORT - BOTTOM CENTER */
+
+.ra-download-section {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin-top: 25px;
+  margin-bottom: 30px;
+}
+
+.ra-download {
+  min-width: 220px;
+  padding: 13px 22px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #8b5cf6, #bd75f5);
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.ra-download:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px rgba(139, 92, 246, 0.3);
+}
+
+@media (max-width: 600px) {
+  .ra-header {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }

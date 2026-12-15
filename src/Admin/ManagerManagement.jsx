@@ -60,15 +60,18 @@ function ManagerManagement({ onBack }) {
 
   // Statistics
   const totalManagers = managers.length;
+
   const activeManagers = managers.filter(
     manager => manager.status === "Active"
   ).length;
+
   const inactiveManagers = managers.filter(
     manager => manager.status === "Inactive"
   ).length;
 
   // Search and Filter
   const filteredManagers = managers.filter(manager => {
+
     const matchesSearch =
       manager.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       manager.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -93,7 +96,7 @@ function ManagerManagement({ onBack }) {
   // Open Add Form
   const handleAdd = () => {
     setEditingId(null);
-    setFormData(emptyForm);
+    setFormData({ ...emptyForm });
     setShowForm(true);
   };
 
@@ -117,7 +120,7 @@ function ManagerManagement({ onBack }) {
   const handleSubmit = (event) => {
     event.preventDefault();
 
-    if (editingId) {
+    if (editingId !== null) {
       setManagers(prev =>
         prev.map(manager =>
           manager.id === editingId
@@ -134,7 +137,7 @@ function ManagerManagement({ onBack }) {
       setManagers(prev => [...prev, newManager]);
     }
 
-    setFormData(emptyForm);
+    setFormData({ ...emptyForm });
     setEditingId(null);
     setShowForm(false);
   };
@@ -156,66 +159,78 @@ function ManagerManagement({ onBack }) {
   const handleCloseForm = () => {
     setShowForm(false);
     setEditingId(null);
-    setFormData(emptyForm);
+    setFormData({ ...emptyForm });
   };
 
   return (
     <div className="manager-management-page">
 
-      {/* Header */}
+      {/* HEADER */}
       <header className="manager-page-header">
 
-        <div>
+        <div className="manager-header-title">
+
           <p className="manager-breadcrumb">
-            ADMIN / MANAGER MANAGEMENT
+            Admin Panel / Manager Management
           </p>
 
           <h1>Manager Management</h1>
 
           <p className="manager-subtitle">
-            Manage celebrity managers and their assigned celebrities.
+            Manage and monitor all registered celebrity managers.
           </p>
+
         </div>
 
         <button
           className="manager-back-btn"
           onClick={onBack}
+          type="button"
         >
-          ← Back to Dashboard
+          ← Dashboard
         </button>
 
       </header>
 
-      {/* Statistics */}
+      {/* STATISTICS */}
       <section className="manager-stats-grid">
 
         <div className="manager-stat-card">
+
           <div className="manager-stat-icon">💼</div>
+
           <div>
             <p>Total Managers</p>
             <h2>{totalManagers}</h2>
           </div>
+
         </div>
 
         <div className="manager-stat-card">
+
           <div className="manager-stat-icon">✅</div>
+
           <div>
             <p>Active Managers</p>
             <h2>{activeManagers}</h2>
           </div>
+
         </div>
 
         <div className="manager-stat-card">
+
           <div className="manager-stat-icon">⏸️</div>
+
           <div>
             <p>Inactive Managers</p>
             <h2>{inactiveManagers}</h2>
           </div>
+
         </div>
 
       </section>
 
-      {/* Manager List */}
+      {/* MANAGER LIST */}
       <section className="manager-content-card">
 
         <div className="manager-content-heading">
@@ -228,13 +243,14 @@ function ManagerManagement({ onBack }) {
           <button
             className="manager-add-btn"
             onClick={handleAdd}
+            type="button"
           >
             + Add Manager
           </button>
 
         </div>
 
-        {/* Search and Filter */}
+        {/* SEARCH AND FILTER */}
         <div className="manager-toolbar">
 
           <input
@@ -255,7 +271,7 @@ function ManagerManagement({ onBack }) {
 
         </div>
 
-        {/* Table */}
+        {/* MANAGER TABLE */}
         <div className="manager-table-wrapper">
 
           <table className="manager-table">
@@ -274,17 +290,20 @@ function ManagerManagement({ onBack }) {
             <tbody>
 
               {filteredManagers.length > 0 ? (
+
                 filteredManagers.map(manager => (
 
                   <tr key={manager.id}>
 
                     <td>
                       <div className="manager-name-cell">
+
                         <div className="manager-avatar">
                           {manager.name.charAt(0).toUpperCase()}
                         </div>
 
                         <strong>{manager.name}</strong>
+
                       </div>
                     </td>
 
@@ -295,7 +314,9 @@ function ManagerManagement({ onBack }) {
                       </div>
                     </td>
 
-                    <td>{manager.celebrities || "Not assigned"}</td>
+                    <td>
+                      {manager.celebrities || "Not assigned"}
+                    </td>
 
                     <td>{manager.experience}</td>
 
@@ -317,6 +338,7 @@ function ManagerManagement({ onBack }) {
                         <button
                           className="manager-edit-btn"
                           onClick={() => handleEdit(manager)}
+                          type="button"
                         >
                           Edit
                         </button>
@@ -324,6 +346,7 @@ function ManagerManagement({ onBack }) {
                         <button
                           className="manager-delete-btn"
                           onClick={() => handleDelete(manager.id)}
+                          type="button"
                         >
                           Delete
                         </button>
@@ -334,12 +357,15 @@ function ManagerManagement({ onBack }) {
                   </tr>
 
                 ))
+
               ) : (
+
                 <tr>
                   <td colSpan="6" className="manager-empty">
                     No managers found.
                   </td>
                 </tr>
+
               )}
 
             </tbody>
@@ -354,7 +380,7 @@ function ManagerManagement({ onBack }) {
 
       </section>
 
-      {/* Add / Edit Form */}
+      {/* ADD / EDIT MANAGER MODAL */}
       {showForm && (
 
         <div className="manager-modal-overlay">
@@ -364,18 +390,23 @@ function ManagerManagement({ onBack }) {
             <div className="manager-modal-heading">
 
               <div>
+
                 <h2>
-                  {editingId ? "Edit Manager" : "Add New Manager"}
+                  {editingId !== null
+                    ? "Edit Manager"
+                    : "Add New Manager"}
                 </h2>
 
                 <p>
                   Enter the manager's information below.
                 </p>
+
               </div>
 
               <button
                 className="manager-modal-close"
                 onClick={handleCloseForm}
+                type="button"
               >
                 ×
               </button>
@@ -387,7 +418,9 @@ function ManagerManagement({ onBack }) {
               <div className="manager-form-grid">
 
                 <div className="manager-form-group">
+
                   <label>Manager Name *</label>
+
                   <input
                     type="text"
                     name="name"
@@ -396,10 +429,13 @@ function ManagerManagement({ onBack }) {
                     placeholder="Enter manager name"
                     required
                   />
+
                 </div>
 
                 <div className="manager-form-group">
+
                   <label>Email Address *</label>
+
                   <input
                     type="email"
                     name="email"
@@ -408,10 +444,13 @@ function ManagerManagement({ onBack }) {
                     placeholder="Enter email address"
                     required
                   />
+
                 </div>
 
                 <div className="manager-form-group">
+
                   <label>Phone Number *</label>
+
                   <input
                     type="tel"
                     name="phone"
@@ -420,10 +459,13 @@ function ManagerManagement({ onBack }) {
                     placeholder="Enter phone number"
                     required
                   />
+
                 </div>
 
                 <div className="manager-form-group">
+
                   <label>Experience *</label>
+
                   <input
                     type="text"
                     name="experience"
@@ -432,10 +474,13 @@ function ManagerManagement({ onBack }) {
                     placeholder="Example: 3 Years"
                     required
                   />
+
                 </div>
 
                 <div className="manager-form-group manager-full-width">
+
                   <label>Assigned Celebrities</label>
+
                   <input
                     type="text"
                     name="celebrities"
@@ -443,10 +488,13 @@ function ManagerManagement({ onBack }) {
                     onChange={handleChange}
                     placeholder="Enter celebrity names separated by commas"
                   />
+
                 </div>
 
                 <div className="manager-form-group manager-full-width">
+
                   <label>Account Status</label>
+
                   <select
                     name="status"
                     value={formData.status}
@@ -455,10 +503,12 @@ function ManagerManagement({ onBack }) {
                     <option value="Active">Active</option>
                     <option value="Inactive">Inactive</option>
                   </select>
+
                 </div>
 
               </div>
 
+              {/* FORM BUTTONS */}
               <div className="manager-form-actions">
 
                 <button
@@ -473,7 +523,9 @@ function ManagerManagement({ onBack }) {
                   type="submit"
                   className="manager-save-btn"
                 >
-                  {editingId ? "Update Manager" : "Save Manager"}
+                  {editingId !== null
+                    ? "Update Manager"
+                    : "Save Manager"}
                 </button>
 
               </div>
@@ -486,7 +538,7 @@ function ManagerManagement({ onBack }) {
 
       )}
 
-      {/* Footer */}
+      {/* FOOTER */}
       <footer className="manager-footer">
         © 2026 CelebBridge. All Rights Reserved.
       </footer>

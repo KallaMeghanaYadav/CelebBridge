@@ -73,15 +73,12 @@ const emptyForm = {
 
 function CelebrityManagement({ onBack }) {
   const [celebrities, setCelebrities] = useState(initialCelebrities);
-
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedStatus, setSelectedStatus] = useState("All");
-
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [formData, setFormData] = useState(emptyForm);
-
   const [message, setMessage] = useState("");
 
   const categories = [
@@ -92,10 +89,7 @@ function CelebrityManagement({ onBack }) {
     "Influencer"
   ];
 
-  // =================================
   // SEARCH AND FILTER
-  // =================================
-
   const filteredCelebrities = celebrities.filter((celebrity) => {
     const matchesSearch = celebrity.name
       .toLowerCase()
@@ -112,10 +106,7 @@ function CelebrityManagement({ onBack }) {
     return matchesSearch && matchesCategory && matchesStatus;
   });
 
-  // =================================
   // STATISTICS
-  // =================================
-
   const activeCount = celebrities.filter(
     (item) => item.status === "Active"
   ).length;
@@ -124,10 +115,7 @@ function CelebrityManagement({ onBack }) {
     (item) => item.status === "Inactive"
   ).length;
 
-  // =================================
-  // OPEN ADD FORM
-  // =================================
-
+  // ADD CELEBRITY
   const handleAddCelebrity = () => {
     setEditingId(null);
     setFormData({ ...emptyForm });
@@ -135,12 +123,10 @@ function CelebrityManagement({ onBack }) {
     setMessage("");
   };
 
-  // =================================
-  // OPEN EDIT FORM
-  // =================================
-
+  // EDIT CELEBRITY
   const handleEditCelebrity = (celebrity) => {
     setEditingId(celebrity.id);
+
     setFormData({
       name: celebrity.name,
       category: celebrity.category,
@@ -156,10 +142,7 @@ function CelebrityManagement({ onBack }) {
     setMessage("");
   };
 
-  // =================================
   // HANDLE INPUT CHANGE
-  // =================================
-
   const handleChange = (event) => {
     const { name, value } = event.target;
 
@@ -169,10 +152,7 @@ function CelebrityManagement({ onBack }) {
     }));
   };
 
-  // =================================
   // SAVE CELEBRITY
-  // =================================
-
   const handleSubmit = (event) => {
     event.preventDefault();
 
@@ -208,10 +188,7 @@ function CelebrityManagement({ onBack }) {
     setFormData({ ...emptyForm });
   };
 
-  // =================================
   // DELETE CELEBRITY
-  // =================================
-
   const handleDeleteCelebrity = (id) => {
     const shouldDelete = window.confirm(
       "Are you sure you want to delete this celebrity?"
@@ -226,10 +203,7 @@ function CelebrityManagement({ onBack }) {
     setMessage("Celebrity deleted successfully!");
   };
 
-  // =================================
-  // CLOSE FORM
-  // =================================
-
+  // CANCEL FORM
   const handleCancelForm = () => {
     setShowForm(false);
     setEditingId(null);
@@ -242,37 +216,27 @@ function CelebrityManagement({ onBack }) {
       {/* HEADER */}
       <header className="cm-header">
 
-        <div className="cm-header-left">
-          <button
-            className="cm-back-btn"
-            onClick={onBack}
-            type="button"
-          >
-            ← Back to Dashboard
-          </button>
+        <div className="cm-header-title">
+          <p className="cm-breadcrumb">
+            Admin Panel / Celebrity Management
+          </p>
 
-          <div>
-            <p className="cm-logo">CELEBBRIDGE ✦</p>
-            <span>ADMIN PORTAL</span>
-          </div>
+          <h1>Celebrity Management</h1>
+
+          <p className="cm-header-description">
+            Manage and monitor all registered CelebBridge celebrities.
+          </p>
         </div>
 
-        <div className="cm-header-label">
-          Celebrity Management
-        </div>
+        <button
+          className="cm-back-btn"
+          onClick={onBack}
+          type="button"
+        >
+          ← Dashboard
+        </button>
 
       </header>
-
-      {/* PAGE TITLE */}
-      <section className="cm-page-title">
-        <span>MANAGE ENTERTAINMENT PROFILES</span>
-
-        <h1>Celebrity Management</h1>
-
-        <p>
-          Add, edit and manage celebrities registered on CelebBridge.
-        </p>
-      </section>
 
       {/* STATISTICS */}
       <section className="cm-stats-grid">
@@ -297,10 +261,11 @@ function CelebrityManagement({ onBack }) {
 
       </section>
 
-      {/* MESSAGE */}
+      {/* SUCCESS MESSAGE */}
       {message && (
         <div className="cm-success-message" role="status">
           ✓ {message}
+
           <button
             type="button"
             onClick={() => setMessage("")}
@@ -342,7 +307,6 @@ function CelebrityManagement({ onBack }) {
 
               <div className="cm-field">
                 <label htmlFor="cm-name">Celebrity Name *</label>
-
                 <input
                   id="cm-name"
                   type="text"
@@ -356,7 +320,6 @@ function CelebrityManagement({ onBack }) {
 
               <div className="cm-field">
                 <label htmlFor="cm-category">Category *</label>
-
                 <select
                   id="cm-category"
                   name="category"
@@ -365,7 +328,6 @@ function CelebrityManagement({ onBack }) {
                   required
                 >
                   <option value="">Select category</option>
-
                   {categories.map((category) => (
                     <option key={category} value={category}>
                       {category}
@@ -376,7 +338,6 @@ function CelebrityManagement({ onBack }) {
 
               <div className="cm-field">
                 <label htmlFor="cm-location">Location</label>
-
                 <input
                   id="cm-location"
                   type="text"
@@ -389,7 +350,6 @@ function CelebrityManagement({ onBack }) {
 
               <div className="cm-field">
                 <label htmlFor="cm-experience">Experience</label>
-
                 <input
                   id="cm-experience"
                   type="text"
@@ -402,7 +362,6 @@ function CelebrityManagement({ onBack }) {
 
               <div className="cm-field">
                 <label htmlFor="cm-price">Booking Price</label>
-
                 <input
                   id="cm-price"
                   type="text"
@@ -415,7 +374,6 @@ function CelebrityManagement({ onBack }) {
 
               <div className="cm-field">
                 <label htmlFor="cm-availability">Availability</label>
-
                 <select
                   id="cm-availability"
                   name="availability"
@@ -433,7 +391,6 @@ function CelebrityManagement({ onBack }) {
 
               <div className="cm-field">
                 <label htmlFor="cm-status">Profile Status *</label>
-
                 <select
                   id="cm-status"
                   name="status"
@@ -450,7 +407,6 @@ function CelebrityManagement({ onBack }) {
                 <label htmlFor="cm-description">
                   Description
                 </label>
-
                 <textarea
                   id="cm-description"
                   name="description"
@@ -575,13 +531,14 @@ function CelebrityManagement({ onBack }) {
 
                         <div>
                           <strong>{celebrity.name}</strong>
-                          <small>{celebrity.experience || "Not specified"}</small>
+                          <small>
+                            {celebrity.experience || "Not specified"}
+                          </small>
                         </div>
                       </div>
                     </td>
 
                     <td>{celebrity.category}</td>
-
                     <td>{celebrity.location || "Not specified"}</td>
 
                     <td>
@@ -590,9 +547,7 @@ function CelebrityManagement({ onBack }) {
 
                     <td>
                       <span
-                        className={`cm-status ${
-                          celebrity.status.toLowerCase()
-                        }`}
+                        className={`cm-status ${celebrity.status.toLowerCase()}`}
                       >
                         {celebrity.status}
                       </span>
@@ -612,9 +567,7 @@ function CelebrityManagement({ onBack }) {
                         <button
                           type="button"
                           className="cm-delete-btn"
-                          onClick={() =>
-                            handleDeleteCelebrity(celebrity.id)
-                          }
+                          onClick={() => handleDeleteCelebrity(celebrity.id)}
                         >
                           Delete
                         </button>

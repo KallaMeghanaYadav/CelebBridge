@@ -61,7 +61,7 @@ function UserManagement({ onBack }) {
   const [editingUser, setEditingUser] = useState(null);
   const [message, setMessage] = useState("");
 
-  // Search and Filter
+  // SEARCH AND FILTER
   const filteredUsers = users.filter((user) => {
 
     const matchesSearch =
@@ -74,7 +74,7 @@ function UserManagement({ onBack }) {
     return matchesSearch && matchesRole;
   });
 
-  // Change User Status
+  // CHANGE USER STATUS
   const toggleStatus = (id) => {
 
     setUsers(users.map((user) => {
@@ -92,7 +92,7 @@ function UserManagement({ onBack }) {
     setMessage("User status updated successfully!");
   };
 
-  // Delete User
+  // DELETE USER
   const deleteUser = (id) => {
 
     const confirmDelete = window.confirm(
@@ -106,7 +106,7 @@ function UserManagement({ onBack }) {
     }
   };
 
-  // Save Edited User
+  // SAVE EDITED USER
   const saveEdit = (e) => {
 
     e.preventDefault();
@@ -119,6 +119,7 @@ function UserManagement({ onBack }) {
     setMessage("User details updated successfully!");
   };
 
+  // USER STATISTICS
   const activeUsers = users.filter(
     (user) => user.status === "Active"
   ).length;
@@ -130,10 +131,12 @@ function UserManagement({ onBack }) {
   return (
     <div className="user-management">
 
-      {/* Header */}
+      {/* HEADER - CENTERED */}
+
       <header className="user-page-header">
 
-        <div>
+        <div className="user-management-heading">
+
           <p className="user-breadcrumb">
             Admin Panel / User Management
           </p>
@@ -143,18 +146,21 @@ function UserManagement({ onBack }) {
           <p className="user-header-description">
             Manage and monitor all registered CelebBridge users.
           </p>
+
         </div>
 
         <button
           className="user-back-button"
           onClick={onBack}
+          type="button"
         >
           ← Dashboard
         </button>
 
       </header>
 
-      {/* Statistics */}
+      {/* STATISTICS */}
+
       <section className="user-stat-grid">
 
         <div className="user-stat-card">
@@ -177,7 +183,8 @@ function UserManagement({ onBack }) {
 
       </section>
 
-      {/* User Table */}
+      {/* USER TABLE */}
+
       <section className="user-table-container">
 
         <div className="user-table-heading">
@@ -193,7 +200,8 @@ function UserManagement({ onBack }) {
 
         </div>
 
-        {/* Search and Filter */}
+        {/* SEARCH AND FILTER */}
+
         <div className="user-filters">
 
           <input
@@ -215,14 +223,16 @@ function UserManagement({ onBack }) {
 
         </div>
 
-        {/* Message */}
+        {/* MESSAGE */}
+
         {message && (
           <p className="user-message">
             {message}
           </p>
         )}
 
-        {/* Table */}
+        {/* TABLE */}
+
         <div className="user-table-scroll">
 
           <table className="user-table">
@@ -319,7 +329,8 @@ function UserManagement({ onBack }) {
 
       </section>
 
-      {/* View User Modal */}
+      {/* VIEW USER MODAL */}
+
       {selectedUser && (
 
         <div className="user-modal-overlay">
@@ -354,7 +365,8 @@ function UserManagement({ onBack }) {
 
       )}
 
-      {/* Edit User Modal */}
+      {/* EDIT USER MODAL */}
+
       {editingUser && (
 
         <div className="user-modal-overlay">

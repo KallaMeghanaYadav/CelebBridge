@@ -9,33 +9,52 @@
   font-family: Arial, sans-serif;
 }
 
-/* HEADER */
+/* HEADER - CENTER ALIGNMENT */
 
 .user-page-header {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 15px;
   margin-bottom: 30px;
 }
 
+.user-management-heading {
+  grid-column: 2;
+  text-align: center;
+  width: 100%;
+  padding: 15px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
 .user-breadcrumb {
   color: #9993bc;
   font-size: 12px;
-  margin-bottom: 10px;
+  margin: 0 0 10px;
+  text-align: center;
 }
 
-.user-page-header h1 {
-  font-size: 27px;
-  margin: 0 0 9px;
+.user-page-header h1,
+.user-management-heading h1 {
+  font-size: 30px;
+  margin: 0 0 10px;
+  color: #ffffff;
+  text-align: center;
 }
 
 .user-header-description {
   color: #aaa9c5;
   font-size: 13px;
+  text-align: center;
+  margin: 0;
 }
 
 .user-back-button {
+  grid-column: 3;
+  justify-self: end;
   padding: 11px 18px;
   border: 1px solid #7552b2;
   background: #211a3c;
@@ -161,7 +180,7 @@
 
 .user-table th {
   padding: 16px 12px;
-  color: #aaa3c7;
+  color: #d6c7ff;
   background: #1d1d3b;
   font-size: 11px;
   letter-spacing: 0.5px;
@@ -170,7 +189,7 @@
 .user-table td {
   padding: 17px 12px;
   border-bottom: 1px solid #302d4a;
-  color: #d4d1e6;
+  color: #e8e1ff;
   font-size: 12px;
 }
 
@@ -189,7 +208,7 @@
 }
 
 .user-table td small {
-  color: #9993bc;
+  color: #b9afd6;
   font-size: 10px;
 }
 
@@ -242,13 +261,13 @@
 .no-users {
   text-align: center;
   padding: 35px !important;
-  color: #aaa9c5 !important;
+  color: #d6c7ff !important;
 }
 
 /* MESSAGE */
 
 .user-message {
-  color: #83e3ae;
+  color: #83e3ae !important;
   font-size: 12px;
   margin-bottom: 15px;
 }
@@ -275,6 +294,7 @@
   border: 1px solid #7552b2;
   border-radius: 15px;
   box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
+  color: #ffffff;
 }
 
 .user-modal h2 {
@@ -283,7 +303,7 @@
 }
 
 .user-modal p {
-  color: #d3d0e6;
+  color: #e8e1ff;
   font-size: 13px;
   margin: 17px 0;
 }
@@ -304,6 +324,10 @@
   border-radius: 7px;
   color: white;
   outline: none;
+}
+
+.user-modal input::placeholder {
+  color: #aaa2c5;
 }
 
 .modal-close {
@@ -331,7 +355,6 @@
 /* RESPONSIVE */
 
 @media (max-width: 768px) {
-
   .user-management {
     padding: 20px 15px;
   }
@@ -344,19 +367,27 @@
     padding: 15px;
   }
 
-  .user-page-header h1 {
-    font-size: 22px;
+  .user-page-header {
+    grid-template-columns: 1fr;
+    justify-items: center;
   }
 
+  .user-management-heading {
+    grid-column: 1;
+  }
+
+  .user-back-button {
+    grid-column: 1;
+    justify-self: center;
+  }
+
+  .user-page-header h1,
+  .user-management-heading h1 {
+    font-size: 24px;
+  }
 }
 
 @media (max-width: 480px) {
-
-  .user-page-header {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
   .user-stat-grid {
     grid-template-columns: 1fr;
   }
@@ -372,112 +403,4 @@
   .user-table-heading {
     align-items: flex-start;
   }
-
-}
-
-/* FIX: TEXT VISIBILITY - MIDNIGHT GALAXY THEME */
-
-.user-management {
-  color: #ffffff;
-}
-
-/* Headings and paragraphs */
-.user-management h1,
-.user-management h2,
-.user-management h3,
-.user-management h4,
-.user-management p,
-.user-management label,
-.user-management span {
-  color: #e8e1ff;
-}
-
-/* Table text */
-.user-table th {
-  color: #d6c7ff;
-}
-
-.user-table td {
-  color: #e8e1ff;
-}
-
-.user-table td strong {
-  color: #ffffff;
-}
-
-.user-table td small {
-  color: #b9afd6;
-}
-
-/* Search and filter */
-.user-filters input,
-.user-filters select {
-  color: #ffffff;
-}
-
-.user-filters input::placeholder {
-  color: #aaa2c5;
-}
-
-.user-filters select option {
-  background: #15172f;
-  color: #ffffff;
-}
-
-/* Modal text */
-.user-modal {
-  color: #ffffff;
-}
-
-.user-modal h2,
-.user-modal p,
-.user-modal label {
-  color: #e8e1ff;
-}
-
-.user-modal input {
-  color: #ffffff;
-  background: #10132a;
-}
-
-.user-modal input::placeholder {
-  color: #aaa2c5;
-}
-
-/* Back button */
-.user-back-button {
-  color: #ffffff;
-}
-
-/* Empty table message */
-.no-users {
-  color: #d6c7ff !important;
-}
-
-/* Message */
-.user-message {
-  color: #83e3ae !important;
-}
-.user-management-heading {
-  width: 100%;
-  text-align: center;
-  margin: 0 auto 30px;
-  padding: 25px 20px;
-}
-
-.user-management-heading p {
-  color: #a78bfa;
-  font-size: 14px;
-  margin-bottom: 12px;
-}
-
-.user-management-heading h1 {
-  color: #ffffff;
-  font-size: 30px;
-  margin-bottom: 10px;
-}
-
-.user-management-heading span {
-  color: #b8b5c9;
-  font-size: 15px;
 }
