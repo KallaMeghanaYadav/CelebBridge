@@ -1,239 +1,466 @@
 
-import React, { useState } from "react";
-import "./AdminDashboard.css";
+import React from 'react';
+import './AdminDashboard.css';
 
-function AdminDashboard({ onNavigate, onLogout }) {
-  const [activePage, setActivePage] = useState("dashboard");
+function AdminDashboard({
+  activePage = 'admin-dashboard',
+  children,
+  onNavigate,
+  onLogout,
+  bookings = []
+}) {
 
-  const stats = [
-    { title: "Total Users", value: "1,250", icon: "👥", change: "+12%", color: "purple" },
-    { title: "Celebrities", value: "185", icon: "⭐", change: "+8%", color: "pink" },
-    { title: "Shop Owners", value: "320", icon: "🏪", change: "+15%", color: "blue" },
-    { title: "Celebrity Managers", value: "75", icon: "💼", change: "+5%", color: "orange" },
-    { title: "Total Bookings", value: "540", icon: "📅", change: "+18%", color: "green" },
-    { title: "Pending Requests", value: "28", icon: "⏳", change: "Needs attention", color: "red" }
-  ];
+  // Booking statistics
+  const pendingBookings = bookings.filter(
+    booking =>
+      booking.status === 'Pending' ||
+      booking.status === 'Pending Review'
+  );
 
-  const activities = [
-    { name: "New user registered", detail: "Alex Johnson created an account", time: "10 minutes ago", icon: "👤" },
-    { name: "Celebrity profile added", detail: "New celebrity profile submitted", time: "30 minutes ago", icon: "⭐" },
-    { name: "New booking request", detail: "A booking enquiry was received", time: "1 hour ago", icon: "📅" },
-    { name: "Shop owner registered", detail: "A new shop owner joined", time: "2 hours ago", icon: "🏪" }
-  ];
+  const confirmedBookings = bookings.filter(
+    booking => booking.status === 'Confirmed'
+  );
 
+  const completedBookings = bookings.filter(
+    booking => booking.status === 'Completed'
+  );
+
+  const rejectedBookings = bookings.filter(
+    booking =>
+      booking.status === 'Rejected' ||
+      booking.status === 'Cancelled'
+  );
+
+  // Sidebar menu
   const menuItems = [
-    { label: "Dashboard", icon: "▦", page: "dashboard" },
-    { label: "User Management", icon: "👥", page: "user-management" },
-    { label: "Celebrity Management", icon: "⭐", page: "celebrity-management" },
-    { label: "Shop Owner Management", icon: "🏪", page: "shop-owner-management" },
-    { label: "Manager Management", icon: "💼", page: "manager-management" },
-    { label: "Booking Management", icon: "📅", page: "booking-management" },
-    { label: "Reports & Analytics", icon: "📊", page: "reports" },
-    { label: "Admin Settings", icon: "⚙️", page: "admin-settings" }
+    { label: 'Dashboard', page: 'admin-dashboard', icon: '▦' },
+    { label: 'User Management', page: 'user-management', icon: '👤' },
+    { label: 'Celebrity Management', page: 'celebrity-management', icon: '⭐' },
+    { label: 'Shop Owner Management', page: 'shop-owner-management', icon: '🏪' },
+    { label: 'Manager Management', page: 'manager-management', icon: '♧' },
+    { label: 'Booking Management', page: 'booking-management', icon: '📅' },
+    { label: 'Reports & Analytics', page: 'reports', icon: '📊' },
+    { label: 'Settings', page: 'admin-settings', icon: '⚙️' }
   ];
 
-  const handleNavigation = (item) => {
-    if (!onNavigate) return;
+  const pageTitles = {
+    'admin-dashboard': 'Dashboard',
+    'user-management': 'User Management',
+    'celebrity-management': 'Celebrity Management',
+    'shop-owner-management': 'Shop Owner Management',
+    'manager-management': 'Manager Management',
+    'booking-management': 'Booking Management',
+    reports: 'Reports & Analytics',
+    'admin-settings': 'Settings'
+  };
 
-    setActivePage(item.page);
-
-    if (item.page === "dashboard") {
-      onNavigate("admin-dashboard");
-    } else {
-      onNavigate(item.page);
+  // Dashboard statistics
+  const stats = [
+    {
+      title: 'Total Users',
+      value: 0,
+      icon: '👥',
+      color: 'purple',
+      description: 'Registered users'
+    },
+    {
+      title: 'Total Celebrities',
+      value: 0,
+      icon: '⭐',
+      color: 'pink',
+      description: 'Registered celebrities'
+    },
+    {
+      title: 'Total Bookings',
+      value: bookings.length,
+      icon: '📅',
+      color: 'blue',
+      description: 'All booking requests'
+    },
+    {
+      title: 'Pending Bookings',
+      value: pendingBookings.length,
+      icon: '⏳',
+      color: 'orange',
+      description: 'Waiting for approval'
     }
+  ];
+
+  // Date formatting
+  const formatDate = date => {
+    if (!date) return 'Date not available';
+
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+      return String(date);
+    }
+
+    return parsedDate.toLocaleDateString('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric'
+    });
+  };
+
+  // Celebrity name
+  const getCelebrityName = booking =>
+    booking.celebrity?.name ||
+    booking.celebrityName ||
+    'Celebrity booking';
+
+  // Booking status styling
+  const getBookingStatusClass = status => {
+    if (status === 'Confirmed') return 'approved';
+    if (status === 'Completed') return 'completed';
+
+    if (status === 'Rejected' || status === 'Cancelled') {
+      return 'rejected';
+    }
+
+    return 'pending';
   };
 
   return (
     <div className="admin-dashboard">
-      {/* Sidebar */}
+
+      {/* LEFT SIDEBAR */}
       <aside className="admin-sidebar">
-        <div className="dashboard-logo">
+
+        <div className="admin-dashboard-logo">
           Celeb<span>Bridge.</span>
+          <small>ADMIN PORTAL</small>
         </div>
 
-        <p className="sidebar-heading">MAIN MENU</p>
+        <p className="admin-sidebar-heading">MAIN MENU</p>
 
-        <nav className="sidebar-menu">
-          {menuItems.map((item) => (
+        <nav className="admin-sidebar-menu">
+
+          {menuItems.map(item => (
             <button
               key={item.page}
-              className={`sidebar-item ${activePage === item.page ? "active" : ""}`}
-              onClick={() => handleNavigation(item)}
+              type="button"
+              className={`admin-menu-item ${
+                activePage === item.page ? 'active' : ''
+              }`}
+              onClick={() =>
+                onNavigate && onNavigate(item.page)
+              }
             >
-              <span className="sidebar-icon">{item.icon}</span>
+              <span>{item.icon}</span>
               {item.label}
             </button>
           ))}
+
         </nav>
 
-        {/* Sidebar Bottom */}
-        <div className="sidebar-bottom">
-          <div className="admin-profile">
+        {/* ADMIN PROFILE */}
+        <div className="admin-sidebar-bottom">
+
+          <div className="admin-sidebar-profile">
             <div className="admin-avatar">A</div>
+
             <div>
-              <h4>Administrator</h4>
-              <p>Super Admin</p>
+              <h4>Admin Account</h4>
+              <p>Administrator</p>
             </div>
           </div>
 
-          <button className="admin-logout" onClick={onLogout}>
+          <button
+            type="button"
+            className="admin-logout-button"
+            onClick={onLogout}
+          >
             ↪ Logout
           </button>
+
         </div>
+
       </aside>
 
-      {/* Main Content */}
-      <main className="admin-main">
-        {/* Top Navbar */}
+      {/* RIGHT MAIN CONTENT */}
+      <main className="admin-main-content">
+
+        {/* TOP HEADER */}
         <header className="admin-topbar">
+
           <div>
-            <h2>Dashboard Overview</h2>
-            <p>Welcome back! Here's what's happening today.</p>
+            <p className="admin-topbar-label">
+              ADMIN PORTAL / {pageTitles[activePage] || 'Dashboard'}
+            </p>
+
+            <h2>
+              {pageTitles[activePage] || 'Dashboard'} Overview
+            </h2>
           </div>
 
-          <div className="admin-top-actions">
-            <span className="admin-notification">🔔</span>
-            <div className="top-admin-avatar">A</div>
+          <div className="admin-topbar-actions">
+
+            <button
+              type="button"
+              className="admin-notification-button"
+              title="Account Overview"
+            >
+              🔔
+            </button>
+
+            <div className="admin-topbar-avatar">A</div>
+
+            <div className="admin-topbar-name">
+              <strong>Admin Account</strong>
+              <small>Administrator</small>
+            </div>
+
           </div>
+
         </header>
 
-        {/* Welcome Section */}
-        <section className="admin-welcome">
-          <div>
-            <p>WELCOME BACK, ADMIN ✨</p>
-            <h1>Manage Your CelebBridge Platform</h1>
-            <span>
-              Monitor users, celebrities and bookings from one place.
-            </span>
+        {/* SELECTED ADMIN PAGE */}
+        {children ? (
+
+          <div className="admin-page-content">
+            {children}
           </div>
 
-          <div className="welcome-icon">🌌</div>
-        </section>
+        ) : (
 
-        {/* Statistics */}
-        <section className="admin-stats-grid">
-          {stats.map((stat) => (
-            <div className={`admin-stat-card ${stat.color}`} key={stat.title}>
-              <div className="stat-top">
-                <span>{stat.title}</span>
-                <div className="stat-icon">{stat.icon}</div>
+          <>
+
+            {/* WELCOME SECTION */}
+            <section className="admin-welcome">
+
+              <div className="admin-welcome-text">
+
+                <p>WELCOME TO CELEBBRIDGE ✨</p>
+
+                <h1>Welcome Back, Admin! 👋</h1>
+
+                <h3>
+                  Manage your CelebBridge platform from one place.
+                </h3>
+
+                <p className="admin-welcome-description">
+                  Monitor users, celebrities, shop owners, managers
+                  and booking requests from your admin dashboard.
+                </p>
+
               </div>
 
-              <h2>{stat.value}</h2>
-              <p className="stat-change">{stat.change}</p>
-            </div>
-          ))}
-        </section>
-
-        {/* Dashboard Content */}
-        <section className="dashboard-content-grid">
-          {/* Booking Overview */}
-          <div className="dashboard-panel booking-panel">
-            <div className="panel-heading">
-              <div>
-                <h3>Booking Overview</h3>
-                <p>Monthly booking activity</p>
+              <div className="admin-welcome-decoration">
+                🌌
               </div>
-              <span className="panel-badge">2026</span>
-            </div>
 
-            <div className="booking-chart">
-              {[
-                { month: "Jan", height: "40%" },
-                { month: "Feb", height: "65%" },
-                { month: "Mar", height: "50%" },
-                { month: "Apr", height: "80%" },
-                { month: "May", height: "60%" },
-                { month: "Jun", height: "90%" },
-                { month: "Jul", height: "70%" }
-              ].map((item) => (
-                <div className="chart-column" key={item.month}>
-                  <div className="chart-bar-area">
-                    <div
-                      className="chart-bar"
-                      style={{ height: item.height }}
-                    />
+            </section>
+
+            {/* STATISTICS CARDS */}
+            <section className="admin-stats-grid">
+
+              {stats.map((stat, index) => (
+
+                <div
+                  className={`admin-stat-card ${stat.color}`}
+                  key={index}
+                >
+
+                  <div className="admin-stat-icon">
+                    {stat.icon}
                   </div>
-                  <span>{item.month}</span>
+
+                  <p>{stat.title}</p>
+
+                  <h2>{stat.value}</h2>
+
+                  <span>{stat.description}</span>
+
                 </div>
+
               ))}
-            </div>
 
-            <p className="chart-note">
-              <span></span>
-              Booking activity (illustrative data)
-            </p>
-          </div>
+            </section>
 
-          {/* Booking Status */}
-          <div className="dashboard-panel status-panel">
-            <div className="panel-heading">
-              <div>
-                <h3>Booking Status</h3>
-                <p>Current booking summary</p>
-              </div>
-            </div>
+            {/* BOOKING DETAILS AND QUICK SUMMARY */}
+            <section className="dashboard-content-grid">
 
-            <div className="status-list">
-              <div className="status-item">
-                <span className="status-dot pending"></span>
-                <span>Pending</span>
-                <strong>28</strong>
-              </div>
+              {/* RECENT BOOKING REQUESTS */}
+              <div className="dashboard-panel">
 
-              <div className="status-item">
-                <span className="status-dot approved"></span>
-                <span>Approved</span>
-                <strong>350</strong>
-              </div>
+                <div className="panel-heading">
 
-              <div className="status-item">
-                <span className="status-dot rejected"></span>
-                <span>Rejected</span>
-                <strong>42</strong>
-              </div>
+                  <div>
+                    <h3>Recent Booking Requests</h3>
+                    <p>Latest celebrity booking requests.</p>
+                  </div>
 
-              <div className="status-item">
-                <span className="status-dot completed"></span>
-                <span>Completed</span>
-                <strong>120</strong>
-              </div>
-            </div>
-          </div>
-        </section>
+                  <button
+                    type="button"
+                    className="recent-label"
+                    onClick={() =>
+                      onNavigate && onNavigate('booking-management')
+                    }
+                  >
+                    View All →
+                  </button>
 
-        {/* Recent Activities */}
-        <section className="dashboard-panel recent-panel">
-          <div className="panel-heading">
-            <div>
-              <h3>Recent Activities</h3>
-              <p>Latest activities on CelebBridge</p>
-            </div>
-            <span className="recent-label">Recent</span>
-          </div>
-
-          <div className="activity-list">
-            {activities.map((activity, index) => (
-              <div className="activity-item" key={index}>
-                <div className="activity-icon">{activity.icon}</div>
-
-                <div className="activity-info">
-                  <h4>{activity.name}</h4>
-                  <p>{activity.detail}</p>
                 </div>
 
-                <span className="activity-time">{activity.time}</span>
-              </div>
-            ))}
-          </div>
-        </section>
+                {bookings.length === 0 ? (
 
-        {/* Footer */}
+                  <p>No booking requests available yet.</p>
+
+                ) : (
+
+                  <div className="activity-list">
+
+                    {bookings.slice(0, 5).map((booking, index) => (
+
+                      <div
+                        className="activity-item"
+                        key={booking.id || index}
+                      >
+
+                        <div className="activity-icon">🎬</div>
+
+                        <div className="activity-info">
+
+                          <h4>{getCelebrityName(booking)}</h4>
+
+                          <p>
+                            Booking ID: {booking.id || 'Not available'}
+                          </p>
+
+                          <p>
+                            {formatDate(
+                              booking.date || booking.submittedAt
+                            )}
+                          </p>
+
+                        </div>
+
+                        <span
+                          className={`recent-label ${
+                            getBookingStatusClass(booking.status)
+                          }`}
+                        >
+                          {booking.status || 'Pending'}
+                        </span>
+
+                      </div>
+
+                    ))}
+
+                  </div>
+
+                )}
+
+              </div>
+
+              {/* QUICK SUMMARY */}
+              <div className="dashboard-panel">
+
+                <div className="panel-heading">
+                  <div>
+                    <h3>Quick Summary</h3>
+                    <p>Booking status overview.</p>
+                  </div>
+                </div>
+
+                <div className="status-list">
+
+                  <div className="status-item">
+                    <span className="status-dot pending"></span>
+                    Pending Bookings
+                    <strong>{pendingBookings.length}</strong>
+                  </div>
+
+                  <div className="status-item">
+                    <span className="status-dot approved"></span>
+                    Confirmed Bookings
+                    <strong>{confirmedBookings.length}</strong>
+                  </div>
+
+                  <div className="status-item">
+                    <span className="status-dot completed"></span>
+                    Completed Bookings
+                    <strong>{completedBookings.length}</strong>
+                  </div>
+
+                  <div className="status-item">
+                    <span className="status-dot rejected"></span>
+                    Rejected Bookings
+                    <strong>{rejectedBookings.length}</strong>
+                  </div>
+
+                </div>
+
+              </div>
+
+            </section>
+
+            {/* RECENT ACTIVITY */}
+            <section className="dashboard-panel recent-panel">
+
+              <div className="panel-heading">
+                <div>
+                  <h3>Recent Activity</h3>
+                  <p>Latest booking updates on CelebBridge.</p>
+                </div>
+              </div>
+
+              {bookings.length === 0 ? (
+
+                <p>No recent activity available.</p>
+
+              ) : (
+
+                <div className="activity-list">
+
+                  {bookings.slice(0, 5).map((booking, index) => (
+
+                    <div
+                      className="activity-item"
+                      key={`activity-${booking.id || index}`}
+                    >
+
+                      <div className="activity-icon">🔔</div>
+
+                      <div className="activity-info">
+
+                        <h4>Booking Status Updated</h4>
+
+                        <p>
+                          {getCelebrityName(booking)} -{' '}
+                          {booking.status || 'Pending'}
+                        </p>
+
+                      </div>
+
+                      <span className="activity-time">
+                        {formatDate(
+                          booking.date || booking.submittedAt
+                        )}
+                      </span>
+
+                    </div>
+
+                  ))}
+
+                </div>
+
+              )}
+
+            </section>
+
+          </>
+
+        )}
+
+        {/* FOOTER */}
         <footer className="admin-dashboard-footer">
           © 2026 CelebBridge. All Rights Reserved.
         </footer>
+
       </main>
+
     </div>
   );
 }

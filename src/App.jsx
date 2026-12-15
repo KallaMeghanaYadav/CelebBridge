@@ -47,6 +47,7 @@ import ReviewsRatings from './Celebrity/ReviewsRatings';
 import CelebrityNotifications from './Celebrity/CelebrityNotifications';
 import CelebritySettings from './Celebrity/CelebritySettings';
 
+
 function App() {
 
   // =================================
@@ -63,7 +64,6 @@ function App() {
 
   const [notifications, setNotifications] = useState([]);
 
-  // Customer Reviews
   const [reviews, setReviews] = useState([]);
 
   const [userProfile, setUserProfile] = useState({
@@ -121,7 +121,6 @@ function App() {
       newNotification,
       ...prev
     ]);
-
   };
 
 
@@ -191,7 +190,7 @@ function App() {
   };
 
 
-  // User Cancels Booking
+  // USER CANCELS BOOKING
 
   const handleCancelBooking = (bookingId) => {
 
@@ -228,11 +227,10 @@ function App() {
       category: 'Bookings',
       type: 'cancelled'
     });
-
   };
 
 
-  // Admin or Celebrity Updates Booking Status
+  // ADMIN OR CELEBRITY UPDATES BOOKING STATUS
 
   const handleUpdateBookingStatus = (bookingId, status) => {
 
@@ -304,12 +302,11 @@ function App() {
       });
 
     }
-
   };
 
 
   // =================================
-  // ADMIN PAGES
+  // ADMIN LOGIN
   // =================================
 
   if (page === 'admin-login') {
@@ -322,85 +319,85 @@ function App() {
   }
 
 
-  if (page === 'admin-dashboard') {
+  // =================================
+  // ALL ADMIN PAGES
+  // SHARED ADMIN DASHBOARD LAYOUT
+  // =================================
+
+  const adminPages = [
+    'admin-dashboard',
+    'user-management',
+    'celebrity-management',
+    'shop-owner-management',
+    'manager-management',
+    'booking-management',
+    'admin-settings',
+    'reports'
+  ];
+
+  if (adminPages.includes(page)) {
+
     return (
       <AdminDashboard
+        activePage={page}
         onNavigate={setPage}
         onLogout={() => setPage('admin-login')}
-      />
-    );
-  }
-
-
-  if (page === 'user-management') {
-    return (
-      <UserManagement
-        onBack={() => setPage('admin-dashboard')}
-      />
-    );
-  }
-
-
-  if (page === 'celebrity-management') {
-    return (
-      <CelebrityManagement
-        onBack={() => setPage('admin-dashboard')}
-      />
-    );
-  }
-
-
-  if (page === 'shop-owner-management') {
-    return (
-      <ShopOwnerManagement
-        onBack={() => setPage('admin-dashboard')}
-      />
-    );
-  }
-
-
-  if (page === 'manager-management') {
-    return (
-      <ManagerManagement
-        onBack={() => setPage('admin-dashboard')}
-      />
-    );
-  }
-
-
-  if (page === 'booking-management') {
-    return (
-      <BookingManagement
         bookings={bookings}
-        onBack={() => setPage('admin-dashboard')}
-        onUpdateStatus={handleUpdateBookingStatus}
-      />
-    );
-  }
+      >
 
+        {page === 'user-management' && (
+          <UserManagement
+            onBack={() => setPage('admin-dashboard')}
+          />
+        )}
 
-  if (page === 'admin-settings') {
-    return (
-      <AdminSettings
-        onBack={() => setPage('admin-dashboard')}
-        onLogout={() => setPage('admin-login')}
-      />
-    );
-  }
+        {page === 'celebrity-management' && (
+          <CelebrityManagement
+            onBack={() => setPage('admin-dashboard')}
+          />
+        )}
 
+        {page === 'shop-owner-management' && (
+          <ShopOwnerManagement
+            onBack={() => setPage('admin-dashboard')}
+          />
+        )}
 
-  if (page === 'reports') {
-    return (
-      <ReportsAnalytics
-        bookings={bookings}
-        onBack={() => setPage('admin-dashboard')}
-      />
+        {page === 'manager-management' && (
+          <ManagerManagement
+            onBack={() => setPage('admin-dashboard')}
+          />
+        )}
+
+        {page === 'booking-management' && (
+          <BookingManagement
+            bookings={bookings}
+            onBack={() => setPage('admin-dashboard')}
+            onUpdateStatus={handleUpdateBookingStatus}
+          />
+        )}
+
+        {page === 'admin-settings' && (
+          <AdminSettings
+            onBack={() => setPage('admin-dashboard')}
+            onLogout={() => setPage('admin-login')}
+          />
+        )}
+
+        {page === 'reports' && (
+          <ReportsAnalytics
+            bookings={bookings}
+            onBack={() => setPage('admin-dashboard')}
+          />
+        )}
+
+      </AdminDashboard>
     );
   }
 
 
   // =================================
-  // CELEBRITY PAGES
+  // CELEBRITY DASHBOARD
   // =================================
 
   if (page === 'celebrity-dashboard') {
@@ -413,6 +410,10 @@ function App() {
     );
   }
 
+
+  // =================================
+  // CELEBRITY PROFILE
+  // =================================
 
   if (page === 'celebrity-my-profile') {
     return (
@@ -428,6 +429,10 @@ function App() {
   }
 
 
+  // =================================
+  // CELEBRITY BOOKING REQUESTS
+  // =================================
+
   if (page === 'celebrity-booking-requests') {
     return (
       <BookingRequests
@@ -440,6 +445,10 @@ function App() {
   }
 
 
+  // =================================
+  // CELEBRITY MY BOOKINGS
+  // =================================
+
   if (page === 'celebrity-my-bookings') {
     return (
       <CelebrityMyBookings
@@ -451,6 +460,10 @@ function App() {
     );
   }
 
+
+  // =================================
+  // CELEBRITY AVAILABILITY
+  // =================================
 
   if (page === 'celebrity-availability') {
     return (
@@ -494,39 +507,45 @@ function App() {
       />
     );
   }
-// =================================
-// CELEBRITY NOTIFICATIONS
-// =================================
 
-if (page === 'celebrity-notifications') {
-  return (
-    <CelebrityNotifications
-      notifications={notifications}
-      onBack={() => setPage('celebrity-dashboard')}
-      onNavigate={setPage}
-      onMarkRead={handleMarkRead}
-      onMarkAllRead={handleMarkAllRead}
-      onDelete={handleDeleteNotification}
-      onClearAll={handleClearAllNotifications}
-      onLogout={() => setPage('login')}
-    />
-  );
-}
-// =================================
-// CELEBRITY SETTINGS
-// =================================
 
-if (page === 'celebrity-settings') {
-  return (
-    <CelebritySettings
-      onBack={() => setPage('celebrity-dashboard')}
-      onNavigate={setPage}
-      onLogout={() => setPage('login')}
-    />
-  );
-}
   // =================================
-  // USER PAGES
+  // CELEBRITY NOTIFICATIONS
+  // =================================
+
+  if (page === 'celebrity-notifications') {
+    return (
+      <CelebrityNotifications
+        notifications={notifications}
+        onBack={() => setPage('celebrity-dashboard')}
+        onNavigate={setPage}
+        onMarkRead={handleMarkRead}
+        onMarkAllRead={handleMarkAllRead}
+        onDelete={handleDeleteNotification}
+        onClearAll={handleClearAllNotifications}
+        onLogout={() => setPage('login')}
+      />
+    );
+  }
+
+
+  // =================================
+  // CELEBRITY SETTINGS
+  // =================================
+
+  if (page === 'celebrity-settings') {
+    return (
+      <CelebritySettings
+        onBack={() => setPage('celebrity-dashboard')}
+        onNavigate={setPage}
+        onLogout={() => setPage('login')}
+      />
+    );
+  }
+
+
+  // =================================
+  // USER DASHBOARD
   // =================================
 
   if (page === 'user-dashboard') {
@@ -547,6 +566,10 @@ if (page === 'celebrity-settings') {
   }
 
 
+  // =================================
+  // EXPLORE CELEBRITIES
+  // =================================
+
   if (page === 'explore-celebrities') {
     return (
       <ExploreCelebrities
@@ -565,6 +588,10 @@ if (page === 'celebrity-settings') {
     );
   }
 
+
+  // =================================
+  // CELEBRITY PROFILE FOR USER
+  // =================================
 
   if (
     page === 'celebrity-profile' ||
@@ -609,6 +636,10 @@ if (page === 'celebrity-settings') {
   }
 
 
+  // =================================
+  // BOOK CELEBRITY
+  // =================================
+
   if (
     page === 'book-celebrity' ||
     page === 'booking'
@@ -631,6 +662,10 @@ if (page === 'celebrity-settings') {
   }
 
 
+  // =================================
+  // BOOKING CONFIRMATION
+  // =================================
+
   if (page === 'booking-confirmation') {
     return (
       <BookingConfirmation
@@ -642,6 +677,10 @@ if (page === 'celebrity-settings') {
     );
   }
 
+
+  // =================================
+  // USER MY BOOKINGS
+  // =================================
 
   if (page === 'my-bookings') {
     return (
@@ -655,6 +694,10 @@ if (page === 'celebrity-settings') {
     );
   }
 
+
+  // =================================
+  // USER PROFILE
+  // =================================
 
   if (page === 'user-profile') {
     return (
@@ -670,6 +713,10 @@ if (page === 'celebrity-settings') {
   }
 
 
+  // =================================
+  // USER NOTIFICATIONS
+  // =================================
+
   if (page === 'notifications') {
     return (
       <Notifications
@@ -684,6 +731,10 @@ if (page === 'celebrity-settings') {
   }
 
 
+  // =================================
+  // CONTACT & HELP
+  // =================================
+
   if (page === 'contact-help') {
     return (
       <ContactHelp
@@ -693,6 +744,10 @@ if (page === 'celebrity-settings') {
     );
   }
 
+
+  // =================================
+  // USER SETTINGS
+  // =================================
 
   if (page === 'user-settings') {
     return (
