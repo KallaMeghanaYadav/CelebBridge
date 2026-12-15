@@ -903,3 +903,65 @@
   }
 }
 
+/* =================================
+   USER MAIN SIDEBAR
+================================= */
+
+.user-main-sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: #7545BD #111329;
+}
+
+.user-main-menu-item:hover {
+  background: rgba(179, 138, 255, 0.12) !important;
+  color: #ffffff !important;
+}
+
+/* =================================
+   USER MAIN CONTENT
+================================= */
+
+.user-main-page-content {
+  flex: 1;
+  min-width: 0;
+}
+
+/* =================================
+   RESPONSIVE DESIGN
+================================= */
+
+@media (max-width: 768px) {
+
+  .user-main-sidebar {
+    width: 210px !important;
+    min-width: 210px !important;
+    padding: 20px 10px !important;
+  }
+
+  .user-main-page-content {
+    margin-left: 210px !important;
+    width: calc(100% - 210px) !important;
+  }
+
+}
+
+@media (max-width: 480px) {
+
+  .user-main-sidebar {
+    width: 180px !important;
+    min-width: 180px !important;
+    padding: 15px 8px !important;
+  }
+
+  .user-main-page-content {
+    margin-left: 180px !important;
+    width: calc(100% - 180px) !important;
+  }
+
+  .user-main-menu-item {
+    font-size: 12px !important;
+    padding: 11px 8px !important;
+  }
+
+}
+

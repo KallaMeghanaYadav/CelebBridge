@@ -156,16 +156,313 @@ function App() {
 
 
   // =================================
-  // USER PAGE WRAPPER WITH POPUP
+  // USER PAGE WRAPPER WITH LEFT SIDEBAR
   // =================================
 
   const renderUserPage = (content) => {
 
+    // USER SIDEBAR MENU
+
+    const userMenu = [
+      {
+        heading: 'MAIN MENU',
+        items: [
+          {
+            name: 'Dashboard',
+            icon: '🏠',
+            page: 'user-dashboard'
+          },
+          {
+            name: 'Explore Celebrities',
+            icon: '🌟',
+            page: 'explore-celebrities'
+          },
+          {
+            name: 'My Bookings',
+            icon: '📅',
+            page: 'my-bookings'
+          },
+          {
+            name: 'Notifications',
+            icon: '🔔',
+            page: 'notifications'
+          }
+        ]
+      },
+      {
+        heading: 'ACCOUNT',
+        items: [
+          {
+            name: 'My Profile',
+            icon: '👤',
+            page: 'user-profile'
+          },
+          {
+            name: 'Settings',
+            icon: '⚙️',
+            page: 'user-settings'
+          },
+          {
+            name: 'Contact & Help',
+            icon: '💬',
+            page: 'contact-help'
+          }
+        ]
+      }
+    ];
+
+    // ACTIVE MENU HIGHLIGHT
+
+    const activeMenuPage = [
+      'celebrity-profile',
+      'celebrityProfile',
+      'book-celebrity',
+      'booking',
+      'booking-confirmation'
+    ].includes(page)
+      ? 'explore-celebrities'
+      : page;
+
     return (
-      <>
-        {content}
+
+      <div
+        className="user-main-layout"
+        style={{
+          display: 'flex',
+          minHeight: '100vh',
+          width: '100%',
+          background: '#090B20',
+          color: '#ffffff'
+        }}
+      >
+
+        {/* =================================
+            LEFT SIDE MAIN MENU
+        ================================= */}
+
+        <aside
+          className="user-main-sidebar"
+          style={{
+            width: '260px',
+            minWidth: '260px',
+            height: '100vh',
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            background: '#111329',
+            borderRight: '1px solid rgba(179,138,255,0.2)',
+            padding: '25px 16px',
+            display: 'flex',
+            flexDirection: 'column',
+            zIndex: 1000,
+            overflowY: 'auto',
+            boxSizing: 'border-box'
+          }}
+        >
+
+          {/* LOGO */}
+
+          <div
+            style={{
+              fontSize: '25px',
+              fontWeight: '800',
+              marginBottom: '35px',
+              paddingLeft: '8px',
+              letterSpacing: '-1px',
+              color: '#ffffff'
+            }}
+          >
+            Celeb<span style={{ color: '#B38AFF' }}>Bridge.</span>
+          </div>
+
+
+          {/* WELCOME SECTION */}
+
+          <div
+            style={{
+              background: 'rgba(179,138,255,0.09)',
+              padding: '15px',
+              borderRadius: '12px',
+              marginBottom: '30px'
+            }}
+          >
+
+            <p
+              style={{
+                color: '#aaa6c3',
+                fontSize: '13px',
+                margin: '0 0 6px'
+              }}
+            >
+              Welcome Back!
+            </p>
+
+            <h3
+              style={{
+                margin: 0,
+                fontSize: '16px',
+                color: '#ffffff'
+              }}
+            >
+              User Dashboard
+            </h3>
+
+          </div>
+
+
+          {/* NAVIGATION MENU */}
+
+          <nav style={{ flex: 1 }}>
+
+            {userMenu.map((section) => (
+
+              <div
+                key={section.heading}
+                style={{ marginBottom: '28px' }}
+              >
+
+                <p
+                  style={{
+                    color: '#77758f',
+                    fontSize: '11px',
+                    fontWeight: '700',
+                    letterSpacing: '1.5px',
+                    paddingLeft: '12px',
+                    marginBottom: '12px'
+                  }}
+                >
+                  {section.heading}
+                </p>
+
+                {section.items.map((item) => (
+
+                  <button
+                    key={item.page}
+                    type="button"
+                    onClick={() => setPage(item.page)}
+                    className={
+                      activeMenuPage === item.page
+                        ? 'user-main-menu-item active'
+                        : 'user-main-menu-item'
+                    }
+                    style={{
+                      width: '100%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '13px',
+                      padding: '13px 14px',
+                      marginBottom: '7px',
+                      border: 'none',
+                      borderRadius: '9px',
+                      background:
+                        activeMenuPage === item.page
+                          ? 'linear-gradient(90deg, #7545BD, #512B78)'
+                          : 'transparent',
+                      color:
+                        activeMenuPage === item.page
+                          ? '#ffffff'
+                          : '#c4c2d5',
+                      fontSize: '14px',
+                      textAlign: 'left',
+                      cursor: 'pointer',
+                      transition: '0.3s',
+                      fontWeight:
+                        activeMenuPage === item.page
+                          ? '600'
+                          : '400'
+                    }}
+                  >
+
+                    <span
+                      style={{
+                        fontSize: '18px',
+                        width: '23px',
+                        textAlign: 'center'
+                      }}
+                    >
+                      {item.icon}
+                    </span>
+
+                    <span>{item.name}</span>
+
+                  </button>
+
+                ))}
+
+              </div>
+
+            ))}
+
+          </nav>
+
+
+          {/* LOGOUT BUTTON */}
+
+          <div
+            style={{
+              marginTop: 'auto',
+              paddingTop: '20px',
+              borderTop: '1px solid rgba(255,255,255,0.1)'
+            }}
+          >
+
+            <button
+              type="button"
+              onClick={() => {
+                setUserPopupNotification(null);
+                setPage('login');
+              }}
+              style={{
+                width: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '13px',
+                padding: '13px 14px',
+                background: 'transparent',
+                border: 'none',
+                color: '#ff8585',
+                fontSize: '15px',
+                cursor: 'pointer',
+                borderRadius: '9px',
+                textAlign: 'left'
+              }}
+            >
+              <span>🚪</span>
+              Logout
+            </button>
+
+          </div>
+
+        </aside>
+
+
+        {/* =================================
+            RIGHT SIDE PAGE CONTENT
+        ================================= */}
+
+        <main
+          className="user-main-page-content"
+          style={{
+            marginLeft: '260px',
+            width: 'calc(100% - 260px)',
+            minHeight: '100vh',
+            boxSizing: 'border-box',
+            overflowX: 'hidden',
+            position: 'relative'
+          }}
+        >
+
+          {content}
+
+        </main>
+
+
+        {/* =================================
+            USER NOTIFICATION POPUP
+        ================================= */}
 
         {userPopupNotification && (
+
           <div
             className="user-notification-toast"
             role="status"
@@ -182,11 +479,13 @@ function App() {
             <div className="user-toast-content">
 
               <div className="user-toast-heading">
+
                 <h4>
                   {userPopupNotification.title || 'New Notification'}
                 </h4>
 
                 <span>Just now</span>
+
               </div>
 
               <p>
@@ -213,10 +512,13 @@ function App() {
             </button>
 
           </div>
+
         )}
 
-      </>
+      </div>
+
     );
+
   };
 
 
