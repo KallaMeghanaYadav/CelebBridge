@@ -5,20 +5,30 @@ import "./UserDashboard.css";
 function UserDashboard({
   onNavigate,
   onLogout,
-  notifications = []
+  notifications = [],
+  activePage = "user-dashboard",
+  children,
+  showDashboard = true
 }) {
-
-  // =================================
-  // UNREAD NOTIFICATION COUNT
-  // =================================
-
   const unreadCount = notifications.filter(
     (item) => !item.read
   ).length;
 
-  // =================================
-  // TELUGU CELEBRITY DETAILS
-  // =================================
+  const handleNavigation = (nextPage) => {
+    if (onNavigate) {
+      onNavigate(nextPage);
+    }
+  };
+
+  const menuItems = [
+    { label: "Dashboard", page: "user-dashboard", icon: "⌂" },
+    { label: "Explore Celebrities", page: "explore-celebrities", icon: "✦" },
+    { label: "My Bookings", page: "my-bookings", icon: "▣" },
+    { label: "Notifications", page: "notifications", icon: "♢" },
+    { label: "My Profile", page: "user-profile", icon: "◉" },
+    { label: "Contact / Help", page: "contact-help", icon: "?" },
+    { label: "Settings", page: "user-settings", icon: "⚙" }
+  ];
 
   const celebrities = [
     {
@@ -26,13 +36,7 @@ function UserDashboard({
       name: "Allu Arjun",
       category: "Telugu Actor",
       emoji: "🎬",
-      color: "pink",
       image: "https://placehold.co/400x500?text=Allu+Arjun",
-      location: "Hyderabad, India",
-      price: "Contact for pricing",
-      rating: "Not listed",
-      experience: "Film Actor",
-      availability: "Contact for availability",
       description: "The stylish star of Telugu cinema."
     },
     {
@@ -40,13 +44,7 @@ function UserDashboard({
       name: "Ram Charan",
       category: "Telugu Actor",
       emoji: "⭐",
-      color: "purple",
       image: "https://placehold.co/400x500?text=Ram+Charan",
-      location: "Hyderabad, India",
-      price: "Contact for pricing",
-      rating: "Not listed",
-      experience: "Film Actor",
-      availability: "Contact for availability",
       description: "A celebrated star of Telugu cinema."
     },
     {
@@ -54,82 +52,30 @@ function UserDashboard({
       name: "Jr NTR",
       category: "Telugu Actor",
       emoji: "🎥",
-      color: "blue",
       image: "https://placehold.co/400x500?text=Jr+NTR",
-      location: "Hyderabad, India",
-      price: "Contact for pricing",
-      rating: "Not listed",
-      experience: "Film Actor",
-      availability: "Contact for availability",
       description: "A talented actor known for powerful performances."
     }
   ];
 
-  // =================================
-  // SAMPLE BOOKINGS
-  // =================================
-
-  const bookings = [
+  const dashboardBookings = [
     {
       name: "Allu Arjun",
       event: "Birthday Celebration",
       date: "20 December 2026",
-      status: "Confirmed",
-      emoji: "🎬"
+      status: "Confirmed"
     },
     {
       name: "Ram Charan",
       event: "Special Appearance",
       date: "28 December 2026",
-      status: "Pending",
-      emoji: "⭐"
+      status: "Pending Review"
     }
   ];
-
-  // =================================
-  // SAMPLE ACTIVITIES
-  // =================================
-
-  const activities = [
-    {
-      icon: "📅",
-      title: "Booking request submitted",
-      detail: "Your request is awaiting confirmation.",
-      time: "Today"
-    },
-    {
-      icon: "✅",
-      title: "Booking confirmed",
-      detail: "Your celebrity booking was confirmed.",
-      time: "Yesterday"
-    },
-    {
-      icon: "🔔",
-      title: "Welcome to CelebBridge",
-      detail: "Explore celebrities and make memorable connections.",
-      time: "Recently"
-    }
-  ];
-
-  // =================================
-  // NAVIGATION
-  // =================================
-
-  const handleNavigation = (page, celebrity = null) => {
-    if (onNavigate) {
-      onNavigate(page, celebrity);
-    }
-  };
-
-  // =================================
-  // UI
-  // =================================
 
   return (
     <div className="user-dashboard">
 
       {/* SIDEBAR */}
-
       <aside className="user-sidebar">
 
         <div className="user-dashboard-logo">
@@ -140,380 +86,265 @@ function UserDashboard({
         <p className="user-sidebar-heading">MAIN MENU</p>
 
         <nav className="user-sidebar-menu">
+          {menuItems.map((item) => {
+            const isActive =
+              activePage === item.page ||
+              (item.page === "explore-celebrities" &&
+                activePage === "celebrity-profile") ||
+              (item.page === "explore-celebrities" &&
+                activePage === "celebrityProfile") ||
+              (item.page === "explore-celebrities" &&
+                activePage === "book-celebrity") ||
+              (item.page === "explore-celebrities" &&
+                activePage === "booking") ||
+              (item.page === "explore-celebrities" &&
+                activePage === "booking-confirmation");
 
-          <button
-            className="user-menu-item active"
-            onClick={() => handleNavigation("user-dashboard")}
-          >
-            <span>▦</span>
-            Dashboard
-          </button>
+            return (
+              <button
+                type="button"
+                key={item.page}
+                className={`user-sidebar-link ${
+                  isActive ? "active" : ""
+                }`}
+                onClick={() => handleNavigation(item.page)}
+              >
+                <span className="user-menu-icon">{item.icon}</span>
+                <span>{item.label}</span>
 
-          <button
-            className="user-menu-item"
-            onClick={() => handleNavigation("explore-celebrities")}
-          >
-            <span>⭐</span>
-            Explore Celebrities
-          </button>
-
-          <button
-            className="user-menu-item"
-            onClick={() => handleNavigation("celebrityProfile")}
-          >
-            <span>🌟</span>
-            Celebrity Profile
-          </button>
-
-          <button
-            className="user-menu-item"
-            onClick={() => handleNavigation("my-bookings")}
-          >
-            <span>📅</span>
-            My Bookings
-          </button>
-
-          <button
-            className="user-menu-item"
-            onClick={() => handleNavigation("notifications")}
-          >
-            <span>🔔</span>
-            Notifications
-
-            {unreadCount > 0 && (
-              <span className="sidebar-notification-badge">
-                {unreadCount > 99 ? "99+" : unreadCount}
-              </span>
-            )}
-          </button>
-
-          <button
-            className="user-menu-item"
-            onClick={() => handleNavigation("user-profile")}
-          >
-            <span>👤</span>
-            My Profile
-          </button>
-
-          <button
-            className="user-menu-item"
-            onClick={() => handleNavigation("contact-help")}
-          >
-            <span>❓</span>
-            Contact / Help
-          </button>
-
-          <button
-            className="user-menu-item"
-            onClick={() => handleNavigation("user-settings")}
-          >
-            <span>⚙️</span>
-            Settings
-          </button>
-
+                {item.page === "notifications" &&
+                  unreadCount > 0 && (
+                    <span className="sidebar-notification-badge">
+                      {unreadCount > 99 ? "99+" : unreadCount}
+                    </span>
+                  )}
+              </button>
+            );
+          })}
         </nav>
-
-        {/* SIDEBAR PROFILE */}
 
         <div className="user-sidebar-bottom">
 
           <div className="user-sidebar-profile">
-
-            <div className="user-avatar">U</div>
-
-            <div>
-              <h4>John Doe</h4>
-              <p>Member Account</p>
+            <div className="user-profile-avatar">U</div>
+            <div className="user-profile-info">
+              <strong>Member Account</strong>
+              <span>Welcome to CelebBridge</span>
             </div>
-
           </div>
 
           <button
+            type="button"
             className="user-logout-button"
             onClick={onLogout}
           >
-            ↪ Logout
+            <span>↪</span> Logout
           </button>
 
         </div>
-
       </aside>
 
       {/* MAIN CONTENT */}
-
       <main className="user-main-content">
 
-        {/* TOPBAR */}
+        {showDashboard ? (
+          <>
 
-        <header className="user-topbar">
-
-          <div>
-            <p className="user-topbar-label">
-              USER PORTAL / DASHBOARD
-            </p>
-
-            <h2>Dashboard Overview</h2>
-          </div>
-
-          <div className="user-topbar-actions">
-
-            {/* NOTIFICATION BELL */}
-
-            <button
-              className="user-notification-button"
-              onClick={() => handleNavigation("notifications")}
-              title={
-                unreadCount > 0
-                  ? `${unreadCount} unread notifications`
-                  : "Notifications"
-              }
-              type="button"
-            >
-
-              🔔
-
-              {unreadCount > 0 && (
-                <span className="user-notification-badge">
-                  {unreadCount > 99 ? "99+" : unreadCount}
-                </span>
-              )}
-
-            </button>
-
-            <div className="user-topbar-avatar">U</div>
-
-            <div className="user-topbar-name">
-              <strong>John Doe</strong>
-              <small>Member</small>
-            </div>
-
-          </div>
-
-        </header>
-
-        {/* WELCOME BANNER */}
-
-        <section className="user-welcome-banner">
-
-          <div className="user-welcome-text">
-
-            <p>WELCOME TO CELEBBRIDGE ✨</p>
-
-            <h1>Hello, John! 👋</h1>
-
-            <h3>
-              Your favourite Telugu stars are just one connection away.
-            </h3>
-
-            <p className="user-welcome-description">
-              Discover celebrities, send booking requests and create
-              unforgettable experiences.
-            </p>
-
-            <button
-              className="user-explore-button"
-              onClick={() => handleNavigation("explore-celebrities")}
-            >
-              Explore Celebrities ↗
-            </button>
-
-          </div>
-
-          <div className="user-welcome-decoration">
-            🌌
-          </div>
-
-        </section>
-
-        {/* STATISTICS */}
-
-        <section className="user-overview-stats">
-
-          <div className="user-overview-card purple">
-            <div className="user-overview-icon">📅</div>
-            <p>Total Bookings</p>
-            <h2>08</h2>
-            <span>Your booking history</span>
-          </div>
-
-          <div className="user-overview-card pink">
-            <div className="user-overview-icon">✅</div>
-            <p>Confirmed Bookings</p>
-            <h2>05</h2>
-            <span>Successfully confirmed</span>
-          </div>
-
-          <div className="user-overview-card blue">
-            <div className="user-overview-icon">⏳</div>
-            <p>Pending Requests</p>
-            <h2>03</h2>
-            <span>Waiting for confirmation</span>
-          </div>
-
-        </section>
-
-        {/* FEATURED CELEBRITIES */}
-
-        <section className="user-section">
-
-          <div className="user-section-heading">
-
-            <div>
-              <h2>Popular Telugu Stars ⭐</h2>
-              <p>Explore your favourite Telugu film celebrities.</p>
-            </div>
-
-            <button
-              className="user-view-all"
-              onClick={() => handleNavigation("explore-celebrities")}
-            >
-              View All →
-            </button>
-
-          </div>
-
-          <div className="featured-celebrity-grid">
-
-            {celebrities.map((celebrity) => (
-
-              <div
-                className={`featured-celebrity-card ${celebrity.color}`}
-                key={celebrity.id}
-              >
-
-                <div className="celebrity-card-icon">
-                  {celebrity.emoji}
-                </div>
-
-                <h3>{celebrity.name}</h3>
-
-                <span className="celebrity-category">
-                  {celebrity.category}
-                </span>
-
-                <p>{celebrity.description}</p>
-
-                <button
-                  onClick={() =>
-                    handleNavigation("celebrityProfile", celebrity)
-                  }
-                >
-                  View Profile ↗
-                </button>
-
-              </div>
-
-            ))}
-
-          </div>
-
-        </section>
-
-        {/* BOTTOM CONTENT */}
-
-        <section className="user-dashboard-bottom">
-
-          {/* UPCOMING BOOKINGS */}
-
-          <div className="user-content-panel">
-
-            <div className="user-section-heading">
-
+            <header className="user-topbar">
               <div>
-                <h2>Upcoming Bookings</h2>
-                <p>Your scheduled celebrity experiences.</p>
+                <span className="user-topbar-label">USER PORTAL</span>
+                <h2>Dashboard</h2>
               </div>
 
               <button
-                className="user-view-all"
-                onClick={() => handleNavigation("my-bookings")}
+                type="button"
+                className="user-topbar-notification"
+                onClick={() => handleNavigation("notifications")}
+                aria-label="Open notifications"
               >
-                View All →
-              </button>
-
-            </div>
-
-            <div className="upcoming-booking-list">
-
-              {bookings.map((booking, index) => (
-
-                <div
-                  className="upcoming-booking-item"
-                  key={index}
-                >
-
-                  <div className="booking-celebrity-icon">
-                    {booking.emoji}
-                  </div>
-
-                  <div className="booking-details">
-                    <h4>{booking.name}</h4>
-                    <p>{booking.event}</p>
-                    <small>📅 {booking.date}</small>
-                  </div>
-
-                  <span
-                    className={`booking-status ${booking.status.toLowerCase()}`}
-                  >
-                    {booking.status}
+                ♢
+                {unreadCount > 0 && (
+                  <span className="user-notification-badge">
+                    {unreadCount > 99 ? "99+" : unreadCount}
                   </span>
+                )}
+              </button>
+            </header>
 
-                </div>
-
-              ))}
-
-            </div>
-
-          </div>
-
-          {/* RECENT ACTIVITY */}
-
-          <div className="user-content-panel">
-
-            <div className="user-section-heading">
+            <section className="user-welcome-banner">
               <div>
-                <h2>Recent Activity</h2>
-                <p>Your latest account updates.</p>
-              </div>
-            </div>
+                <span className="user-welcome-tag">
+                  WELCOME TO CELEBBRIDGE
+                </span>
+                <h1>Hello, Welcome! ✨</h1>
+                <p>
+                  Discover your favourite celebrities and make
+                  unforgettable memories with them.
+                </p>
 
-            <div className="user-activity-list">
-
-              {activities.map((activity, index) => (
-
-                <div
-                  className="user-activity-item"
-                  key={index}
+                <button
+                  type="button"
+                  className="user-primary-button"
+                  onClick={() =>
+                    handleNavigation("explore-celebrities")
+                  }
                 >
+                  Explore Celebrities <span>→</span>
+                </button>
+              </div>
 
-                  <div className="user-activity-icon">
-                    {activity.icon}
-                  </div>
+              <div className="user-welcome-decoration">✦</div>
+            </section>
 
-                  <div>
-                    <h4>{activity.title}</h4>
-                    <p>{activity.detail}</p>
-                    <small>{activity.time}</small>
-                  </div>
+            <section className="user-stats-grid">
 
+              <div className="user-stat-card">
+                <div className="user-stat-icon">▣</div>
+                <span>Total Bookings</span>
+                <h2>{dashboardBookings.length}</h2>
+                <small>Your booking overview</small>
+              </div>
+
+              <div className="user-stat-card">
+                <div className="user-stat-icon">✓</div>
+                <span>Confirmed</span>
+                <h2>
+                  {dashboardBookings.filter(
+                    (booking) => booking.status === "Confirmed"
+                  ).length}
+                </h2>
+                <small>Successfully approved</small>
+              </div>
+
+              <div className="user-stat-card">
+                <div className="user-stat-icon">◷</div>
+                <span>Pending</span>
+                <h2>
+                  {dashboardBookings.filter(
+                    (booking) => booking.status === "Pending Review"
+                  ).length}
+                </h2>
+                <small>Awaiting confirmation</small>
+              </div>
+
+              <div className="user-stat-card">
+                <div className="user-stat-icon">♢</div>
+                <span>Unread Notifications</span>
+                <h2>{unreadCount}</h2>
+                <small>Stay updated</small>
+              </div>
+
+            </section>
+
+            <section className="user-dashboard-section">
+
+              <div className="user-section-heading">
+                <div>
+                  <span className="user-section-label">DISCOVER</span>
+                  <h2>Popular Telugu Stars</h2>
                 </div>
 
-              ))}
+                <button
+                  type="button"
+                  className="user-view-all"
+                  onClick={() =>
+                    handleNavigation("explore-celebrities")
+                  }
+                >
+                  View All →
+                </button>
+              </div>
 
-            </div>
+              <div className="user-celebrity-grid">
+                {celebrities.map((celebrity) => (
+                  <article
+                    className="user-celebrity-card"
+                    key={celebrity.id}
+                  >
+                    <img
+                      src={celebrity.image}
+                      alt={celebrity.name}
+                    />
 
+                    <div className="user-celebrity-card-content">
+                      <span>{celebrity.category}</span>
+                      <h3>{celebrity.name}</h3>
+                      <p>{celebrity.description}</p>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleNavigation(
+                            "explore-celebrities"
+                          )
+                        }
+                      >
+                        Explore Profile →
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+
+            </section>
+
+            <section className="user-dashboard-section">
+
+              <div className="user-section-heading">
+                <div>
+                  <span className="user-section-label">YOUR ACTIVITY</span>
+                  <h2>Recent Bookings</h2>
+                </div>
+
+                <button
+                  type="button"
+                  className="user-view-all"
+                  onClick={() => handleNavigation("my-bookings")}
+                >
+                  View All →
+                </button>
+              </div>
+
+              <div className="user-booking-list">
+                {dashboardBookings.map((booking, index) => (
+                  <div className="user-booking-row" key={index}>
+                    <div className="user-booking-avatar">
+                      {booking.name.charAt(0)}
+                    </div>
+
+                    <div className="user-booking-details">
+                      <h3>{booking.name}</h3>
+                      <p>{booking.event}</p>
+                      <small>{booking.date}</small>
+                    </div>
+
+                    <span
+                      className={`user-booking-status ${
+                        booking.status === "Confirmed"
+                          ? "confirmed"
+                          : "pending"
+                      }`}
+                    >
+                      {booking.status}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+            </section>
+
+            <footer className="user-dashboard-footer">
+              © 2026 CelebBridge. All rights reserved.
+            </footer>
+
+          </>
+        ) : (
+          <div className="user-child-page">
+            {children}
           </div>
-
-        </section>
-
-        {/* FOOTER */}
-
-        <footer className="user-dashboard-footer">
-          © 2026 CelebBridge. All Rights Reserved.
-        </footer>
+        )}
 
       </main>
-
     </div>
   );
 }
