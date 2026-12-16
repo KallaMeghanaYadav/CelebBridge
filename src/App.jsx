@@ -2,23 +2,6 @@
 import { useState, useEffect } from 'react';
 
 // =================================
-// STORAGE HELPERS
-// =================================
-
-const BOOKINGS_STORAGE_KEY = 'celebridge_bookings';
-const NOTIFICATIONS_STORAGE_KEY = 'celebridge_notifications';
-
-const readStorage = (key, fallback = []) => {
-  try {
-    const savedData = localStorage.getItem(key);
-    return savedData ? JSON.parse(savedData) : fallback;
-  } catch (error) {
-    console.error(`Unable to read ${key}:`, error);
-    return fallback;
-  }
-};
-
-// =================================
 // USER PAGE IMPORTS
 // =================================
 
@@ -63,29 +46,158 @@ import EarningsPayments from './Celebrity/EarningsPayments';
 import ReviewsRatings from './Celebrity/ReviewsRatings';
 import CelebrityNotifications from './Celebrity/CelebrityNotifications';
 import CelebritySettings from './Celebrity/CelebritySettings';
-
 import CelebrityLayout from './Celebrity/CelebrityLayout';
+
+// =================================
+// STORAGE HELPERS
+// =================================
+
+const BOOKINGS_STORAGE_KEY = 'celebridge_bookings';
+const NOTIFICATIONS_STORAGE_KEY = 'celebridge_notifications';
+const CELEBRITY_NOTIFICATIONS_STORAGE_KEY =
+  'celebridge_celebrity_notifications';
+
+const readStorage = (key, fallback = []) => {
+  try {
+    const savedData = localStorage.getItem(key);
+    return savedData ? JSON.parse(savedData) : fallback;
+  } catch (error) {
+    console.error(`Unable to read ${key}:`, error);
+    return fallback;
+  }
+};
+
+// =================================
+// BROWSER URL ROUTING
+// =================================
+
+const pagePaths = {
+  home: '/',
+  login: '/login',
+  signup: '/signup',
+  'admin-login': '/admin-login',
+
+  // USER PAGES
+  'user-dashboard': '/user-dashboard',
+  'explore-celebrities': '/explore-celebrities',
+  'celebrity-profile': '/celebrity-profile',
+  celebrityProfile: '/celebrity-profile',
+  'book-celebrity': '/book-celebrity',
+  booking: '/book-celebrity',
+  'booking-confirmation': '/booking-confirmation',
+  'my-bookings': '/my-bookings',
+  'user-profile': '/user-profile',
+  notifications: '/notifications',
+  'contact-help': '/contact-help',
+  'user-settings': '/user-settings',
+
+  // ADMIN PAGES
+  'admin-dashboard': '/admin-dashboard',
+  'user-management': '/user-management',
+  'celebrity-management': '/celebrity-management',
+  'shop-owner-management': '/shop-owner-management',
+  'manager-management': '/manager-management',
+  'booking-management': '/booking-management',
+  reports: '/reports',
+  'admin-settings': '/admin-settings',
+
+  // CELEBRITY PAGES
+  'celebrity-dashboard': '/celebrity-dashboard',
+  'celebrity-my-profile': '/celebrity-my-profile',
+  'celebrity-booking-requests': '/celebrity-booking-requests',
+  'celebrity-my-bookings': '/celebrity-my-bookings',
+  'celebrity-availability': '/celebrity-availability',
+  'celebrity-earnings-payments': '/celebrity-earnings-payments',
+  'celebrity-reviews-ratings': '/celebrity-reviews-ratings',
+  'celebrity-notifications': '/celebrity-notifications',
+  'celebrity-settings': '/celebrity-settings'
+};
+
+const getPageFromPath = (pathname) => {
+  const matchingPage = Object.keys(pagePaths).find(
+    page => pagePaths[page] === pathname
+  );
+
+  return matchingPage || 'home';
+};
+
+// =================================
+// MAIN APP
+// =================================
 
 function App() {
 
   // =================================
-  // GLOBAL STATES
+  // GLOBAL PAGE STATE WITH URL
   // =================================
 
-  const [page, setPage] = useState('home');
+  const [page, setPageState] = useState(() =>
+    getPageFromPath(window.location.pathname)
+  );
+
+  // =================================
+  // NAVIGATION FUNCTION
+  // UPDATES PAGE AND BROWSER URL
+  // =================================
+
+  const setPage = (nextPage) => {
+    const nextPath = pagePaths[nextPage] || '/';
+
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState(
+        { page: nextPage },
+        '',
+        nextPath
+      );
+    }
+
+    setPageState(nextPage);
+  };
+
+  // =================================
+  // HANDLE BROWSER BACK AND FORWARD
+  // =================================
+
+  useEffect(() => {
+    const handleBrowserNavigation = () => {
+      const previousPage = getPageFromPath(
+        window.location.pathname
+      );
+
+      setPageState(previousPage);
+    };
+
+    window.addEventListener(
+      'popstate',
+      handleBrowserNavigation
+    );
+
+    return () => {
+      window.removeEventListener(
+        'popstate',
+        handleBrowserNavigation
+      );
+    };
+  }, []);
+
+  // =================================
+  // OTHER GLOBAL STATES
+  // =================================
 
   const [selectedCelebrity, setSelectedCelebrity] = useState(null);
 
-  // Load bookings from localStorage
   const [bookings, setBookings] = useState(() =>
     readStorage(BOOKINGS_STORAGE_KEY, [])
   );
 
   const [bookingDetails, setBookingDetails] = useState(null);
 
-  // Load notifications from localStorage
   const [notifications, setNotifications] = useState(() =>
     readStorage(NOTIFICATIONS_STORAGE_KEY, [])
+  );
+
+  const [celebrityNotifications, setCelebrityNotifications] = useState(() =>
+    readStorage(CELEBRITY_NOTIFICATIONS_STORAGE_KEY, [])
   );
 
   const [reviews, setReviews] = useState([]);
@@ -128,7 +240,7 @@ function App() {
   }, [bookings]);
 
   // =================================
-  // SAVE NOTIFICATIONS TO LOCAL STORAGE
+  // SAVE USER NOTIFICATIONS
   // =================================
 
   useEffect(() => {
@@ -141,6 +253,21 @@ function App() {
       console.error('Unable to save notifications:', error);
     }
   }, [notifications]);
+
+  // =================================
+  // SAVE CELEBRITY NOTIFICATIONS
+  // =================================
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        CELEBRITY_NOTIFICATIONS_STORAGE_KEY,
+        JSON.stringify(celebrityNotifications)
+      );
+    } catch (error) {
+      console.error('Unable to save celebrity notifications:', error);
+    }
+  }, [celebrityNotifications]);
 
   // =================================
   // SYNC DATA BETWEEN BROWSER TABS
@@ -156,6 +283,12 @@ function App() {
 
       if (event.key === NOTIFICATIONS_STORAGE_KEY) {
         setNotifications(readStorage(NOTIFICATIONS_STORAGE_KEY, []));
+      }
+
+      if (event.key === CELEBRITY_NOTIFICATIONS_STORAGE_KEY) {
+        setCelebrityNotifications(
+          readStorage(CELEBRITY_NOTIFICATIONS_STORAGE_KEY, [])
+        );
       }
     };
 
@@ -231,7 +364,7 @@ function App() {
   }, [userPopupNotification]);
 
   // =================================
-  // ADD NOTIFICATION
+  // ADD USER NOTIFICATION
   // =================================
 
   const addNotification = ({
@@ -265,7 +398,81 @@ function App() {
   };
 
   // =================================
-  // MARK SINGLE NOTIFICATION AS READ
+  // ADD CELEBRITY NOTIFICATION
+  // =================================
+
+  const addCelebrityNotification = ({
+    title,
+    message,
+    type = 'booking'
+  }) => {
+
+    const newNotification = {
+      id: `CELEB-NOTIF-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      title,
+      message,
+      category: 'Bookings',
+      type,
+      date: new Date().toISOString(),
+      read: false
+    };
+
+    setCelebrityNotifications(prev => [
+      newNotification,
+      ...prev
+    ]);
+
+    return newNotification;
+  };
+
+  // =================================
+  // MARK CELEBRITY NOTIFICATION AS READ
+  // =================================
+
+  const handleCelebrityMarkRead = (id) => {
+    setCelebrityNotifications(prev =>
+      prev.map(item =>
+        item.id === id
+          ? { ...item, read: true }
+          : item
+      )
+    );
+  };
+
+  // =================================
+  // MARK ALL CELEBRITY NOTIFICATIONS
+  // AS READ
+  // =================================
+
+  const handleCelebrityMarkAllRead = () => {
+    setCelebrityNotifications(prev =>
+      prev.map(item => ({
+        ...item,
+        read: true
+      }))
+    );
+  };
+
+  // =================================
+  // DELETE CELEBRITY NOTIFICATION
+  // =================================
+
+  const handleCelebrityDeleteNotification = (id) => {
+    setCelebrityNotifications(prev =>
+      prev.filter(item => item.id !== id)
+    );
+  };
+
+  // =================================
+  // CLEAR ALL CELEBRITY NOTIFICATIONS
+  // =================================
+
+  const handleCelebrityClearAllNotifications = () => {
+    setCelebrityNotifications([]);
+  };
+
+  // =================================
+  // MARK SINGLE USER NOTIFICATION AS READ
   // =================================
 
   const handleMarkRead = (id) => {
@@ -279,7 +486,7 @@ function App() {
   };
 
   // =================================
-  // MARK ALL NOTIFICATIONS AS READ
+  // MARK ALL USER NOTIFICATIONS AS READ
   // =================================
 
   const handleMarkAllRead = () => {
@@ -292,7 +499,7 @@ function App() {
   };
 
   // =================================
-  // DELETE SINGLE NOTIFICATION
+  // DELETE SINGLE USER NOTIFICATION
   // =================================
 
   const handleDeleteNotification = (id) => {
@@ -310,7 +517,7 @@ function App() {
   };
 
   // =================================
-  // CLEAR ALL NOTIFICATIONS
+  // CLEAR ALL USER NOTIFICATIONS
   // =================================
 
   const handleClearAllNotifications = () => {
@@ -332,7 +539,16 @@ function App() {
   };
 
   // =================================
-  // USER PAGE WRAPPER WITH SHARED SIDEBAR
+  // LANDING PAGE CELEBRITY NAVIGATION
+  // =================================
+
+  const handleLandingCelebrityProfile = (celebrity) => {
+    setSelectedCelebrity(celebrity);
+    setPage('celebrity-profile');
+  };
+
+  // =================================
+  // USER PAGE WRAPPER
   // =================================
 
   const renderUserPage = (content) => {
@@ -367,6 +583,7 @@ function App() {
                 <h4>
                   {userPopupNotification.title || 'New Notification'}
                 </h4>
+
                 <span>Just now</span>
               </div>
 
@@ -409,6 +626,14 @@ function App() {
       },
       ...prev
     ]);
+
+    addCelebrityNotification({
+      title: 'New Review Received',
+      message: `You have received a new review from ${
+        newReview.fullName || newReview.userName || 'a user'
+      }.`,
+      type: 'review'
+    });
   };
 
   // =================================
@@ -430,28 +655,29 @@ function App() {
 
     const newBooking = {
       ...details,
-
       id: `CB-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-
       celebrityName,
-
       status: 'Pending Review',
-
       submittedAt: new Date().toISOString()
     };
 
     console.log('BOOKING SUBMITTED:', newBooking);
 
-    // Update global booking state
     setBookings(prev => [
       newBooking,
       ...prev
     ]);
 
-    // Save latest booking for confirmation page
     setBookingDetails(newBooking);
 
-    // Notify user
+    addCelebrityNotification({
+      title: 'New Booking Request',
+      message: `You have received a new booking request from ${
+        newBooking.fullName || newBooking.userName || 'a user'
+      } for ${celebrityName}.`,
+      type: 'booking'
+    });
+
     addNotification({
       title: 'Booking Request Submitted',
       message: `Your booking request for ${celebrityName} has been submitted successfully. Await administrator review.`,
@@ -459,7 +685,6 @@ function App() {
       type: 'booking'
     });
 
-    // Navigate to confirmation
     setPage('booking-confirmation');
   };
 
@@ -509,6 +734,12 @@ function App() {
       title: 'Booking Cancelled',
       message: `Your booking for ${celebrityName} has been cancelled successfully.`,
       category: 'Bookings',
+      type: 'cancelled'
+    });
+
+    addCelebrityNotification({
+      title: 'Booking Cancelled',
+      message: `The booking request for ${celebrityName} has been cancelled by the user.`,
       type: 'cancelled'
     });
   };
@@ -611,7 +842,7 @@ function App() {
         activePage={page}
         onNavigate={setPage}
         onLogout={() => setPage('login')}
-        notifications={notifications}
+        notifications={celebrityNotifications}
       >
         {content}
       </CelebrityLayout>
@@ -735,7 +966,10 @@ function App() {
     return renderCelebrityPage(
       <CelebrityDashboard
         bookings={bookings}
+        notifications={celebrityNotifications}
         onNavigate={setPage}
+        onMarkNotificationRead={handleCelebrityMarkRead}
+        onMarkAllNotificationsRead={handleCelebrityMarkAllRead}
         onLogout={() => setPage('login')}
       />
     );
@@ -839,13 +1073,13 @@ function App() {
   if (page === 'celebrity-notifications') {
     return renderCelebrityPage(
       <CelebrityNotifications
-        notifications={notifications}
+        notifications={celebrityNotifications}
         onBack={() => setPage('celebrity-dashboard')}
         onNavigate={setPage}
-        onMarkRead={handleMarkRead}
-        onMarkAllRead={handleMarkAllRead}
-        onDelete={handleDeleteNotification}
-        onClearAll={handleClearAllNotifications}
+        onMarkRead={handleCelebrityMarkRead}
+        onMarkAllRead={handleCelebrityMarkAllRead}
+        onDelete={handleCelebrityDeleteNotification}
+        onClearAll={handleCelebrityClearAllNotifications}
         onLogout={() => setPage('login')}
       />
     );
@@ -1074,6 +1308,7 @@ function App() {
     <Landing
       onJoin={() => setPage('login')}
       onAdminLogin={() => setPage('admin-login')}
+      onViewProfile={handleLandingCelebrityProfile}
     />
   );
 }

@@ -661,3 +661,222 @@
     flex-wrap: wrap;
   }
 }
+
+/* =====================================
+   CELEBRITY NOTIFICATION BELL
+===================================== */
+
+.celebrity-notification-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.celebrity-notification-bell {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(181, 138, 255, 0.3);
+  border-radius: 12px;
+  background: rgba(117, 65, 168, 0.16);
+  color: #E4C8FF;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.celebrity-notification-bell:hover {
+  background: rgba(117, 65, 168, 0.3);
+  border-color: #B58AFF;
+  transform: translateY(-2px);
+}
+
+.celebrity-notification-count {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #090B20;
+  border-radius: 20px;
+  background: #F04464;
+  color: white;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.celebrity-notification-dropdown {
+  position: absolute;
+  top: 53px;
+  right: 0;
+  width: 340px;
+  max-width: calc(100vw - 30px);
+  z-index: 1000;
+  overflow: hidden;
+  border: 1px solid rgba(181, 138, 255, 0.3);
+  border-radius: 14px;
+  background: #17112E;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.45);
+}
+
+.celebrity-notification-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 17px;
+  border-bottom: 1px solid rgba(181, 138, 255, 0.17);
+}
+
+.celebrity-notification-header h3 {
+  color: #FFFFFF;
+  font-size: 14px;
+}
+
+.celebrity-notification-header p {
+  margin-top: 5px;
+  color: #A99BBE;
+  font-size: 10px;
+}
+
+.celebrity-notification-header button {
+  border: none;
+  background: transparent;
+  color: #D69CEB;
+  font-family: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.celebrity-notification-list {
+  max-height: 350px;
+  overflow-y: auto;
+}
+
+.celebrity-notification-item {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 14px;
+  border: none;
+  border-bottom: 1px solid rgba(181, 138, 255, 0.1);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.celebrity-notification-item:hover {
+  background: rgba(117, 65, 168, 0.17);
+}
+
+.celebrity-notification-item.unread {
+  background: rgba(117, 65, 168, 0.12);
+}
+
+.celebrity-notification-icon {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: rgba(181, 138, 255, 0.15);
+  color: #D69CEB;
+  font-size: 16px;
+}
+
+.celebrity-notification-details {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.celebrity-notification-details strong {
+  color: #F5EFFF;
+  font-size: 11px;
+}
+
+.celebrity-notification-details > span {
+  color: #C4B5D8;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.celebrity-notification-details small {
+  color: #9384A9;
+  font-size: 9px;
+}
+
+.celebrity-unread-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: #F04464;
+}
+
+.celebrity-no-notifications {
+  padding: 35px 20px;
+  text-align: center;
+}
+
+.celebrity-no-notifications > span {
+  color: #D69CEB;
+  font-size: 30px;
+}
+
+.celebrity-no-notifications h4 {
+  margin-top: 10px;
+  color: #FFFFFF;
+  font-size: 12px;
+}
+
+.celebrity-no-notifications p {
+  margin-top: 7px;
+  color: #A99BBE;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.celebrity-view-notifications {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-top: 1px solid rgba(181, 138, 255, 0.18);
+  background: rgba(117, 65, 168, 0.12);
+  color: #D69CEB;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.celebrity-view-notifications:hover {
+  background: rgba(117, 65, 168, 0.25);
+  color: #FFFFFF;
+}
+
+@media (max-width: 480px) {
+  .celebrity-notification-dropdown {
+    right: -55px;
+    width: 310px;
+  }
+
+  .celebrity-notification-bell {
+    width: 37px;
+    height: 37px;
+  }
+}

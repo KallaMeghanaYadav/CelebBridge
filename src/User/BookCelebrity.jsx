@@ -14,8 +14,24 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
     requirements: ""
   });
 
+  // =====================================
+  // HANDLE FORM CHANGES
+  // =====================================
+
   const handleChange = (event) => {
     const { name, value } = event.target;
+
+    // Allow only 10 digits in contact number
+    if (name === "contactNumber") {
+      const numbersOnly = value.replace(/\D/g, "").slice(0, 10);
+
+      setFormData((previous) => ({
+        ...previous,
+        contactNumber: numbersOnly
+      }));
+
+      return;
+    }
 
     setFormData((previous) => ({
       ...previous,
@@ -35,7 +51,21 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
       return;
     }
 
-    if (typeof onSubmitBooking !== "function") {
+    // Validate contact number
+    if (!/^[0-9]{10}$/.test(formData.contactNumber)) {
+      alert("Please enter a valid 10-digit contact number.");
+      return;
+    }
+
+    // Validate event date year
+    const selectedYear = formData.eventDate.split("-")[0];
+
+    if (!/^\d{4}$/.test(selectedYear)) {
+      alert("Please enter a valid event date with a four-digit year.");
+      return;
+    }
+
+    if (!onSubmitBooking || typeof onSubmitBooking !== "function") {
       alert("Booking submission is not connected. Please try again.");
       console.error("onSubmitBooking function is missing.");
       return;
@@ -189,6 +219,7 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
                   <option value="College">College Fest</option>
                   <option value="Concert">Concert</option>
                   <option value="Private">Private Party</option>
+                  <option value="Shop Inauguration">Shop Inauguration</option>
                   <option value="Other">Other</option>
 
                 </select>
@@ -206,6 +237,7 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
                   value={formData.eventDate}
                   onChange={handleChange}
                   min={new Date().toLocaleDateString("en-CA")}
+                  max="9999-12-31"
                   required
                 />
 
@@ -242,7 +274,7 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
 
               </div>
 
-              {/* BUDGET */}
+              {/* ESTIMATED BUDGET */}
               <div className="booking-field">
 
                 <label>Estimated Budget *</label>
@@ -255,11 +287,24 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
                 >
 
                   <option value="">Select your budget</option>
-                  <option value="Below ₹1 Lakh">Below ₹1 Lakh</option>
-                  <option value="₹1 - ₹5 Lakhs">₹1 - ₹5 Lakhs</option>
-                  <option value="₹5 - ₹10 Lakhs">₹5 - ₹10 Lakhs</option>
-                  <option value="₹10 - ₹25 Lakhs">₹10 - ₹25 Lakhs</option>
-                  <option value="Above ₹25 Lakhs">Above ₹25 Lakhs</option>
+                  <option value="₹20,000 - ₹50,000">
+                    ₹20,000 - ₹50,000
+                  </option>
+                  <option value="₹50,000 - ₹1 Lakh">
+                    ₹50,000 - ₹1 Lakh
+                  </option>
+                  <option value="₹1 - ₹5 Lakhs">
+                    ₹1 - ₹5 Lakhs
+                  </option>
+                  <option value="₹5 - ₹10 Lakhs">
+                    ₹5 - ₹10 Lakhs
+                  </option>
+                  <option value="₹10 - ₹25 Lakhs">
+                    ₹10 - ₹25 Lakhs
+                  </option>
+                  <option value="Above ₹25 Lakhs">
+                    Above ₹25 Lakhs
+                  </option>
 
                 </select>
 
@@ -273,12 +318,13 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
                 <input
                   type="tel"
                   name="contactNumber"
-                  placeholder="Enter your phone number"
+                  placeholder="Enter your 10-digit phone number"
                   value={formData.contactNumber}
                   onChange={handleChange}
                   pattern="[0-9]{10}"
-                  maxLength="10"
-                  title="Enter a 10-digit phone number"
+                  maxLength={10}
+                  inputMode="numeric"
+                  title="Enter exactly 10 digits"
                   required
                 />
 

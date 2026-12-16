@@ -1,12 +1,27 @@
 
 import './Landing.css';
 
-function Landing({ onJoin }) {
+function Landing({ onJoin, onViewProfile }) {
 
   const celebrities = [
-    { name: 'Alex Morgan', category: 'Actor', emoji: '🎬', color: 'pink' },
-    { name: 'Sophia Lee', category: 'Singer', emoji: '🎤', color: 'purple' },
-    { name: 'Ryan Carter', category: 'Creator', emoji: '✨', color: 'blue' }
+    {
+      name: 'Prabhas',
+      category: 'Actor',
+      emoji: '🎬',
+      color: 'pink'
+    },
+    {
+      name: 'Sid Sriram',
+      category: 'Singer',
+      emoji: '🎤',
+      color: 'purple'
+    },
+    {
+      name: 'Deepthi Sunaina',
+      category: 'Creator',
+      emoji: '✨',
+      color: 'blue'
+    }
   ];
 
   return (
@@ -156,7 +171,18 @@ function Landing({ onJoin }) {
               <div className="person-info">
                 <p>{person.category}</p>
                 <h3>{person.name}</h3>
-                <a href="#join">View Profile ↗</a>
+
+                <button
+                  type="button"
+                  className="view-profile-btn"
+                  onClick={() => {
+                    if (onViewProfile) {
+                      onViewProfile(person);
+                    }
+                  }}
+                >
+                  View Profile ↗
+                </button>
               </div>
             </div>
           ))}
