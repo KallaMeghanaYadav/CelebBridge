@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useState, useEffect, useRef } from "react";
 import "./UserDashboard.css";
 
 function UserDashboard({
@@ -10,6 +10,10 @@ function UserDashboard({
   children,
   showDashboard = true
 }) {
+
+  const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+  const notificationRef = useRef(null);
+
   const unreadCount = notifications.filter(
     (item) => !item.read
   ).length;
@@ -20,6 +24,105 @@ function UserDashboard({
     }
   };
 
+  // =====================================
+  // CLOSE NOTIFICATION POPUP ON OUTSIDE CLICK
+  // =====================================
+
+  useEffect(() => {
+
+    const handleOutsideClick = (event) => {
+      if (
+        notificationRef.current &&
+        !notificationRef.current.contains(event.target)
+      ) {
+        setIsNotificationOpen(false);
+      }
+    };
+
+    const handleEscapeKey = (event) => {
+      if (event.key === "Escape") {
+        setIsNotificationOpen(false);
+      }
+    };
+
+    if (isNotificationOpen) {
+      document.addEventListener("mousedown", handleOutsideClick);
+      document.addEventListener("touchstart", handleOutsideClick);
+      document.addEventListener("keydown", handleEscapeKey);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("touchstart", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscapeKey);
+    };
+
+  }, [isNotificationOpen]);
+
+  // =====================================
+  // TOGGLE NOTIFICATION POPUP
+  // =====================================
+
+  const handleNotificationClick = () => {
+    setIsNotificationOpen((previous) => !previous);
+  };
+
+  // =====================================
+  // VIEW ALL NOTIFICATIONS
+  // =====================================
+
+  const handleViewAllNotifications = () => {
+    setIsNotificationOpen(false);
+    handleNavigation("notifications");
+  };
+
+  // =====================================
+  // NOTIFICATION DETAILS
+  // =====================================
+
+  const getNotificationTitle = (item) => {
+    if (item.title) {
+      return item.title;
+    }
+
+    if (item.type) {
+      return String(item.type)
+        .replace(/[-_]/g, " ")
+        .replace(/\b\w/g, (letter) => letter.toUpperCase());
+    }
+
+    return "Notification";
+  };
+
+  const getNotificationMessage = (item) => {
+    return (
+      item.message ||
+      item.description ||
+      item.text ||
+      "You have a new notification."
+    );
+  };
+
+  const getNotificationTime = (item) => {
+    const timeValue = item.createdAt || item.timestamp || item.date;
+
+    if (!timeValue) {
+      return "";
+    }
+
+    const parsedDate = new Date(timeValue);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+      return "";
+    }
+
+    return parsedDate.toLocaleString();
+  };
+
+  // =====================================
+  // SIDEBAR MENU ITEMS
+  // =====================================
+
   const menuItems = [
     { label: "Dashboard", page: "user-dashboard", icon: "⌂" },
     { label: "Explore Celebrities", page: "explore-celebrities", icon: "✦" },
@@ -29,6 +132,10 @@ function UserDashboard({
     { label: "Contact / Help", page: "contact-help", icon: "?" },
     { label: "Settings", page: "user-settings", icon: "⚙" }
   ];
+
+  // =====================================
+  // POPULAR CELEBRITIES
+  // =====================================
 
   const celebrities = [
     {
@@ -57,6 +164,10 @@ function UserDashboard({
     }
   ];
 
+  // =====================================
+  // DASHBOARD BOOKINGS
+  // =====================================
+
   const dashboardBookings = [
     {
       name: "Allu Arjun",
@@ -72,6 +183,10 @@ function UserDashboard({
     }
   ];
 
+  // =====================================
+  // MAIN JSX
+  // =====================================
+
   return (
     <div className="user-dashboard">
 
@@ -86,19 +201,19 @@ function UserDashboard({
         <p className="user-sidebar-heading">MAIN MENU</p>
 
         <nav className="user-sidebar-menu">
+
           {menuItems.map((item) => {
+
             const isActive =
               activePage === item.page ||
               (item.page === "explore-celebrities" &&
-                activePage === "celebrity-profile") ||
-              (item.page === "explore-celebrities" &&
-                activePage === "celebrityProfile") ||
-              (item.page === "explore-celebrities" &&
-                activePage === "book-celebrity") ||
-              (item.page === "explore-celebrities" &&
-                activePage === "booking") ||
-              (item.page === "explore-celebrities" &&
-                activePage === "booking-confirmation");
+                [
+                  "celebrity-profile",
+                  "celebrityProfile",
+                  "book-celebrity",
+                  "booking",
+                  "booking-confirmation"
+                ].includes(activePage));
 
             return (
               <button
@@ -109,7 +224,11 @@ function UserDashboard({
                 }`}
                 onClick={() => handleNavigation(item.page)}
               >
-                <span className="user-menu-icon">{item.icon}</span>
+
+                <span className="user-menu-icon">
+                  {item.icon}
+                </span>
+
                 <span>{item.label}</span>
 
                 {item.page === "notifications" &&
@@ -118,19 +237,24 @@ function UserDashboard({
                       {unreadCount > 99 ? "99+" : unreadCount}
                     </span>
                   )}
+
               </button>
             );
           })}
+
         </nav>
 
         <div className="user-sidebar-bottom">
 
           <div className="user-sidebar-profile">
+
             <div className="user-profile-avatar">U</div>
+
             <div className="user-profile-info">
               <strong>Member Account</strong>
               <span>Welcome to CelebBridge</span>
             </div>
+
           </div>
 
           <button
@@ -142,6 +266,7 @@ function UserDashboard({
           </button>
 
         </div>
+
       </aside>
 
       {/* MAIN CONTENT */}
@@ -150,33 +275,168 @@ function UserDashboard({
         {showDashboard ? (
           <>
 
+            {/* TOP NAVIGATION BAR */}
             <header className="user-topbar">
+
               <div>
-                <span className="user-topbar-label">USER PORTAL</span>
+                <span className="user-topbar-label">
+                  USER PORTAL
+                </span>
+
                 <h2>Dashboard</h2>
               </div>
 
-              <button
-                type="button"
-                className="user-topbar-notification"
-                onClick={() => handleNavigation("notifications")}
-                aria-label="Open notifications"
+              {/* NOTIFICATION BELL AND POPUP */}
+              <div
+                className="user-notification-wrapper"
+                ref={notificationRef}
               >
-                ♢
-                {unreadCount > 0 && (
-                  <span className="user-notification-badge">
-                    {unreadCount > 99 ? "99+" : unreadCount}
-                  </span>
+
+                <button
+                  type="button"
+                  className="user-topbar-notification"
+                  onClick={handleNotificationClick}
+                  aria-label="Show notifications"
+                  aria-expanded={isNotificationOpen}
+                  aria-controls="user-notification-dropdown"
+                >
+                  ♢
+
+                  {unreadCount > 0 && (
+                    <span className="user-notification-badge">
+                      {unreadCount > 99 ? "99+" : unreadCount}
+                    </span>
+                  )}
+
+                </button>
+
+                {/* NOTIFICATION DROPDOWN */}
+                {isNotificationOpen && (
+
+                  <div
+                    className="user-notification-dropdown"
+                    id="user-notification-dropdown"
+                    role="dialog"
+                    aria-label="Notifications"
+                  >
+
+                    <div className="user-notification-dropdown-header">
+
+                      <div>
+                        <h3>Notifications</h3>
+
+                        <p>
+                          You have {unreadCount} unread notification
+                          {unreadCount !== 1 ? "s" : ""}
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        className="user-notification-close"
+                        onClick={() => setIsNotificationOpen(false)}
+                        aria-label="Close notifications"
+                      >
+                        ×
+                      </button>
+
+                    </div>
+
+                    <div className="user-notification-dropdown-list">
+
+                      {notifications.length > 0 ? (
+
+                        notifications.slice(0, 5).map((item, index) => (
+
+                          <div
+                            className={`user-notification-item ${
+                              !item.read ? "unread" : ""
+                            }`}
+                            key={item.id || index}
+                          >
+
+                            <div className="user-notification-item-icon">
+                              ♢
+                            </div>
+
+                            <div className="user-notification-item-content">
+
+                              <div className="user-notification-item-heading">
+                                <h4>
+                                  {getNotificationTitle(item)}
+                                </h4>
+
+                                {!item.read && (
+                                  <span className="user-notification-unread-dot"></span>
+                                )}
+                              </div>
+
+                              <p>
+                                {getNotificationMessage(item)}
+                              </p>
+
+                              {getNotificationTime(item) && (
+                                <small>
+                                  {getNotificationTime(item)}
+                                </small>
+                              )}
+
+                            </div>
+
+                          </div>
+
+                        ))
+
+                      ) : (
+
+                        <div className="user-notification-empty">
+
+                          <div className="user-notification-empty-icon">
+                            ♢
+                          </div>
+
+                          <h4>No Notifications Yet</h4>
+
+                          <p>
+                            You're all caught up! New updates will
+                            appear here.
+                          </p>
+
+                        </div>
+
+                      )}
+
+                    </div>
+
+                    {notifications.length > 0 && (
+                      <button
+                        type="button"
+                        className="user-notification-view-all"
+                        onClick={handleViewAllNotifications}
+                      >
+                        View All Notifications →
+                      </button>
+                    )}
+
+                  </div>
+
                 )}
-              </button>
+
+              </div>
+
             </header>
 
+            {/* WELCOME BANNER */}
             <section className="user-welcome-banner">
+
               <div>
+
                 <span className="user-welcome-tag">
                   WELCOME TO CELEBBRIDGE
                 </span>
+
                 <h1>Hello, Welcome! ✨</h1>
+
                 <p>
                   Discover your favourite celebrities and make
                   unforgettable memories with them.
@@ -191,11 +451,14 @@ function UserDashboard({
                 >
                   Explore Celebrities <span>→</span>
                 </button>
+
               </div>
 
               <div className="user-welcome-decoration">✦</div>
+
             </section>
 
+            {/* STATISTICS */}
             <section className="user-stats-grid">
 
               <div className="user-stat-card">
@@ -208,22 +471,26 @@ function UserDashboard({
               <div className="user-stat-card">
                 <div className="user-stat-icon">✓</div>
                 <span>Confirmed</span>
+
                 <h2>
                   {dashboardBookings.filter(
                     (booking) => booking.status === "Confirmed"
                   ).length}
                 </h2>
+
                 <small>Successfully approved</small>
               </div>
 
               <div className="user-stat-card">
                 <div className="user-stat-icon">◷</div>
                 <span>Pending</span>
+
                 <h2>
                   {dashboardBookings.filter(
                     (booking) => booking.status === "Pending Review"
                   ).length}
                 </h2>
+
                 <small>Awaiting confirmation</small>
               </div>
 
@@ -236,11 +503,16 @@ function UserDashboard({
 
             </section>
 
+            {/* POPULAR CELEBRITIES */}
             <section className="user-dashboard-section">
 
               <div className="user-section-heading">
+
                 <div>
-                  <span className="user-section-label">DISCOVER</span>
+                  <span className="user-section-label">
+                    DISCOVER
+                  </span>
+
                   <h2>Popular Telugu Stars</h2>
                 </div>
 
@@ -253,20 +525,25 @@ function UserDashboard({
                 >
                   View All →
                 </button>
+
               </div>
 
               <div className="user-celebrity-grid">
+
                 {celebrities.map((celebrity) => (
+
                   <article
                     className="user-celebrity-card"
                     key={celebrity.id}
                   >
+
                     <img
                       src={celebrity.image}
                       alt={celebrity.name}
                     />
 
                     <div className="user-celebrity-card-content">
+
                       <span>{celebrity.category}</span>
                       <h3>{celebrity.name}</h3>
                       <p>{celebrity.description}</p>
@@ -274,25 +551,32 @@ function UserDashboard({
                       <button
                         type="button"
                         onClick={() =>
-                          handleNavigation(
-                            "explore-celebrities"
-                          )
+                          handleNavigation("explore-celebrities")
                         }
                       >
                         Explore Profile →
                       </button>
+
                     </div>
+
                   </article>
+
                 ))}
+
               </div>
 
             </section>
 
+            {/* RECENT BOOKINGS */}
             <section className="user-dashboard-section">
 
               <div className="user-section-heading">
+
                 <div>
-                  <span className="user-section-label">YOUR ACTIVITY</span>
+                  <span className="user-section-label">
+                    YOUR ACTIVITY
+                  </span>
+
                   <h2>Recent Bookings</h2>
                 </div>
 
@@ -303,11 +587,15 @@ function UserDashboard({
                 >
                   View All →
                 </button>
+
               </div>
 
               <div className="user-booking-list">
+
                 {dashboardBookings.map((booking, index) => (
+
                   <div className="user-booking-row" key={index}>
+
                     <div className="user-booking-avatar">
                       {booking.name.charAt(0)}
                     </div>
@@ -327,24 +615,32 @@ function UserDashboard({
                     >
                       {booking.status}
                     </span>
+
                   </div>
+
                 ))}
+
               </div>
 
             </section>
 
+            {/* FOOTER */}
             <footer className="user-dashboard-footer">
               © 2026 CelebBridge. All rights reserved.
             </footer>
 
           </>
+
         ) : (
+
           <div className="user-child-page">
             {children}
           </div>
+
         )}
 
       </main>
+
     </div>
   );
 }

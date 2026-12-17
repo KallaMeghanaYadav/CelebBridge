@@ -37,7 +37,6 @@ function Landing({ onJoin, onViewProfile }) {
           <a href="#home">Home</a>
           <a href="#celebrities">Explore</a>
           <a href="#about">About</a>
-          <a href="#join">Join</a>
         </div>
 
         <div className="nav-actions">
