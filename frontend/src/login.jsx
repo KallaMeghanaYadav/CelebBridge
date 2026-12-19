@@ -1,20 +1,7 @@
-
-import React, { useState } from 'react';
+import React from 'react';
 import './Login.css';
 
-function Login({ onBack, onSignUp, onAdminLogin, onLogin }) {
-
-  const [role, setRole] = useState('user');
-
-  const handleLogin = (e) => {
-    e.preventDefault();
-
-    // Navigate according to selected account role
-    if (onLogin) {
-      onLogin(role);
-    }
-  };
-
+function Login({ onBack }) {
   return (
     <div className="login-container">
 
@@ -28,7 +15,7 @@ function Login({ onBack, onSignUp, onAdminLogin, onLogin }) {
 
         <h2>Login to your account</h2>
 
-        <form onSubmit={handleLogin}>
+        <form onSubmit={(e) => e.preventDefault()}>
 
           <input
             type="email"
@@ -42,74 +29,17 @@ function Login({ onBack, onSignUp, onAdminLogin, onLogin }) {
             required
           />
 
-          {/* ROLE SELECTOR */}
-          <div className="role-selector">
-
-            <label className="role-label">
-              Login As
-            </label>
-
-            <div className="role-options">
-
-              <button
-                type="button"
-                className={`role-option ${role === 'user' ? 'active' : ''}`}
-                onClick={() => setRole('user')}
-              >
-                <span>👤</span>
-                <span>User</span>
-              </button>
-
-              <button
-                type="button"
-                className={`role-option ${role === 'celebrity' ? 'active' : ''}`}
-                onClick={() => setRole('celebrity')}
-              >
-                <span>⭐</span>
-                <span>Celebrity</span>
-              </button>
-
-            </div>
-
-          </div>
-
           <button type="submit">
-            Login as {role === 'user' ? 'User' : 'Celebrity'} →
+            Login
           </button>
 
         </form>
 
-        {/* SIGN UP SECTION */}
         <p className="signup-text">
           Don't have an account?{' '}
-          <a
-            href="#signup"
-            onClick={(e) => {
-              e.preventDefault();
-              if (onSignUp) onSignUp();
-            }}
-          >
-            Sign Up
-          </a>
+          <a href="#signup">Sign Up</a>
         </p>
 
-        {/* ADMIN LOGIN SECTION */}
-        <div className="admin-signin-bar">
-
-          <span>🛡️</span>
-
-          <span>Are you CelebBridge Admin?</span>
-
-          <button
-            type="button"
-            onClick={onAdminLogin}
-          >
-            Admin Sign In
-          </button>
-
-        </div>
-
-        {/* BACK TO HOME */}
         <button
           type="button"
           className="back-button"

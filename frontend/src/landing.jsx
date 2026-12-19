@@ -1,33 +1,16 @@
-
 import './Landing.css';
-
-function Landing({ onJoin, onViewProfile }) {
+function Landing({ onJoin }) {
 
   const celebrities = [
-    {
-      name: 'Prabhas',
-      category: 'Actor',
-      emoji: '🎬',
-      color: 'pink'
-    },
-    {
-      name: 'Sid Sriram',
-      category: 'Singer',
-      emoji: '🎤',
-      color: 'purple'
-    },
-    {
-      name: 'Deepthi Sunaina',
-      category: 'Creator',
-      emoji: '✨',
-      color: 'blue'
-    }
+    { name: 'Alex Morgan', category: 'Actor', emoji: '🎬', color: 'pink' },
+    { name: 'Sophia Lee', category: 'Singer', emoji: '🎤', color: 'purple' },
+    { name: 'Ryan Carter', category: 'Creator', emoji: '✨', color: 'blue' }
   ];
 
   return (
     <div className="app">
 
-      {/* Fixed Navigation Bar */}
+      {/* Navigation Bar */}
       <nav className="navbar">
         <a href="#home" className="logo">
           Celeb<span>Bridge.</span>
@@ -39,14 +22,12 @@ function Landing({ onJoin, onViewProfile }) {
           <a href="#about">About</a>
         </div>
 
-        <div className="nav-actions">
-          <button
-            className="nav-button"
-            onClick={onJoin}
-          >
-            Join Now ↗
-          </button>
-        </div>
+        <button
+          className="nav-button"
+          onClick={onJoin}
+        >
+          Join Now ↗
+        </button>
       </nav>
 
       {/* Hero Section */}
@@ -170,18 +151,7 @@ function Landing({ onJoin, onViewProfile }) {
               <div className="person-info">
                 <p>{person.category}</p>
                 <h3>{person.name}</h3>
-
-                <button
-                  type="button"
-                  className="view-profile-btn"
-                  onClick={() => {
-                    if (onViewProfile) {
-                      onViewProfile(person);
-                    }
-                  }}
-                >
-                  View Profile ↗
-                </button>
+                <a href="#join">View Profile ↗</a>
               </div>
             </div>
           ))}
