@@ -1,6 +1,7 @@
 
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { requireRole } from '@/lib/auth';
 
 type RouteContext = {
   params: Promise<{ id: string }>;
@@ -69,6 +70,16 @@ export async function PUT(
 ) {
   try {
     const { id } = await params;
+
+    // Admin, or the celebrity who owns this profile (RLS enforces ownership).
+    const session = await requireRole('admin', 'celebrity');
+    if (session.error) {
+      return NextResponse.json(
+        { success: false, message: session.error.message },
+        { status: session.error.status }
+      );
+    }
+
     const body = await request.json();
 
     const allowedFields = [
@@ -140,7 +151,7 @@ export async function PUT(
       );
     }
 
-    const supabase = await createClient();
+    const { supabase } = session;
 
     const { data: celebrity, error } = await supabase
       .from('celebrities')
@@ -197,7 +208,15 @@ export async function DELETE(
 ) {
   try {
     const { id } = await params;
-    const supabase = await createClient();
+
+    const session = await requireRole('admin');
+    if (session.error) {
+      return NextResponse.json(
+        { success: false, message: session.error.message },
+        { status: session.error.status }
+      );
+    }
+    const { supabase } = session;
 
     const { data: celebrity, error } = await supabase
       .from('celebrities')
