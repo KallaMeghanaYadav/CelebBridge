@@ -3,39 +3,46 @@ import React, { useState } from "react";
 import "./AdminLogin.css";
 
 function AdminLogin({ onBack, onLogin }) {
-
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setMessage("");
 
     if (!email || !password) {
       setMessage("Please enter your email and password.");
       return;
     }
 
-    // Demo navigation only.
-    // Real admin authentication will be added with the backend.
-    if (onLogin) {
-      onLogin();
+    setLoading(true);
+
+    try {
+      const result = await onLogin({ email, password });
+
+      if (!result || !result.success) {
+        setMessage(
+          result?.message || "Admin login failed. Please try again."
+        );
+      }
+    } catch (error) {
+      console.error("Admin login error:", error);
+      setMessage("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
     <div className="admin-login-container">
-
-      {/* Background Effects */}
       <div className="admin-stars"></div>
       <div className="admin-glow admin-glow-one"></div>
       <div className="admin-glow admin-glow-two"></div>
 
-      {/* Login Card */}
       <div className="admin-login-card">
-
-        {/* Logo */}
         <div className="admin-logo">
           CelebBridge<span>.</span>
         </div>
@@ -44,10 +51,7 @@ function AdminLogin({ onBack, onLogin }) {
           <span>✦</span>
         </div>
 
-        {/* Heading */}
-        <p className="admin-tagline">
-          ✦ ADMINISTRATION PORTAL ✦
-        </p>
+        <p className="admin-tagline">✦ ADMINISTRATION PORTAL ✦</p>
 
         <h1>Welcome Back, Admin</h1>
 
@@ -55,12 +59,8 @@ function AdminLogin({ onBack, onLogin }) {
           Sign in to manage your CelebBridge platform.
         </p>
 
-        {/* Login Form */}
         <form onSubmit={handleSubmit}>
-
-          <label htmlFor="admin-email">
-            Admin Email Address
-          </label>
+          <label htmlFor="admin-email">Admin Email Address</label>
 
           <input
             id="admin-email"
@@ -74,12 +74,9 @@ function AdminLogin({ onBack, onLogin }) {
             required
           />
 
-          <label htmlFor="admin-password">
-            Password
-          </label>
+          <label htmlFor="admin-password">Password</label>
 
           <div className="admin-password-box">
-
             <input
               id="admin-password"
               type={showPassword ? "text" : "password"}
@@ -99,7 +96,6 @@ function AdminLogin({ onBack, onLogin }) {
             >
               {showPassword ? "Hide" : "Show"}
             </button>
-
           </div>
 
           <div className="admin-forgot-password">
@@ -107,7 +103,9 @@ function AdminLogin({ onBack, onLogin }) {
               href="#forgot-password"
               onClick={(e) => {
                 e.preventDefault();
-                setMessage("Please contact the system administrator to reset your password.");
+                setMessage(
+                  "Please contact the system administrator to reset your password."
+                );
               }}
             >
               Forgot Password?
@@ -117,25 +115,23 @@ function AdminLogin({ onBack, onLogin }) {
           <button
             type="submit"
             className="admin-login-button"
+            disabled={loading}
           >
-            Login to Admin Panel →
+            {loading
+              ? "Logging in..."
+              : "Login to Admin Panel →"}
           </button>
 
           {message && (
-            <p className="admin-login-message">
-              {message}
-            </p>
+            <p className="admin-login-message">{message}</p>
           )}
-
         </form>
 
-        {/* Security Information */}
         <div className="admin-security">
           <span>🔒</span>
           <p>Authorized Admin Access Only</p>
         </div>
 
-        {/* Back Button */}
         <button
           type="button"
           className="admin-back-button"
@@ -143,14 +139,11 @@ function AdminLogin({ onBack, onLogin }) {
         >
           ← Back to Website
         </button>
-
       </div>
 
-      {/* Footer */}
       <footer className="admin-login-footer">
         © 2026 CelebBridge. All Rights Reserved.
       </footer>
-
     </div>
   );
 }

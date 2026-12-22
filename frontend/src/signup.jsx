@@ -3,10 +3,10 @@ import React, { useState } from "react";
 import "./signup.css";
 
 function SignUp({ onBack, onLogin }) {
-
-  const [role, setRole] = useState("Shop Owner");
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [isError, setIsError] = useState(false);
 
   const [form, setForm] = useState({
     name: "",
@@ -16,7 +16,6 @@ function SignUp({ onBack, onLogin }) {
     confirmPassword: "",
   });
 
-  // Handle Input Changes
   const handleChange = (e) => {
     setForm({
       ...form,
@@ -26,16 +25,69 @@ function SignUp({ onBack, onLogin }) {
     setMessage("");
   };
 
-  // Handle Form Submission
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+
+    setMessage("");
+    setIsError(false);
 
     if (form.password !== form.confirmPassword) {
       setMessage("Passwords do not match!");
+      setIsError(true);
       return;
     }
 
-    setMessage("Your registration details are submitted!");
+    if (form.password.length < 8) {
+      setMessage("Password must contain at least 8 characters.");
+      setIsError(true);
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      const response = await fetch("/api/auth/signup", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: form.name.trim(),
+          email: form.email.trim().toLowerCase(),
+          phone: form.phone.trim(),
+          password: form.password,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || "Registration failed. Please try again."
+        );
+      }
+
+      setIsError(false);
+      setMessage(
+        result.message || "Your account has been created successfully!"
+      );
+
+      setForm({
+        name: "",
+        email: "",
+        phone: "",
+        password: "",
+        confirmPassword: "",
+      });
+    } catch (error) {
+      console.error("Signup error:", error);
+      setIsError(true);
+      setMessage(
+        error.message || "Unable to connect to the server. Please try again."
+      );
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -43,25 +95,19 @@ function SignUp({ onBack, onLogin }) {
 
       {/* Navbar */}
       <nav className="signup-navbar">
-
         <h2>
           Celeb<span>Bridge.</span>
         </h2>
 
-        <button
-          type="button"
-          onClick={onBack}
-        >
+        <button type="button" onClick={onBack}>
           ← Back to Login
         </button>
-
       </nav>
 
       {/* Main Section */}
       <main className="signup-main">
 
         <div className="signup-heading">
-
           <p className="signup-tag">
             ✦ YOUR WORLD. YOUR STAGE. ✦
           </p>
@@ -71,7 +117,6 @@ function SignUp({ onBack, onLogin }) {
           <p>
             Create your account and connect with your favourite stars.
           </p>
-
         </div>
 
         {/* Registration Form */}
@@ -87,14 +132,12 @@ function SignUp({ onBack, onLogin }) {
 
             <label>Register As</label>
 
-            <select
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-            >
-              <option>Shop Owner</option>
-              <option>Celebrity</option>
-              <option>Celebrity Manager</option>
-            </select>
+            <input
+              type="text"
+              value="Shop Owner / User"
+              readOnly
+              className="signup-role-field"
+            />
 
             <label>Full Name</label>
 
@@ -125,6 +168,7 @@ function SignUp({ onBack, onLogin }) {
               name="phone"
               placeholder="Enter 10 digit mobile number"
               pattern="[0-9]{10}"
+              maxLength="10"
               value={form.phone}
               onChange={handleChange}
               required
@@ -183,13 +227,19 @@ function SignUp({ onBack, onLogin }) {
             <button
               type="submit"
               className="signup-button"
+              disabled={isLoading}
             >
-              Create Account →
+              {isLoading ? "Creating Account..." : "Create Account →"}
             </button>
 
             {/* Registration Message */}
             {message && (
-              <p className="signup-message">
+              <p
+                className="signup-message"
+                style={{
+                  color: isError ? "#ff6b81" : "#a8e6a3",
+                }}
+              >
                 {message}
               </p>
             )}
@@ -198,7 +248,6 @@ function SignUp({ onBack, onLogin }) {
 
           {/* Login Navigation */}
           <p className="login-link">
-
             Already have an account?{" "}
 
             <button
@@ -207,7 +256,6 @@ function SignUp({ onBack, onLogin }) {
             >
               Sign In
             </button>
-
           </p>
 
         </div>

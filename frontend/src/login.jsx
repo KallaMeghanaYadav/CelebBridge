@@ -5,19 +5,40 @@ import './Login.css';
 function Login({ onBack, onSignUp, onAdminLogin, onLogin }) {
 
   const [role, setRole] = useState('user');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [message, setMessage] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
 
-    // Navigate according to selected account role
-    if (onLogin) {
-      onLogin(role);
+    setMessage('');
+    setLoading(true);
+
+    try {
+      const result = await onLogin({
+        email,
+        password,
+        role
+      });
+
+      if (!result || !result.success) {
+        setMessage(
+          result?.message || 'Login failed. Please try again.'
+        );
+      }
+
+    } catch (error) {
+      console.error('Login error:', error);
+      setMessage('Something went wrong. Please try again.');
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
     <div className="login-container">
-
       <div className="login-box">
 
         <h1>
@@ -33,12 +54,22 @@ function Login({ onBack, onSignUp, onAdminLogin, onLogin }) {
           <input
             type="email"
             placeholder="Enter your email"
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setMessage('');
+            }}
             required
           />
 
           <input
             type="password"
             placeholder="Enter your password"
+            value={password}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              setMessage('');
+            }}
             required
           />
 
@@ -54,7 +85,10 @@ function Login({ onBack, onSignUp, onAdminLogin, onLogin }) {
               <button
                 type="button"
                 className={`role-option ${role === 'user' ? 'active' : ''}`}
-                onClick={() => setRole('user')}
+                onClick={() => {
+                  setRole('user');
+                  setMessage('');
+                }}
               >
                 <span>👤</span>
                 <span>User</span>
@@ -63,23 +97,32 @@ function Login({ onBack, onSignUp, onAdminLogin, onLogin }) {
               <button
                 type="button"
                 className={`role-option ${role === 'celebrity' ? 'active' : ''}`}
-                onClick={() => setRole('celebrity')}
+                onClick={() => {
+                  setRole('celebrity');
+                  setMessage('');
+                }}
               >
                 <span>⭐</span>
                 <span>Celebrity</span>
               </button>
 
             </div>
-
           </div>
 
-          <button type="submit">
-            Login as {role === 'user' ? 'User' : 'Celebrity'} →
+          <button type="submit" disabled={loading}>
+            {loading
+              ? 'Logging in...'
+              : `Login as ${role === 'user' ? 'User' : 'Celebrity'} →`}
           </button>
+
+          {message && (
+            <p className="login-message">
+              {message}
+            </p>
+          )}
 
         </form>
 
-        {/* SIGN UP SECTION */}
         <p className="signup-text">
           Don't have an account?{' '}
           <a
@@ -93,11 +136,8 @@ function Login({ onBack, onSignUp, onAdminLogin, onLogin }) {
           </a>
         </p>
 
-        {/* ADMIN LOGIN SECTION */}
         <div className="admin-signin-bar">
-
           <span>🛡️</span>
-
           <span>Are you CelebBridge Admin?</span>
 
           <button
@@ -106,10 +146,8 @@ function Login({ onBack, onSignUp, onAdminLogin, onLogin }) {
           >
             Admin Sign In
           </button>
-
         </div>
 
-        {/* BACK TO HOME */}
         <button
           type="button"
           className="back-button"
@@ -119,7 +157,6 @@ function Login({ onBack, onSignUp, onAdminLogin, onLogin }) {
         </button>
 
       </div>
-
     </div>
   );
 }

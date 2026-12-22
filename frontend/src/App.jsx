@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 
 // =================================
@@ -152,6 +151,66 @@ function App() {
     }
 
     setPageState(nextPage);
+  };
+
+  // =================================
+  // AUTHENTICATE USER WITH BACKEND
+  // =================================
+
+  const handleAuthentication = async (email, password, role) => {
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ email, password, role })
+      });
+
+      const result = await response.json();
+      const loggedInUser = result.user || result.data?.user;
+
+      if (!response.ok || !loggedInUser) {
+        return {
+          success: false,
+          message:
+            result.message ||
+            result.error ||
+            'Login failed. Please check your details and try again.'
+        };
+      }
+
+      // Always use the role returned by the database, not the selected role.
+      setUserProfile(previousProfile => ({
+        ...previousProfile,
+        fullName: loggedInUser.name || loggedInUser.full_name || '',
+        email: loggedInUser.email || email,
+        phone: loggedInUser.phone || ''
+      }));
+
+      if (loggedInUser.role === 'admin') {
+        setPage('admin-dashboard');
+      } else if (loggedInUser.role === 'celebrity') {
+        setPage('celebrity-dashboard');
+      } else if (loggedInUser.role === 'user') {
+        setPage('user-dashboard');
+      } else {
+        return {
+          success: false,
+          message: 'This account has an unsupported role.'
+        };
+      }
+
+      return { success: true, user: loggedInUser };
+
+    } catch (error) {
+      console.error('Login request failed:', error);
+
+      return {
+        success: false,
+        message: 'Unable to connect to the server. Please try again.'
+      };
+    }
   };
 
   // =================================
@@ -857,7 +916,9 @@ function App() {
     return (
       <AdminLogin
         onBack={() => setPage('home')}
-        onLogin={() => setPage('admin-dashboard')}
+        onLogin={({ email, password }) =>
+          handleAuthentication(email, password, 'admin')
+        }
       />
     );
   }
@@ -1276,13 +1337,9 @@ function App() {
         onBack={() => setPage('home')}
         onSignUp={() => setPage('signup')}
         onAdminLogin={() => setPage('admin-login')}
-        onLogin={(role) => {
-          if (role === 'celebrity') {
-            setPage('celebrity-dashboard');
-          } else {
-            setPage('user-dashboard');
-          }
-        }}
+        onLogin={({ email, password, role }) =>
+          handleAuthentication(email, password, role)
+        }
       />
     );
   }
