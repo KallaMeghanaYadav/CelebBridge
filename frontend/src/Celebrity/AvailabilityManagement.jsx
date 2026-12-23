@@ -6,11 +6,10 @@ function AvailabilityManagement({ onBack }) {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState("");
   const [availability, setAvailability] = useState({});
-  const [selectedSlots, setSelectedSlots] = useState([
-    "10:00 AM - 12:00 PM",
-    "02:00 PM - 04:00 PM",
-  ]);
+  const [selectedSlots, setSelectedSlots] = useState([]);
   const [savedMessage, setSavedMessage] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
   const timeSlots = [
     "09:00 AM - 10:00 AM",
@@ -21,25 +20,39 @@ function AvailabilityManagement({ onBack }) {
     "06:00 PM - 08:00 PM",
   ];
 
-  // Load previously saved availability
+  const defaultSlots = [
+    "10:00 AM - 12:00 PM",
+    "02:00 PM - 04:00 PM",
+  ];
+
+  // Load availability from Supabase
   useEffect(() => {
-    const savedData = localStorage.getItem("celebrityAvailability");
-
-    if (savedData) {
+    const loadAvailability = async () => {
       try {
-        const parsedData = JSON.parse(savedData);
+        const response = await fetch("/api/celebrity/availability", {
+          method: "GET",
+          credentials: "same-origin",
+        });
 
-        setAvailability(parsedData.availability || {});
-        setSelectedSlots(
-          parsedData.selectedSlots || [
-            "10:00 AM - 12:00 PM",
-            "02:00 PM - 04:00 PM",
-          ]
-        );
-      } catch {
-        console.error("Unable to load saved availability.");
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.message || "Unable to load availability.");
+        }
+
+        const savedAvailability =
+          result.data?.availability || result.availability || {};
+
+        setAvailability(savedAvailability);
+      } catch (error) {
+        console.error("Load availability error:", error);
+        setSavedMessage(error.message || "Unable to load availability.");
+      } finally {
+        setLoading(false);
       }
-    }
+    };
+
+    loadAvailability();
   }, []);
 
   // Format date as YYYY-MM-DD
@@ -83,6 +96,7 @@ function AvailabilityManagement({ onBack }) {
     if (date < today) return;
 
     setSelectedDate(date);
+    setSelectedSlots(availability[date] || []);
     setSavedMessage("");
   };
 
@@ -93,60 +107,119 @@ function AvailabilityManagement({ onBack }) {
       return;
     }
 
+    if (status === "available") {
+      const slotsToUse =
+        selectedSlots.length > 0 ? selectedSlots : defaultSlots;
+
+      setSelectedSlots(slotsToUse);
+
+      setAvailability((previous) => ({
+        ...previous,
+        [selectedDate]: slotsToUse,
+      }));
+    } else {
+      setSelectedSlots([]);
+
+      setAvailability((previous) => ({
+        ...previous,
+        [selectedDate]: [],
+      }));
+    }
+
+    setSavedMessage("");
+  };
+
+  // Toggle time slots for the selected date
+  const toggleTimeSlot = (slot) => {
+    if (!selectedDate) {
+      setSavedMessage("Please select a date first.");
+      return;
+    }
+
+    const updatedSlots = selectedSlots.includes(slot)
+      ? selectedSlots.filter((item) => item !== slot)
+      : [...selectedSlots, slot];
+
+    setSelectedSlots(updatedSlots);
+
     setAvailability((previous) => ({
       ...previous,
-      [selectedDate]: status,
+      [selectedDate]: updatedSlots,
     }));
 
     setSavedMessage("");
   };
 
-  // Toggle time slots
-  const toggleTimeSlot = (slot) => {
-    setSelectedSlots((previous) =>
-      previous.includes(slot)
-        ? previous.filter((item) => item !== slot)
-        : [...previous, slot]
-    );
+  // Save availability to Supabase
+  const handleSave = async () => {
+    if (!Object.keys(availability).length) {
+      setSavedMessage("Please select a date and update its availability first.");
+      return;
+    }
 
+    setSaving(true);
     setSavedMessage("");
-  };
-
-  // Save availability
-  const handleSave = () => {
-    const data = {
-      availability,
-      selectedSlots,
-    };
 
     try {
-      localStorage.setItem(
-        "celebrityAvailability",
-        JSON.stringify(data)
-      );
+      for (const [date, slots] of Object.entries(availability)) {
+        const response = await fetch("/api/celebrity/availability", {
+          method: "PUT",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            date,
+            slots,
+          }),
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            result.message || `Unable to save availability for ${date}.`
+          );
+        }
+      }
 
       setSavedMessage("Your availability has been saved successfully!");
-    } catch {
-      setSavedMessage("Unable to save availability. Please try again.");
+    } catch (error) {
+      console.error("Save availability error:", error);
+      setSavedMessage(error.message || "Unable to save availability. Please try again.");
+    } finally {
+      setSaving(false);
     }
   };
 
   const availableCount = Object.values(availability).filter(
-    (status) => status === "available"
+    (slots) => Array.isArray(slots) && slots.length > 0
   ).length;
 
   const unavailableCount = Object.values(availability).filter(
-    (status) => status === "unavailable"
+    (slots) => Array.isArray(slots) && slots.length === 0
   ).length;
 
-  const selectedStatus = selectedDate
-    ? availability[selectedDate] || "not-set"
-    : "not-set";
+  const selectedStatus = !selectedDate
+    ? "not-set"
+    : !Object.prototype.hasOwnProperty.call(availability, selectedDate)
+    ? "not-set"
+    : availability[selectedDate]?.length > 0
+    ? "available"
+    : "unavailable";
+
+  if (loading) {
+    return (
+      <div className="availability-page">
+        <main className="availability-main">
+          <p>Loading your availability...</p>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="availability-page">
-
-      {/* MAIN CONTENT */}
       <main className="availability-main">
 
         {/* TOP BAR */}
@@ -268,7 +341,15 @@ function AvailabilityManagement({ onBack }) {
                   new Date(year, month, day)
                 );
 
-                const status = availability[date];
+                const hasSavedDate =
+                  Object.prototype.hasOwnProperty.call(availability, date);
+
+                const status = !hasSavedDate
+                  ? undefined
+                  : availability[date]?.length > 0
+                  ? "available"
+                  : "unavailable";
+
                 const isSelected = selectedDate === date;
                 const isPast = date < today;
                 const isToday = date === today;
@@ -391,7 +472,7 @@ function AvailabilityManagement({ onBack }) {
               </p>
               <h2>Available Time Slots</h2>
               <p className="time-description">
-                Select the time slots you generally accept for bookings.
+                Select the time slots you accept for the selected date.
               </p>
             </div>
 
@@ -413,6 +494,7 @@ function AvailabilityManagement({ onBack }) {
                   }`}
                   onClick={() => toggleTimeSlot(slot)}
                   aria-pressed={isSelected}
+                  disabled={!selectedDate}
                 >
                   <span>{isSelected ? "✓" : "◷"}</span>
                   {slot}
@@ -444,8 +526,9 @@ function AvailabilityManagement({ onBack }) {
             type="button"
             className="save-availability-button"
             onClick={handleSave}
+            disabled={saving}
           >
-            ✓ Save Availability
+            {saving ? "Saving..." : "✓ Save Availability"}
           </button>
         </section>
 

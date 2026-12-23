@@ -404,3 +404,52 @@
     align-items: flex-start;
   }
 }
+
+/* FIX: REGISTERED USER TEXT VISIBILITY */
+
+.user-management .user-table,
+.user-management .user-table tbody,
+.user-management .user-table tbody tr,
+.user-management .user-table tbody td {
+  color: #F5EFFF !important;
+}
+
+.user-management .user-table td strong {
+  color: #FFFFFF !important;
+}
+
+.user-management .user-table td small {
+  color: #CDBBEF !important;
+}
+
+.user-management .user-table th {
+  color: #D8C5FF !important;
+}
+
+/* USER DETAILS POPUP */
+.user-management .user-modal,
+.user-management .user-modal p,
+.user-management .user-modal strong {
+  color: #F5EFFF !important;
+}
+
+/* SEARCH INPUT */
+.user-management .user-filters input,
+.user-management .user-filters select {
+  color: #FFFFFF !important;
+}
+
+.user-management .user-filters input::placeholder {
+  color: #B9AFD6 !important;
+}
+/* FIX REGISTERED USERS HEADING */
+
+.user-management .user-table-heading h2 {
+  color: #F5EFFF !important;
+  -webkit-text-fill-color: #F5EFFF !important;
+}
+
+.user-management .user-table-heading p {
+  color: #CDBBEF !important;
+  -webkit-text-fill-color: #CDBBEF !important;
+}

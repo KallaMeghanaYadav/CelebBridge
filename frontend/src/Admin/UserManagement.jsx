@@ -1,123 +1,64 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import "./UserManagement.css";
 
 function UserManagement({ onBack }) {
-
-  const [users, setUsers] = useState([
-    {
-      id: 1,
-      name: "John Smith",
-      email: "john@gmail.com",
-      phone: "9876543210",
-      role: "Shop Owner",
-      status: "Active"
-    },
-    {
-      id: 2,
-      name: "Sophia Lee",
-      email: "sophia@gmail.com",
-      phone: "9876543211",
-      role: "Celebrity",
-      status: "Active"
-    },
-    {
-      id: 3,
-      name: "Ryan Carter",
-      email: "ryan@gmail.com",
-      phone: "9876543212",
-      role: "Celebrity Manager",
-      status: "Pending"
-    },
-    {
-      id: 4,
-      name: "Emma Wilson",
-      email: "emma@gmail.com",
-      phone: "9876543213",
-      role: "Shop Owner",
-      status: "Inactive"
-    },
-    {
-      id: 5,
-      name: "Alex Morgan",
-      email: "alex@gmail.com",
-      phone: "9876543214",
-      role: "Celebrity",
-      status: "Active"
-    },
-    {
-      id: 6,
-      name: "Olivia Brown",
-      email: "olivia@gmail.com",
-      phone: "9876543215",
-      role: "Celebrity Manager",
-      status: "Active"
-    }
-  ]);
-
+  const [users, setUsers] = useState([]);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("All");
   const [selectedUser, setSelectedUser] = useState(null);
-  const [editingUser, setEditingUser] = useState(null);
-  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // FETCH USERS FROM SUPABASE
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await fetch("/api/admin/users");
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            result.message ||
+            result.error ||
+            "Unable to retrieve users."
+          );
+        }
+
+        const fetchedUsers =
+          result.users ||
+          result.data?.users ||
+          [];
+
+        setUsers(fetchedUsers);
+      } catch (err) {
+        console.error("Fetch users error:", err);
+        setError(err.message || "Something went wrong.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUsers();
+  }, []);
 
   // SEARCH AND FILTER
   const filteredUsers = users.filter((user) => {
+    const name = (user.name || "").toLowerCase();
+    const email = (user.email || "").toLowerCase();
 
     const matchesSearch =
-      user.name.toLowerCase().includes(search.toLowerCase()) ||
-      user.email.toLowerCase().includes(search.toLowerCase());
+      name.includes(search.toLowerCase()) ||
+      email.includes(search.toLowerCase());
 
     const matchesRole =
       roleFilter === "All" || user.role === roleFilter;
 
     return matchesSearch && matchesRole;
   });
-
-  // CHANGE USER STATUS
-  const toggleStatus = (id) => {
-
-    setUsers(users.map((user) => {
-
-      if (user.id === id) {
-        return {
-          ...user,
-          status: user.status === "Active" ? "Inactive" : "Active"
-        };
-      }
-
-      return user;
-    }));
-
-    setMessage("User status updated successfully!");
-  };
-
-  // DELETE USER
-  const deleteUser = (id) => {
-
-    const confirmDelete = window.confirm(
-      "Are you sure you want to delete this user?"
-    );
-
-    if (confirmDelete) {
-      setUsers(users.filter((user) => user.id !== id));
-      setSelectedUser(null);
-      setMessage("User deleted successfully!");
-    }
-  };
-
-  // SAVE EDITED USER
-  const saveEdit = (e) => {
-
-    e.preventDefault();
-
-    setUsers(users.map((user) =>
-      user.id === editingUser.id ? editingUser : user
-    ));
-
-    setEditingUser(null);
-    setMessage("User details updated successfully!");
-  };
 
   // USER STATISTICS
   const activeUsers = users.filter(
@@ -128,15 +69,19 @@ function UserManagement({ onBack }) {
     (user) => user.status === "Pending"
   ).length;
 
+  // FORMAT ROLE
+  const formatRole = (role) => {
+    if (!role) return "—";
+    return role.charAt(0).toUpperCase() + role.slice(1);
+  };
+
   return (
     <div className="user-management">
 
-      {/* HEADER - CENTERED */}
-
+      {/* HEADER */}
       <header className="user-page-header">
 
         <div className="user-management-heading">
-
           <p className="user-breadcrumb">
             Admin Panel / User Management
           </p>
@@ -146,7 +91,6 @@ function UserManagement({ onBack }) {
           <p className="user-header-description">
             Manage and monitor all registered CelebBridge users.
           </p>
-
         </div>
 
         <button
@@ -160,7 +104,6 @@ function UserManagement({ onBack }) {
       </header>
 
       {/* STATISTICS */}
-
       <section className="user-stat-grid">
 
         <div className="user-stat-card">
@@ -184,14 +127,13 @@ function UserManagement({ onBack }) {
       </section>
 
       {/* USER TABLE */}
-
       <section className="user-table-container">
 
         <div className="user-table-heading">
 
           <div>
             <h2>Registered Users</h2>
-            <p>View and manage user accounts.</p>
+            <p>View all registered accounts.</p>
           </div>
 
           <span className="user-count">
@@ -201,7 +143,6 @@ function UserManagement({ onBack }) {
         </div>
 
         {/* SEARCH AND FILTER */}
-
         <div className="user-filters">
 
           <input
@@ -216,121 +157,106 @@ function UserManagement({ onBack }) {
             onChange={(e) => setRoleFilter(e.target.value)}
           >
             <option value="All">All Roles</option>
-            <option value="Shop Owner">Shop Owner</option>
-            <option value="Celebrity">Celebrity</option>
-            <option value="Celebrity Manager">Celebrity Manager</option>
+            <option value="user">User</option>
+            <option value="celebrity">Celebrity</option>
+            <option value="admin">Admin</option>
           </select>
 
         </div>
 
-        {/* MESSAGE */}
-
-        {message && (
+        {/* LOADING */}
+        {loading && (
           <p className="user-message">
-            {message}
+            Loading registered users...
+          </p>
+        )}
+
+        {/* ERROR */}
+        {error && (
+          <p className="user-message">
+            {error}
           </p>
         )}
 
         {/* TABLE */}
+        {!loading && !error && (
+          <div className="user-table-scroll">
 
-        <div className="user-table-scroll">
+            <table className="user-table">
 
-          <table className="user-table">
-
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>User Details</th>
-                <th>Phone</th>
-                <th>Role</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-
-            <tbody>
-
-              {filteredUsers.map((user) => (
-
-                <tr key={user.id}>
-
-                  <td>#{user.id}</td>
-
-                  <td>
-                    <strong>{user.name}</strong>
-                    <small>{user.email}</small>
-                  </td>
-
-                  <td>{user.phone}</td>
-
-                  <td>{user.role}</td>
-
-                  <td>
-                    <span className={`user-status ${user.status.toLowerCase()}`}>
-                      {user.status}
-                    </span>
-                  </td>
-
-                  <td>
-                    <div className="user-actions">
-
-                      <button
-                        className="view-user"
-                        title="View"
-                        onClick={() => setSelectedUser(user)}
-                      >
-                        👁
-                      </button>
-
-                      <button
-                        className="edit-user"
-                        title="Edit"
-                        onClick={() => setEditingUser({ ...user })}
-                      >
-                        ✏️
-                      </button>
-
-                      <button
-                        className="toggle-user"
-                        title="Change Status"
-                        onClick={() => toggleStatus(user.id)}
-                      >
-                        {user.status === "Active" ? "⏸" : "▶"}
-                      </button>
-
-                      <button
-                        className="delete-user"
-                        title="Delete"
-                        onClick={() => deleteUser(user.id)}
-                      >
-                        🗑
-                      </button>
-
-                    </div>
-                  </td>
-
-                </tr>
-
-              ))}
-
-              {filteredUsers.length === 0 && (
+              <thead>
                 <tr>
-                  <td colSpan="6" className="no-users">
-                    No users found.
-                  </td>
+                  <th>ID</th>
+                  <th>User Details</th>
+                  <th>Phone</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Actions</th>
                 </tr>
-              )}
+              </thead>
 
-            </tbody>
+              <tbody>
 
-          </table>
+                {filteredUsers.map((user) => (
 
-        </div>
+                  <tr key={user.id}>
+
+                    <td>
+                      #{user.id?.slice(0, 8) || "—"}
+                    </td>
+
+                    <td>
+                      <strong>{user.name || "Not provided"}</strong>
+                      <small>{user.email || "—"}</small>
+                    </td>
+
+                    <td>{user.phone || "—"}</td>
+
+                    <td>{formatRole(user.role)}</td>
+
+                    <td>
+                      <span
+                        className={`user-status ${(user.status || "unknown").toLowerCase()}`}
+                      >
+                        {user.status || "Unknown"}
+                      </span>
+                    </td>
+
+                    <td>
+                      <div className="user-actions">
+                        <button
+                          className="view-user"
+                          title="View User"
+                          type="button"
+                          onClick={() => setSelectedUser(user)}
+                        >
+                          👁
+                        </button>
+                      </div>
+                    </td>
+
+                  </tr>
+
+                ))}
+
+                {filteredUsers.length === 0 && (
+                  <tr>
+                    <td colSpan="6" className="no-users">
+                      No users found.
+                    </td>
+                  </tr>
+                )}
+
+              </tbody>
+
+            </table>
+
+          </div>
+        )}
 
       </section>
 
       {/* VIEW USER MODAL */}
-
       {selectedUser && (
 
         <div className="user-modal-overlay">
@@ -339,6 +265,7 @@ function UserManagement({ onBack }) {
 
             <button
               className="modal-close"
+              type="button"
               onClick={() => setSelectedUser(null)}
             >
               ×
@@ -346,88 +273,22 @@ function UserManagement({ onBack }) {
 
             <h2>User Details</h2>
 
-            <p><strong>Name:</strong> {selectedUser.name}</p>
-            <p><strong>Email:</strong> {selectedUser.email}</p>
-            <p><strong>Phone:</strong> {selectedUser.phone}</p>
-            <p><strong>Role:</strong> {selectedUser.role}</p>
-            <p><strong>Status:</strong> {selectedUser.status}</p>
+            <p><strong>Name:</strong> {selectedUser.name || "Not provided"}</p>
+            <p><strong>Email:</strong> {selectedUser.email || "—"}</p>
+            <p><strong>Phone:</strong> {selectedUser.phone || "—"}</p>
+            <p><strong>Role:</strong> {formatRole(selectedUser.role)}</p>
+            <p><strong>Status:</strong> {selectedUser.status || "Unknown"}</p>
+            <p><strong>User ID:</strong> {selectedUser.id}</p>
 
             <button
               className="modal-done"
+              type="button"
               onClick={() => setSelectedUser(null)}
             >
               Close
             </button>
 
           </div>
-
-        </div>
-
-      )}
-
-      {/* EDIT USER MODAL */}
-
-      {editingUser && (
-
-        <div className="user-modal-overlay">
-
-          <form className="user-modal" onSubmit={saveEdit}>
-
-            <button
-              type="button"
-              className="modal-close"
-              onClick={() => setEditingUser(null)}
-            >
-              ×
-            </button>
-
-            <h2>Edit User</h2>
-
-            <label>Full Name</label>
-
-            <input
-              value={editingUser.name}
-              onChange={(e) =>
-                setEditingUser({
-                  ...editingUser,
-                  name: e.target.value
-                })
-              }
-              required
-            />
-
-            <label>Email Address</label>
-
-            <input
-              type="email"
-              value={editingUser.email}
-              onChange={(e) =>
-                setEditingUser({
-                  ...editingUser,
-                  email: e.target.value
-                })
-              }
-              required
-            />
-
-            <label>Phone Number</label>
-
-            <input
-              value={editingUser.phone}
-              onChange={(e) =>
-                setEditingUser({
-                  ...editingUser,
-                  phone: e.target.value
-                })
-              }
-              required
-            />
-
-            <button type="submit" className="modal-done">
-              Save Changes
-            </button>
-
-          </form>
 
         </div>
 
