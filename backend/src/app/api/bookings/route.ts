@@ -1,3 +1,4 @@
+
 import { NextResponse } from 'next/server';
 import { requireRole } from '@/lib/auth';
 import { fail } from '@/lib/http';
@@ -8,6 +9,7 @@ export async function GET() {
   try {
     const session = await requireRole('user');
     if (session.error) return fail(session.error.message, session.error.status);
+
     const { supabase, profile } = session;
 
     const { data: bookings, error } = await supabase
@@ -37,26 +39,37 @@ export async function POST(request: Request) {
   try {
     const session = await requireRole('user');
     if (session.error) return fail(session.error.message, session.error.status);
+
     const { supabase, profile } = session;
 
     let body: Record<string, unknown>;
+
     try {
       body = await request.json();
     } catch {
       return fail('Invalid JSON body.', 400);
     }
 
-    const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+    const str = (v: unknown) =>
+      typeof v === 'string' ? v.trim() : '';
 
     const celebrityId = str(body.celebrityId);
     const eventType = str(body.eventType);
     const eventDate = str(body.eventDate);
+    const eventTime = str(body.eventTime);
     const eventLocation = str(body.eventLocation);
     const contactNumber = str(body.contactNumber);
 
-    if (!celebrityId || !eventType || !eventDate || !eventLocation || !contactNumber) {
+    if (
+      !celebrityId ||
+      !eventType ||
+      !eventDate ||
+      !eventTime ||
+      !eventLocation ||
+      !contactNumber
+    ) {
       return fail(
-        'celebrityId, eventType, eventDate, eventLocation and contactNumber are required.',
+        'celebrityId, eventType, eventDate, eventTime, eventLocation and contactNumber are required.',
         400
       );
     }
@@ -65,18 +78,23 @@ export async function POST(request: Request) {
       return fail('Contact number must be 10 digits.', 400);
     }
 
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(eventDate) || Number.isNaN(Date.parse(eventDate))) {
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(eventDate) ||
+      Number.isNaN(Date.parse(eventDate))
+    ) {
       return fail('eventDate must be a valid YYYY-MM-DD date.', 400);
     }
 
     const today = new Date().toISOString().slice(0, 10);
+
     if (eventDate < today) {
       return fail('Event date cannot be in the past.', 400);
     }
 
+    // Verify selected celebrity
     const { data: celebrity, error: celebrityError } = await supabase
       .from('celebrities')
-      .select('id')
+      .select('id, name')
       .eq('id', celebrityId)
       .eq('status', 'Active')
       .maybeSingle();
@@ -86,16 +104,46 @@ export async function POST(request: Request) {
       return fail('Unable to verify celebrity.', 500);
     }
 
-    if (!celebrity) return fail('Celebrity not found.', 404);
+    if (!celebrity) {
+      return fail('Celebrity not found.', 404);
+    }
 
+    // Verify that the selected date and time slot are available
+    const { data: availability, error: availabilityError } = await supabase
+      .from('celebrity_availability')
+      .select('slots')
+      .eq('celebrity_id', celebrityId)
+      .eq('date', eventDate)
+      .maybeSingle();
+
+    if (availabilityError) {
+      console.error('Booking availability lookup error:', availabilityError);
+      return fail('Unable to verify celebrity availability.', 500);
+    }
+
+    if (
+      !availability ||
+      !Array.isArray(availability.slots) ||
+      !availability.slots.includes(eventTime)
+    ) {
+      return fail(
+        'The selected date or time slot is no longer available. Please select another slot.',
+        400
+      );
+    }
+
+    // Insert booking only after availability is verified
     const { data: booking, error } = await supabase
       .from('bookings')
       .insert({
         user_id: profile.id,
         celebrity_id: celebrityId,
+        celebrity_name: celebrity.name,
         event_type: eventType,
         event_date: eventDate,
-        event_time: str(body.eventTime) || null,
+        event_time: new Date(`1970-01-01 ${eventTime.split(' - ')[0]}`)
+         .toTimeString()
+         .slice(0, 8),
         event_location: eventLocation,
         budget: str(body.budget) || null,
         contact_number: contactNumber,
@@ -110,9 +158,14 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json(
-      { success: true, message: 'Booking request submitted.', booking },
+      {
+        success: true,
+        message: 'Booking request submitted.',
+        booking,
+      },
       { status: 201 }
     );
+
   } catch (error) {
     console.error('Create booking API error:', error);
     return fail('Something went wrong while creating the booking.', 500);
