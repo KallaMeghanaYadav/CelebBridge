@@ -1,5 +1,4 @@
-
-import React from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import './AdminDashboard.css';
 
 function AdminDashboard({
@@ -11,6 +10,126 @@ function AdminDashboard({
 }) {
 
   // =================================
+  // RECENT ACTIVITY - BACKEND CONNECTION
+  // =================================
+
+  const [activities, setActivities] = useState([]);
+  const [activityLoading, setActivityLoading] = useState(true);
+  const [activityError, setActivityError] = useState('');
+
+  // Backend API URL
+  const ACTIVITY_API_URL =
+    'http://localhost:3000/api/admin/activity';
+
+
+  // =================================
+  // FETCH RECENT ACTIVITY
+  // =================================
+
+  const fetchActivities = useCallback(async () => {
+
+    try {
+
+      setActivityLoading(true);
+      setActivityError('');
+
+      const response = await fetch(
+        ACTIVITY_API_URL,
+        {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        }
+      );
+
+      // Try to read JSON safely
+      let result;
+
+      try {
+        result = await response.json();
+      } catch {
+        throw new Error(
+          'Backend returned an invalid response.'
+        );
+      }
+
+      if (!response.ok) {
+
+        throw new Error(
+          result?.error ||
+          `Server error (${response.status})`
+        );
+
+      }
+
+      if (!result.success) {
+
+        throw new Error(
+          result.error ||
+          'Failed to load recent activity'
+        );
+
+      }
+
+      setActivities(
+        Array.isArray(result.activities)
+          ? result.activities
+          : []
+      );
+
+    } catch (error) {
+
+      console.error(
+        'Failed to fetch recent activity:',
+        error
+      );
+
+      setActivities([]);
+
+      setActivityError(
+        error.message ||
+        'Unable to connect to the activity server.'
+      );
+
+    } finally {
+
+      setActivityLoading(false);
+
+    }
+
+  }, []);
+
+
+  // =================================
+  // INITIAL ACTIVITY LOAD
+  // =================================
+
+  useEffect(() => {
+
+    fetchActivities();
+
+  }, [fetchActivities]);
+
+
+  // =================================
+  // AUTOMATIC ACTIVITY REFRESH
+  // =================================
+
+  useEffect(() => {
+
+    const interval = setInterval(() => {
+
+      fetchActivities();
+
+    }, 30000);
+
+    return () => clearInterval(interval);
+
+  }, [fetchActivities]);
+
+
+  // =================================
   // BOOKING STATISTICS
   // =================================
 
@@ -18,9 +137,13 @@ function AdminDashboard({
     ['Pending', 'Pending Review'].includes(b.status)
   );
 
-  const confirmed = bookings.filter(b => b.status === 'Confirmed');
+  const confirmed = bookings.filter(
+    b => b.status === 'Confirmed'
+  );
 
-  const completed = bookings.filter(b => b.status === 'Completed');
+  const completed = bookings.filter(
+    b => b.status === 'Completed'
+  );
 
   const rejected = bookings.filter(b =>
     ['Rejected', 'Cancelled'].includes(b.status)
@@ -32,14 +155,46 @@ function AdminDashboard({
   // =================================
 
   const menuItems = [
-    { label: 'Dashboard', page: 'admin-dashboard', icon: '▦' },
-    { label: 'User Management', page: 'user-management', icon: '👥' },
-    { label: 'Celebrity Management', page: 'celebrity-management', icon: '⭐' },
-    { label: 'Shop Owner Management', page: 'shop-owner-management', icon: '🏪' },
-    { label: 'Manager Management', page: 'manager-management', icon: '👔' },
-    { label: 'Booking Management', page: 'booking-management', icon: '📅' },
-    { label: 'Reports & Analytics', page: 'reports', icon: '📊' },
-    { label: 'Settings', page: 'admin-settings', icon: '⚙️' }
+    {
+      label: 'Dashboard',
+      page: 'admin-dashboard',
+      icon: '▦'
+    },
+    {
+      label: 'User Management',
+      page: 'user-management',
+      icon: '👥'
+    },
+    {
+      label: 'Celebrity Management',
+      page: 'celebrity-management',
+      icon: '⭐'
+    },
+    {
+      label: 'Shop Owner Management',
+      page: 'shop-owner-management',
+      icon: '🏪'
+    },
+    {
+      label: 'Manager Management',
+      page: 'manager-management',
+      icon: '👔'
+    },
+    {
+      label: 'Booking Management',
+      page: 'booking-management',
+      icon: '📅'
+    },
+    {
+      label: 'Reports & Analytics',
+      page: 'reports',
+      icon: '📊'
+    },
+    {
+      label: 'Settings',
+      page: 'admin-settings',
+      icon: '⚙️'
+    }
   ];
 
 
@@ -49,17 +204,54 @@ function AdminDashboard({
 
   const formatDate = date => {
 
-    if (!date) return 'Date not available';
+    if (!date) {
+      return 'Date not available';
+    }
 
     const d = new Date(date);
 
-    return Number.isNaN(d.getTime())
-      ? String(date)
-      : d.toLocaleDateString('en-IN', {
-          day: 'numeric',
-          month: 'short',
-          year: 'numeric'
-        });
+    if (Number.isNaN(d.getTime())) {
+      return String(date);
+    }
+
+    return d.toLocaleDateString(
+      'en-IN',
+      {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric'
+      }
+    );
+
+  };
+
+
+  // =================================
+  // DATE + TIME FORMAT
+  // =================================
+
+  const formatDateTime = date => {
+
+    if (!date) {
+      return 'Date not available';
+    }
+
+    const d = new Date(date);
+
+    if (Number.isNaN(d.getTime())) {
+      return String(date);
+    }
+
+    return d.toLocaleString(
+      'en-IN',
+      {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit'
+      }
+    );
 
   };
 
@@ -80,13 +272,112 @@ function AdminDashboard({
 
   const getStatusClass = status => {
 
-    if (status === 'Confirmed') return 'approved';
+    if (status === 'Confirmed') {
+      return 'approved';
+    }
 
-    if (status === 'Completed') return 'completed';
+    if (status === 'Completed') {
+      return 'completed';
+    }
 
-    if (['Rejected', 'Cancelled'].includes(status)) return 'rejected';
+    if (
+      ['Rejected', 'Cancelled'].includes(status)
+    ) {
+      return 'rejected';
+    }
 
     return 'pending';
+
+  };
+
+
+  // =================================
+  // ACTIVITY ICON
+  // =================================
+
+  const getActivityIcon = action => {
+
+    if (!action) {
+      return '🔔';
+    }
+
+    const value = String(action).toLowerCase();
+
+    if (
+      value.includes('booking') ||
+      value.includes('book')
+    ) {
+      return '📅';
+    }
+
+    if (
+      value.includes('user') ||
+      value.includes('register') ||
+      value.includes('registration')
+    ) {
+      return '👤';
+    }
+
+    if (
+      value.includes('celebrity')
+    ) {
+      return '⭐';
+    }
+
+    if (
+      value.includes('shop')
+    ) {
+      return '🏪';
+    }
+
+    if (
+      value.includes('manager')
+    ) {
+      return '👔';
+    }
+
+    if (
+      value.includes('approve') ||
+      value.includes('confirm')
+    ) {
+      return '✅';
+    }
+
+    if (
+      value.includes('reject') ||
+      value.includes('cancel')
+    ) {
+      return '❌';
+    }
+
+    if (
+      value.includes('login') ||
+      value.includes('logout')
+    ) {
+      return '🔐';
+    }
+
+    if (
+      value.includes('payment')
+    ) {
+      return '💳';
+    }
+
+    if (
+      value.includes('update') ||
+      value.includes('edit')
+    ) {
+      return '✏️';
+    }
+
+    if (
+      value.includes('delete') ||
+      value.includes('remove')
+    ) {
+      return '🗑️';
+    }
+
+    return '🔔';
 
   };
 
@@ -135,6 +426,7 @@ function AdminDashboard({
 
     <div className="admin-dashboard">
 
+
       {/* =================================
           SIDEBAR
       ================================= */}
@@ -142,13 +434,20 @@ function AdminDashboard({
       <aside className="admin-sidebar">
 
         <div className="admin-dashboard-logo">
+
           Celeb<span>Bridge.</span>
-          <small>ADMIN PORTAL</small>
+
+          <small>
+            ADMIN PORTAL
+          </small>
+
         </div>
+
 
         <p className="admin-sidebar-heading">
           MAIN MENU
         </p>
+
 
         <nav className="admin-sidebar-menu">
 
@@ -157,13 +456,22 @@ function AdminDashboard({
             <button
               key={item.page}
               className={`admin-menu-item ${
-                activePage === item.page ? 'active' : ''
+                activePage === item.page
+                  ? 'active'
+                  : ''
               }`}
-              onClick={() => onNavigate?.(item.page)}
+              onClick={() =>
+                onNavigate?.(item.page)
+              }
               type="button"
             >
-              <span>{item.icon}</span>
+
+              <span>
+                {item.icon}
+              </span>
+
               {item.label}
+
             </button>
 
           ))}
@@ -171,7 +479,9 @@ function AdminDashboard({
         </nav>
 
 
-        {/* SIDEBAR BOTTOM */}
+        {/* =================================
+            SIDEBAR BOTTOM
+        ================================= */}
 
         <div className="admin-sidebar-bottom">
 
@@ -182,18 +492,28 @@ function AdminDashboard({
             </div>
 
             <div>
-              <h4>Admin Account</h4>
-              <p>Administrator</p>
+
+              <h4>
+                Admin Account
+              </h4>
+
+              <p>
+                Administrator
+              </p>
+
             </div>
 
           </div>
+
 
           <button
             className="admin-logout-button"
             onClick={onLogout}
             type="button"
           >
+
             ↪ Logout
+
           </button>
 
         </div>
@@ -218,6 +538,7 @@ function AdminDashboard({
           <header className="admin-topbar">
 
             <div>
+
               <p className="admin-topbar-label">
                 CELEBBRIDGE / ADMIN PORTAL
               </p>
@@ -225,7 +546,9 @@ function AdminDashboard({
               <h2>
                 Dashboard Overview
               </h2>
+
             </div>
+
 
             <div className="admin-topbar-actions">
 
@@ -234,8 +557,15 @@ function AdminDashboard({
               </div>
 
               <div className="admin-topbar-name">
-                <strong>Admin Account</strong>
-                <small>Administrator</small>
+
+                <strong>
+                  Admin Account
+                </strong>
+
+                <small>
+                  Administrator
+                </small>
+
               </div>
 
             </div>
@@ -253,7 +583,10 @@ function AdminDashboard({
 
           <>
 
-            {/* WELCOME BANNER */}
+
+            {/* =================================
+                WELCOME BANNER
+            ================================= */}
 
             <section className="admin-welcome">
 
@@ -272,11 +605,15 @@ function AdminDashboard({
                 </h3>
 
                 <p className="admin-welcome-description">
-                  Monitor users, celebrities, shop owners, managers
-                  and booking requests from your admin dashboard.
+
+                  Monitor users, celebrities, shop owners,
+                  managers and booking requests from your
+                  admin dashboard.
+
                 </p>
 
               </div>
+
 
               <div className="admin-welcome-decoration">
                 🌌
@@ -285,7 +622,9 @@ function AdminDashboard({
             </section>
 
 
-            {/* STATISTICS */}
+            {/* =================================
+                STATISTICS
+            ================================= */}
 
             <section className="admin-stats-grid">
 
@@ -300,11 +639,17 @@ function AdminDashboard({
                     {stat.icon}
                   </div>
 
-                  <p>{stat.title}</p>
+                  <p>
+                    {stat.title}
+                  </p>
 
-                  <h2>{stat.value}</h2>
+                  <h2>
+                    {stat.value}
+                  </h2>
 
-                  <span>{stat.description}</span>
+                  <span>
+                    {stat.description}
+                  </span>
 
                 </div>
 
@@ -313,28 +658,46 @@ function AdminDashboard({
             </section>
 
 
-            {/* BOOKING AND SUMMARY */}
+            {/* =================================
+                BOOKING AND SUMMARY
+            ================================= */}
 
             <section className="dashboard-content-grid">
 
 
-              {/* RECENT BOOKINGS */}
+              {/* =================================
+                  RECENT BOOKINGS
+              ================================= */}
 
               <div className="dashboard-panel">
 
                 <div className="panel-heading">
 
                   <div>
-                    <h3>Recent Booking Requests</h3>
-                    <p>Latest celebrity booking requests.</p>
+
+                    <h3>
+                      Recent Booking Requests
+                    </h3>
+
+                    <p>
+                      Latest celebrity booking requests.
+                    </p>
+
                   </div>
+
 
                   <button
                     className="recent-label"
-                    onClick={() => onNavigate?.('booking-management')}
+                    onClick={() =>
+                      onNavigate?.(
+                        'booking-management'
+                      )
+                    }
                     type="button"
                   >
+
                     View All →
+
                   </button>
 
                 </div>
@@ -344,9 +707,13 @@ function AdminDashboard({
 
                   <div className="empty-bookings">
 
-                    <span>📭</span>
+                    <span>
+                      📭
+                    </span>
 
-                    <h4>No Booking Requests Yet</h4>
+                    <h4>
+                      No Booking Requests Yet
+                    </h4>
 
                     <p>
                       New booking requests will appear here.
@@ -358,46 +725,63 @@ function AdminDashboard({
 
                   <div className="activity-list">
 
-                    {bookings.slice(0, 5).map((booking, index) => (
+                    {bookings
+                      .slice(0, 5)
+                      .map((booking, index) => (
 
-                      <div
-                        className="activity-item"
-                        key={booking.id || index}
-                      >
-
-                        <div className="activity-icon">
-                          🎬
-                        </div>
-
-                        <div className="activity-info">
-
-                          <h4>
-                            {getCelebrityName(booking)}
-                          </h4>
-
-                          <p>
-                            Booking ID: {booking.id || 'Not available'}
-                          </p>
-
-                          <p>
-                            {formatDate(
-                              booking.date || booking.submittedAt
-                            )}
-                          </p>
-
-                        </div>
-
-                        <span
-                          className={`recent-label ${getStatusClass(
-                            booking.status
-                          )}`}
+                        <div
+                          className="activity-item"
+                          key={
+                            booking.id ||
+                            index
+                          }
                         >
-                          {booking.status || 'Pending'}
-                        </span>
 
-                      </div>
+                          <div className="activity-icon">
+                            🎬
+                          </div>
 
-                    ))}
+
+                          <div className="activity-info">
+
+                            <h4>
+                              {getCelebrityName(
+                                booking
+                              )}
+                            </h4>
+
+                            <p>
+                              Booking ID:{' '}
+                              {booking.id ||
+                                'Not available'}
+                            </p>
+
+                            <p>
+                              {formatDate(
+                                booking.date ||
+                                booking.submittedAt
+                              )}
+                            </p>
+
+                          </div>
+
+
+                          <span
+                            className={`recent-label ${
+                              getStatusClass(
+                                booking.status
+                              )
+                            }`}
+                          >
+
+                            {booking.status ||
+                              'Pending'}
+
+                          </span>
+
+                        </div>
+
+                      ))}
 
                   </div>
 
@@ -406,15 +790,24 @@ function AdminDashboard({
               </div>
 
 
-              {/* QUICK SUMMARY */}
+              {/* =================================
+                  QUICK SUMMARY
+              ================================= */}
 
               <div className="dashboard-panel">
 
                 <div className="panel-heading">
 
                   <div>
-                    <h3>Quick Summary</h3>
-                    <p>Booking status overview.</p>
+
+                    <h3>
+                      Quick Summary
+                    </h3>
+
+                    <p>
+                      Booking status overview.
+                    </p>
+
                   </div>
 
                 </div>
@@ -422,13 +815,16 @@ function AdminDashboard({
 
                 <div className="status-list">
 
+
                   <div className="status-item">
 
                     <span className="status-dot pending"></span>
 
                     Pending Bookings
 
-                    <strong>{pending.length}</strong>
+                    <strong>
+                      {pending.length}
+                    </strong>
 
                   </div>
 
@@ -439,7 +835,9 @@ function AdminDashboard({
 
                     Confirmed Bookings
 
-                    <strong>{confirmed.length}</strong>
+                    <strong>
+                      {confirmed.length}
+                    </strong>
 
                   </div>
 
@@ -450,7 +848,9 @@ function AdminDashboard({
 
                     Completed Bookings
 
-                    <strong>{completed.length}</strong>
+                    <strong>
+                      {completed.length}
+                    </strong>
 
                   </div>
 
@@ -461,9 +861,12 @@ function AdminDashboard({
 
                     Rejected Bookings
 
-                    <strong>{rejected.length}</strong>
+                    <strong>
+                      {rejected.length}
+                    </strong>
 
                   </div>
+
 
                 </div>
 
@@ -472,70 +875,215 @@ function AdminDashboard({
             </section>
 
 
-            {/* RECENT ACTIVITY */}
+            {/* =================================
+                RECENT ACTIVITY
+            ================================= */}
 
             <section className="dashboard-panel recent-panel">
+
+
+              {/* ACTIVITY HEADER */}
 
               <div className="panel-heading">
 
                 <div>
-                  <h3>Recent Activity</h3>
-                  <p>Latest activity on CelebBridge.</p>
-                </div>
 
-              </div>
-
-
-              {bookings.length === 0 ? (
-
-                <div className="empty-bookings">
-
-                  <span>🔔</span>
-
-                  <h4>No Recent Activity</h4>
+                  <h3>
+                    Recent Activity
+                  </h3>
 
                   <p>
-                    Booking updates will be displayed here.
+                    Latest activity on CelebBridge.
                   </p>
 
                 </div>
 
+
+                <button
+                  type="button"
+                  className="recent-label"
+                  onClick={fetchActivities}
+                  disabled={activityLoading}
+                >
+
+                  {activityLoading
+                    ? 'Refreshing...'
+                    : '↻ Refresh'}
+
+                </button>
+
+              </div>
+
+
+              {/* =================================
+                  LOADING
+              ================================= */}
+
+              {activityLoading ? (
+
+                <div className="empty-bookings">
+
+                  <span>
+                    ⏳
+                  </span>
+
+                  <h4>
+                    Loading Recent Activity...
+                  </h4>
+
+                  <p>
+                    Fetching the latest activity from CelebBridge.
+                  </p>
+
+                </div>
+
+
+              ) : activityError ? (
+
+                /* =================================
+                   ERROR
+                ================================= */
+
+                <div className="empty-bookings">
+
+                  <span>
+                    ⚠️
+                  </span>
+
+                  <h4>
+                    Unable to Load Activity
+                  </h4>
+
+                  <p>
+                    {activityError}
+                  </p>
+
+
+                  <button
+                    type="button"
+                    className="recent-label"
+                    onClick={fetchActivities}
+                  >
+
+                    Try Again
+
+                  </button>
+
+                </div>
+
+
+              ) : activities.length === 0 ? (
+
+                /* =================================
+                   EMPTY
+                ================================= */
+
+                <div className="empty-bookings">
+
+                  <span>
+                    🔔
+                  </span>
+
+                  <h4>
+                    No Recent Activity
+                  </h4>
+
+                  <p>
+                    New activity will be displayed here.
+                  </p>
+
+                </div>
+
+
               ) : (
+
+                /* =================================
+                   REAL BACKEND ACTIVITY
+                ================================= */
 
                 <div className="activity-list">
 
-                  {bookings.slice(0, 5).map((booking, index) => (
+                  {activities
+                    .slice(0, 5)
+                    .map((activity, index) => (
 
-                    <div
-                      className="activity-item"
-                      key={`activity-${booking.id || index}`}
-                    >
+                      <div
+                        className="activity-item"
+                        key={
+                          activity.id ||
+                          `activity-${index}`
+                        }
+                      >
 
-                      <div className="activity-icon">
-                        🔔
+
+                        {/* ACTIVITY ICON */}
+
+                        <div className="activity-icon">
+
+                          {getActivityIcon(
+                            activity.action
+                          )}
+
+                        </div>
+
+
+                        {/* ACTIVITY INFORMATION */}
+
+                        <div className="activity-info">
+
+                          <h4>
+
+                            {activity.action ||
+                              'Activity'}
+
+                          </h4>
+
+
+                          <p>
+
+                            {activity.description ||
+                              'Activity recorded'}
+
+                          </p>
+
+
+                          {activity.user_id && (
+
+                            <small>
+
+                              User ID:{' '}
+                              {activity.user_id}
+
+                            </small>
+
+                          )}
+
+                        </div>
+
+
+                        {/* ACTIVITY DATE */}
+
+                        <span
+                          className="activity-time"
+                          title={
+                            activity.created_at
+                              ? formatDateTime(
+                                  activity.created_at
+                                )
+                              : ''
+                          }
+                        >
+
+                          {formatDate(
+                            activity.created_at
+                          )}
+
+                        </span>
+
+
                       </div>
 
-                      <div className="activity-info">
-
-                        <h4>
-                          Booking Status Updated
-                        </h4>
-
-                        <p>
-                          {getCelebrityName(booking)} - {booking.status || 'Pending'}
-                        </p>
-
-                      </div>
-
-                      <span className="activity-time">
-                        {formatDate(
-                          booking.date || booking.submittedAt
-                        )}
-                      </span>
-
-                    </div>
-
-                  ))}
+                    ))}
 
                 </div>
 
@@ -549,7 +1097,6 @@ function AdminDashboard({
 
           /* =================================
               OTHER ADMIN PAGES
-              NO TOP HEADER OR ADMIN PROFILE
           ================================= */
 
           <div className="admin-page-content">
@@ -558,12 +1105,17 @@ function AdminDashboard({
 
               <div className="empty-bookings">
 
-                <span>📄</span>
+                <span>
+                  📄
+                </span>
 
-                <h4>No Page Content Available</h4>
+                <h4>
+                  No Page Content Available
+                </h4>
 
                 <p>
-                  The selected management page has no content to display.
+                  The selected management page has
+                  no content to display.
                 </p>
 
               </div>
@@ -575,11 +1127,16 @@ function AdminDashboard({
         )}
 
 
-        {/* FOOTER */}
+        {/* =================================
+            FOOTER
+        ================================= */}
 
         <footer className="admin-dashboard-footer">
-          © 2026 CelebBridge. All Rights Reserved.
+
+          ©️ 2026 CelebBridge. All Rights Reserved.
+
         </footer>
+
 
       </main>
 
