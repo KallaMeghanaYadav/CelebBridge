@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import "./BookCelebrity.css";
 
 function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
@@ -13,6 +13,93 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
     contactNumber: "",
     requirements: ""
   });
+
+  const [availability, setAvailability] = useState({});
+  const [availabilityLoading, setAvailabilityLoading] = useState(false);
+  const [availabilityError, setAvailabilityError] = useState("");
+
+  // Get today's date in YYYY-MM-DD format
+  const getTodayDate = () => {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+  };
+
+  // =====================================
+  // FETCH SELECTED CELEBRITY AVAILABILITY
+  // =====================================
+
+  useEffect(() => {
+    const fetchAvailability = async () => {
+
+      if (!celebrity?.id) {
+        setAvailability({});
+        setAvailabilityError("Celebrity ID is missing.");
+        return;
+      }
+
+      try {
+        setAvailabilityLoading(true);
+        setAvailabilityError("");
+        setAvailability({});
+
+        setFormData((previous) => ({
+          ...previous,
+          eventDate: "",
+          eventTime: ""
+        }));
+
+        const response = await fetch(
+          `/api/celebrities/availability?celebrityId=${encodeURIComponent(celebrity.id)}`
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(
+            result.message || "Unable to retrieve celebrity availability."
+          );
+        }
+
+        setAvailability(result.availability || {});
+
+      } catch (error) {
+        setAvailabilityError(
+          error.message || "Unable to load availability."
+        );
+      } finally {
+        setAvailabilityLoading(false);
+      }
+    };
+
+    fetchAvailability();
+
+  }, [celebrity?.id]);
+
+  // =====================================
+  // GET AVAILABLE DATES
+  // =====================================
+
+  const availableDates = Object.keys(availability)
+    .filter((date) => {
+      return (
+        date >= getTodayDate() &&
+        Array.isArray(availability[date]) &&
+        availability[date].length > 0
+      );
+    })
+    .sort();
+
+  // =====================================
+  // GET SLOTS FOR SELECTED DATE
+  // =====================================
+
+  const availableSlots = formData.eventDate
+    ? availability[formData.eventDate] || []
+    : [];
 
   // =====================================
   // HANDLE FORM CHANGES
@@ -28,6 +115,17 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
       setFormData((previous) => ({
         ...previous,
         contactNumber: numbersOnly
+      }));
+
+      return;
+    }
+
+    // Reset selected time when date changes
+    if (name === "eventDate") {
+      setFormData((previous) => ({
+        ...previous,
+        eventDate: value,
+        eventTime: ""
       }));
 
       return;
@@ -51,13 +149,31 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
       return;
     }
 
-    // Validate contact number
+    if (!celebrity.id) {
+      alert("Celebrity ID is missing. Please select the celebrity again.");
+      return;
+    }
+
+    if (availabilityLoading || availabilityError) {
+      alert("Celebrity availability is not available. Please try again.");
+      return;
+    }
+
+    if (!availableDates.includes(formData.eventDate)) {
+      alert("Please select an available event date.");
+      return;
+    }
+
+    if (!availableSlots.includes(formData.eventTime)) {
+      alert("Please select an available time slot.");
+      return;
+    }
+
     if (!/^[0-9]{10}$/.test(formData.contactNumber)) {
       alert("Please enter a valid 10-digit contact number.");
       return;
     }
 
-    // Validate event date year
     const selectedYear = formData.eventDate.split("-")[0];
 
     if (!/^\d{4}$/.test(selectedYear)) {
@@ -67,7 +183,6 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
 
     if (!onSubmitBooking || typeof onSubmitBooking !== "function") {
       alert("Booking submission is not connected. Please try again.");
-      console.error("onSubmitBooking function is missing.");
       return;
     }
 
@@ -83,8 +198,6 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
       contactNumber: formData.contactNumber,
       requirements: formData.requirements
     };
-
-    console.log("Submitting booking request:", bookingDetails);
 
     onSubmitBooking(bookingDetails);
   };
@@ -196,6 +309,28 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
             Provide the information below.
           </p>
 
+          {/* AVAILABILITY STATUS */}
+          {availabilityLoading && (
+            <p style={{ color: "#B58AFF", marginBottom: "15px" }}>
+              Loading celebrity availability...
+            </p>
+          )}
+
+          {!availabilityLoading && availabilityError && (
+            <p style={{ color: "#ff7777", marginBottom: "15px" }}>
+              {availabilityError}
+            </p>
+          )}
+
+          {!availabilityLoading &&
+            !availabilityError &&
+            availableDates.length === 0 && (
+              <p style={{ color: "#ffb86c", marginBottom: "15px" }}>
+                This celebrity has not added any future availability yet.
+                Please check again later.
+              </p>
+            )}
+
           <form onSubmit={handleSubmit}>
 
             <div className="booking-form-grid">
@@ -229,32 +364,65 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
               {/* EVENT DATE */}
               <div className="booking-field">
 
-                <label>Event Date *</label>
+                <label>Available Event Date *</label>
 
-                <input
-                  type="date"
+                <select
                   name="eventDate"
                   value={formData.eventDate}
                   onChange={handleChange}
-                  min={new Date().toLocaleDateString("en-CA")}
-                  max="9999-12-31"
                   required
-                />
+                  disabled={availabilityLoading || availableDates.length === 0}
+                >
+
+                  <option value="">
+                    {availabilityLoading
+                      ? "Loading dates..."
+                      : "Select available date"}
+                  </option>
+
+                  {availableDates.map((date) => (
+                    <option key={date} value={date}>
+                      {new Date(`${date}T00:00:00`).toLocaleDateString(
+                        "en-IN",
+                        {
+                          day: "2-digit",
+                          month: "long",
+                          year: "numeric"
+                        }
+                      )}
+                    </option>
+                  ))}
+
+                </select>
 
               </div>
 
               {/* EVENT TIME */}
               <div className="booking-field">
 
-                <label>Event Time *</label>
+                <label>Available Time Slot *</label>
 
-                <input
-                  type="time"
+                <select
                   name="eventTime"
                   value={formData.eventTime}
                   onChange={handleChange}
                   required
-                />
+                  disabled={!formData.eventDate || availableSlots.length === 0}
+                >
+
+                  <option value="">
+                    {!formData.eventDate
+                      ? "Select a date first"
+                      : "Select available time slot"}
+                  </option>
+
+                  {availableSlots.map((slot) => (
+                    <option key={slot} value={slot}>
+                      {slot}
+                    </option>
+                  ))}
+
+                </select>
 
               </div>
 
@@ -351,13 +519,19 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
             <button
               type="submit"
               className="submit-booking-btn"
+              disabled={
+                availabilityLoading ||
+                !!availabilityError ||
+                availableDates.length === 0
+              }
             >
               Submit Booking Request →
             </button>
 
             <p className="booking-note">
-              * Required fields. Submitting this demo form does not
-              guarantee celebrity availability or confirm a booking.
+              * Required fields. Your selected date and time must be
+              available with the celebrity. Submitting a request does
+              not guarantee booking confirmation.
             </p>
 
           </form>

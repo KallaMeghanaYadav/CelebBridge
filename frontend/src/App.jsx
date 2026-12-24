@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 
 // =================================
@@ -154,6 +155,24 @@ function App() {
   };
 
   // =================================
+  // GLOBAL USER PROFILE STATE
+  // =================================
+
+  const [userProfile, setUserProfile] = useState({
+    fullName: '',
+    email: '',
+    phone: '',
+    gender: '',
+    dateOfBirth: '',
+    address: '',
+    city: '',
+    state: '',
+    postalCode: '',
+    profileImage: '',
+    createdAt: new Date().toISOString()
+  });
+
+  // =================================
   // AUTHENTICATE USER WITH BACKEND
   // =================================
 
@@ -180,7 +199,6 @@ function App() {
         };
       }
 
-      // Always use the role returned by the database, not the selected role.
       setUserProfile(previousProfile => ({
         ...previousProfile,
         fullName: loggedInUser.name || loggedInUser.full_name || '',
@@ -260,20 +278,6 @@ function App() {
   );
 
   const [reviews, setReviews] = useState([]);
-
-  const [userProfile, setUserProfile] = useState({
-    fullName: '',
-    email: '',
-    phone: '',
-    gender: '',
-    dateOfBirth: '',
-    address: '',
-    city: '',
-    state: '',
-    postalCode: '',
-    profileImage: '',
-    createdAt: new Date().toISOString()
-  });
 
   // =================================
   // USER NOTIFICATION POPUP STATES
@@ -696,55 +700,125 @@ function App() {
   };
 
   // =================================
-  // BOOKING SUBMISSION
+  // BOOKING SUBMISSION - SUPABASE API
   // =================================
 
-  const handleBookingSubmit = (details) => {
+  const handleBookingSubmit = async (details) => {
 
     if (!details || !details.celebrity) {
-      console.error('Booking submission failed: Celebrity details missing.');
       alert('Please select a celebrity before submitting your booking.');
       return;
     }
 
-    const celebrityName =
-      details.celebrity.name ||
-      details.celebrityName ||
-      'Selected Celebrity';
+    const celebrityId = details.celebrity.id;
 
-    const newBooking = {
-      ...details,
-      id: `CB-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      celebrityName,
-      status: 'Pending Review',
-      submittedAt: new Date().toISOString()
-    };
+    if (!celebrityId) {
+      alert(
+        'The selected celebrity does not have a valid database ID. Please go back and select the celebrity again.'
+      );
+      return;
+    }
 
-    console.log('BOOKING SUBMITTED:', newBooking);
+    try {
+      const response = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          celebrityId,
+          eventType: details.eventType,
+          eventDate: details.eventDate,
+          eventTime: details.eventTime,
+          eventLocation: details.eventLocation,
+          budget: details.budget,
+          contactNumber: details.contactNumber,
+          requirements: details.requirements
+        })
+      });
 
-    setBookings(prev => [
-      newBooking,
-      ...prev
-    ]);
+      const result = await response.json();
 
-    setBookingDetails(newBooking);
+      if (!response.ok || !result.success || !result.booking) {
+        console.error('Booking API error:', result);
 
-    addCelebrityNotification({
-      title: 'New Booking Request',
-      message: `You have received a new booking request from ${
-        newBooking.fullName || newBooking.userName || 'a user'
-      } for ${celebrityName}.`,
-      type: 'booking'
-    });
+        alert(
+          result.message ||
+          'Unable to submit your booking. Please try again.'
+        );
 
-    addNotification({
-      title: 'Booking Request Submitted',
-      message: `Your booking request for ${celebrityName} has been submitted successfully. Await administrator review.`,
-      category: 'Bookings',
-      type: 'booking'
-    });
+        return;
+      }
 
-    setPage('booking-confirmation');
+      const savedBooking = result.booking;
+
+      const newBooking = {
+        ...details,
+        id: savedBooking.id,
+
+        celebrityName:
+          savedBooking.celebrities?.name ||
+          details.celebrity.name ||
+          'Selected Celebrity',
+
+        celebrity: {
+          ...details.celebrity,
+          id: savedBooking.celebrity_id,
+
+          name:
+            savedBooking.celebrities?.name ||
+            details.celebrity.name,
+
+          category:
+            savedBooking.celebrities?.category ||
+            details.celebrity.category,
+
+          image:
+            savedBooking.celebrities?.image_url ||
+            details.celebrity.image
+        },
+
+        eventType: savedBooking.event_type,
+        eventDate: savedBooking.event_date,
+        eventTime: savedBooking.event_time || '',
+        eventLocation: savedBooking.event_location,
+        budget: savedBooking.budget || '',
+        contactNumber: savedBooking.contact_number,
+        requirements: savedBooking.requirements || '',
+        status: savedBooking.status,
+        submittedAt: savedBooking.created_at
+      };
+
+      setBookings(prev => [
+        newBooking,
+        ...prev
+      ]);
+
+      setBookingDetails(newBooking);
+
+      addCelebrityNotification({
+        title: 'New Booking Request',
+        message: `You have received a new booking request for ${newBooking.celebrityName}.`,
+        type: 'booking'
+      });
+
+      addNotification({
+        title: 'Booking Request Submitted',
+        message: `Your booking request for ${newBooking.celebrityName} has been submitted successfully.`,
+        category: 'Bookings',
+        type: 'booking'
+      });
+
+      setPage('booking-confirmation');
+
+    } catch (error) {
+      console.error('Booking submission failed:', error);
+
+      alert(
+        'Unable to connect to the server. Please check that your backend is running.'
+      );
+    }
   };
 
   // =================================
