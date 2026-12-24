@@ -69,8 +69,6 @@ const readStorage = (key, fallback = []) => {
 
 // =================================
 // CELEBRITY BOOKING NORMALIZER
-// Converts Supabase booking records
-// into the format used by the frontend
 // =================================
 
 const normalizeCelebrityBooking = (booking) => {
@@ -86,7 +84,6 @@ const normalizeCelebrityBooking = (booking) => {
     ...booking,
 
     id: booking.id,
-
     celebrity_id: booking.celebrity_id,
 
     celebrityName:
@@ -115,7 +112,6 @@ const normalizeCelebrityBooking = (booking) => {
       'User',
 
     userEmail: userData?.email || '',
-
     userPhone: userData?.phone || '',
 
     eventType: booking.event_type || '',
@@ -127,7 +123,6 @@ const normalizeCelebrityBooking = (booking) => {
     requirements: booking.requirements || '',
 
     status: booking.status || 'Pending Review',
-
     submittedAt: booking.created_at || ''
   };
 };
@@ -358,6 +353,9 @@ function App() {
 
   const [reviews, setReviews] = useState([]);
 
+  // Review tracking
+  const [reviewedIds, setReviewedIds] = useState([]);
+
   // =================================
   // USER NOTIFICATION POPUP STATES
   // =================================
@@ -380,8 +378,6 @@ function App() {
 
     const fetchCelebrityBookings = async () => {
       try {
-        // Clear old browser bookings before loading
-        // the logged-in celebrity's Supabase bookings.
         setBookings([]);
 
         const response = await fetch('/api/celebrity/bookings', {
@@ -436,6 +432,123 @@ function App() {
     };
 
     fetchCelebrityBookings();
+
+    return () => {
+      isActive = false;
+    };
+
+  }, [page]);
+
+  // =================================
+  // LOAD USER BOOKINGS AND REVIEWS
+  // =================================
+
+  useEffect(() => {
+    if (page !== 'my-bookings') return;
+
+    let isActive = true;
+
+    const load = async (url) => {
+      const response = await fetch(url, {
+        cache: 'no-store',
+        credentials: 'same-origin'
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || 'Unable to load data.'
+        );
+      }
+
+      return result;
+    };
+
+    // Load bookings belonging to the logged-in user
+    load('/api/bookings')
+      .then(result => {
+        if (isActive) {
+          const savedBookings =
+            result.bookings ||
+            result.data?.bookings ||
+            [];
+
+          setBookings(
+            savedBookings.map(normalizeCelebrityBooking)
+          );
+        }
+      })
+      .catch(error => {
+        console.error('Unable to load bookings:', error);
+      });
+
+    // Load celebrities already reviewed by the user
+    load('/api/reviews')
+      .then(result => {
+        if (isActive) {
+          setReviewedIds(
+            result.reviewedCelebrityIds ||
+            result.data?.reviewedCelebrityIds ||
+            []
+          );
+        }
+      })
+      .catch(error => {
+        console.error('Unable to load reviews:', error);
+      });
+
+    return () => {
+      isActive = false;
+    };
+
+  }, [page]);
+
+  // =================================
+  // LOAD CELEBRITY REVIEWS
+  // =================================
+
+  useEffect(() => {
+    if (page !== 'celebrity-reviews-ratings') return;
+
+    let isActive = true;
+
+    const loadCelebrityReviews = async () => {
+      try {
+        const response = await fetch('/api/celebrity/reviews', {
+          method: 'GET',
+          credentials: 'same-origin',
+          cache: 'no-store'
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          console.error(
+            'Unable to load celebrity reviews:',
+            result
+          );
+
+          if (isActive) setReviews([]);
+          return;
+        }
+
+        if (isActive) {
+          setReviews(
+            result.reviews ||
+            result.data?.reviews ||
+            []
+          );
+        }
+
+      } catch (error) {
+        console.error('Unable to load celebrity reviews:', error);
+
+        if (isActive) setReviews([]);
+      }
+    };
+
+    loadCelebrityReviews();
 
     return () => {
       isActive = false;
@@ -834,22 +947,57 @@ function App() {
   // ADD CUSTOMER REVIEW
   // =================================
 
-  const handleAddReview = (newReview) => {
-    setReviews(prev => [
-      {
-        ...newReview,
-        id: `REV-${Date.now()}`
-      },
-      ...prev
-    ]);
+  const handleAddReview = async (bookingId, rating, reviewText) => {
+    try {
+      const response = await fetch('/api/reviews', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          bookingId,
+          rating,
+          reviewText
+        })
+      });
 
-    addCelebrityNotification({
-      title: 'New Review Received',
-      message: `You have received a new review from ${
-        newReview.fullName || newReview.userName || 'a user'
-      }.`,
-      type: 'review'
-    });
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        alert(
+          result.message ||
+          'Unable to save your review.'
+        );
+
+        return false;
+      }
+
+      // Save the reviewed celebrity ID so the user
+      // cannot submit another review for that celebrity.
+      const celebrityId =
+        result.celebrityId ||
+        result.data?.celebrityId;
+
+      if (celebrityId) {
+        setReviewedIds(prev =>
+          prev.includes(celebrityId)
+            ? prev
+            : [...prev, celebrityId]
+        );
+      }
+
+      return true;
+
+    } catch (error) {
+      console.error('Review submission failed:', error);
+
+      alert(
+        'Unable to connect to the server. Please try again.'
+      );
+
+      return false;
+    }
   };
 
   // =================================
@@ -976,9 +1124,10 @@ function App() {
 
   // =================================
   // USER CANCELS BOOKING
+  // UPDATE SUPABASE FIRST
   // =================================
 
-  const handleCancelBooking = (bookingId) => {
+  const handleCancelBooking = async (bookingId) => {
 
     const selectedBooking = bookings.find(
       booking => booking.id === bookingId
@@ -990,13 +1139,52 @@ function App() {
     }
 
     if (
-      ['Cancelled', 'Confirmed', 'Rejected'].includes(
+      ['Cancelled', 'Rejected'].includes(
         selectedBooking.status
       )
     ) {
       return;
     }
 
+    try {
+      const response = await fetch(
+        `/api/bookings/${encodeURIComponent(bookingId)}`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            status: 'Cancelled'
+          })
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        console.error('Booking cancellation error:', result);
+
+        alert(
+          result.message ||
+          'Unable to cancel this booking.'
+        );
+
+        return;
+      }
+
+    } catch (error) {
+      console.error('Cancellation failed:', error);
+
+      alert(
+        'Unable to connect to the server. Please try again.'
+      );
+
+      return;
+    }
+
+    // Update frontend only after Supabase succeeds.
     const updatedBookings = bookings.map(booking =>
       booking.id === bookingId
         ? { ...booking, status: 'Cancelled' }
@@ -1041,10 +1229,6 @@ function App() {
       console.error('Missing Supabase booking ID.');
       return false;
     }
-
-    // The booking may not be in local state yet.
-    // Do not stop here; let the Supabase API
-    // verify the actual booking ID.
 
     const selectedBooking = bookings.find(
       booking => booking.id === bookingId
@@ -1162,8 +1346,6 @@ function App() {
         `Booking ${bookingId} updated to ${status}`
       );
 
-      // Return true so the booking component
-      // knows that the Supabase update succeeded.
       return true;
 
     } catch (error) {
@@ -1552,6 +1734,8 @@ function App() {
         onExplore={() => setPage('explore-celebrities')}
         onProfile={() => setPage('user-profile')}
         onCancelBooking={handleCancelBooking}
+        reviewedIds={reviewedIds}
+        onAddReview={handleAddReview}
       />
     );
   }

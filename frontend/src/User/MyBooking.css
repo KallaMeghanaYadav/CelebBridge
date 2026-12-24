@@ -419,3 +419,8 @@
     gap: 18px 10px;
   }
 }
+.review-form { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.review-form label { display: flex; flex-direction: column; gap: 4px; }
+.review-form select, .review-form textarea { padding: 8px; font: inherit; }
+.review-btn { align-self: flex-start; padding: 8px 16px; cursor: pointer; }
+.review-btn:disabled { opacity: 0.5; cursor: not-allowed; }

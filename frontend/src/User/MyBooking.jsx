@@ -2,7 +2,86 @@
 import React from "react";
 import "./MyBooking.css";
 
-function MyBookings({ bookings = [], onBack, onCancelBooking }) {
+// =================================
+// REVIEW FORM
+// =================================
+
+function ReviewForm({ bookingId, onAddReview }) {
+  const [open, setOpen] = React.useState(false);
+  const [rating, setRating] = React.useState("");
+  const [text, setText] = React.useState("");
+  const [saving, setSaving] = React.useState(false);
+
+  if (!open) {
+    return (
+      <button
+        type="button"
+        className="review-btn"
+        onClick={() => setOpen(true)}
+      >
+        Write review
+      </button>
+    );
+  }
+
+  const submit = async () => {
+    setSaving(true);
+
+    await onAddReview(bookingId, Number(rating), text);
+
+    setSaving(false);
+  };
+
+  return (
+    <div className="review-form">
+      <label>
+        Rating
+        <select
+          value={rating}
+          onChange={(e) => setRating(e.target.value)}
+        >
+          <option value="">Choose stars</option>
+
+          {[5, 4, 3, 2, 1].map((n) => (
+            <option key={n} value={n}>
+              {"★".repeat(n)}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label>
+        Your review
+        <textarea
+          rows="3"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+        />
+      </label>
+
+      <button
+        type="button"
+        className="review-btn"
+        disabled={!rating || saving}
+        onClick={submit}
+      >
+        {saving ? "Saving..." : "Submit review"}
+      </button>
+    </div>
+  );
+}
+
+// =================================
+// MY BOOKINGS
+// =================================
+
+function MyBookings({
+  bookings = [],
+  onBack,
+  onCancelBooking,
+  reviewedIds = [],
+  onAddReview
+}) {
 
   const formatDate = (date) => {
     if (!date) return "Not provided";
@@ -19,7 +98,9 @@ function MyBookings({ bookings = [], onBack, onCancelBooking }) {
 
   const getStatusClass = (status) => {
     if (status === "Confirmed") return "confirmed";
+    if (status === "Completed") return "confirmed";
     if (status === "Cancelled") return "cancelled";
+
     return "pending";
   };
 
@@ -162,27 +243,37 @@ function MyBookings({ bookings = [], onBack, onCancelBooking }) {
 
                     <div className="booking-info">
                       <span>Event Type</span>
-                      <strong>{booking.eventType || "Not provided"}</strong>
+                      <strong>
+                        {booking.eventType || "Not provided"}
+                      </strong>
                     </div>
 
                     <div className="booking-info">
                       <span>Event Date</span>
-                      <strong>{formatDate(booking.eventDate)}</strong>
+                      <strong>
+                        {formatDate(booking.eventDate)}
+                      </strong>
                     </div>
 
                     <div className="booking-info">
                       <span>Event Time</span>
-                      <strong>{booking.eventTime || "Not provided"}</strong>
+                      <strong>
+                        {booking.eventTime || "Not provided"}
+                      </strong>
                     </div>
 
                     <div className="booking-info">
                       <span>Location</span>
-                      <strong>{booking.eventLocation || "Not provided"}</strong>
+                      <strong>
+                        {booking.eventLocation || "Not provided"}
+                      </strong>
                     </div>
 
                     <div className="booking-info">
                       <span>Estimated Budget</span>
-                      <strong>{booking.budget || "Not provided"}</strong>
+                      <strong>
+                        {booking.budget || "Not provided"}
+                      </strong>
                     </div>
 
                   </div>
@@ -193,41 +284,58 @@ function MyBookings({ bookings = [], onBack, onCancelBooking }) {
                     <span>
                       Submitted:{" "}
                       {booking.submittedAt
-                        ? new Date(booking.submittedAt).toLocaleDateString("en-IN")
+                        ? new Date(
+                            booking.submittedAt
+                          ).toLocaleDateString("en-IN")
                         : "Not available"}
                     </span>
 
-                    {booking.status !== "Cancelled" &&
-                      booking.status !== "Confirmed" && (
+                    {/* CANCEL BOOKING - PENDING ONLY */}
+                    {booking.status === "Pending Review" && (
 
-                        <button
-                          className="cancel-booking-btn"
-                          onClick={() => {
-                            const confirmCancel = window.confirm(
-                              "Are you sure you want to cancel this booking?"
-                            );
+                      <button
+                        className="cancel-booking-btn"
+                        onClick={() => {
+                          const confirmCancel = window.confirm(
+                            "Are you sure you want to cancel this booking?"
+                          );
 
-                            if (confirmCancel && onCancelBooking) {
-                              onCancelBooking(booking.id);
-                            }
-                          }}
-                        >
-                          Cancel Booking
-                        </button>
+                          if (confirmCancel && onCancelBooking) {
+                            onCancelBooking(booking.id);
+                          }
+                        }}
+                      >
+                        Cancel Booking
+                      </button>
 
                     )}
 
+                    {/* CANCELLED MESSAGE */}
                     {booking.status === "Cancelled" && (
                       <span className="cancelled-message">
                         Booking Cancelled
                       </span>
                     )}
 
+                    {/* CONFIRMED MESSAGE */}
                     {booking.status === "Confirmed" && (
                       <span className="confirmed-message">
                         Booking Confirmed ✓
                       </span>
                     )}
+
+                    {/* COMPLETED BOOKING REVIEW */}
+                    {booking.status === "Completed" &&
+                      (reviewedIds.includes(booking.celebrity_id) ? (
+                        <span className="confirmed-message">
+                          Review submitted ✓
+                        </span>
+                      ) : (
+                        <ReviewForm
+                          bookingId={booking.id}
+                          onAddReview={onAddReview}
+                        />
+                      ))}
 
                   </div>
 
