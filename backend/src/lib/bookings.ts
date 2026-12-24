@@ -1,8 +1,10 @@
+
 export const BOOKING_STATUSES = [
   'Pending Review',
   'Confirmed',
   'Rejected',
   'Cancelled',
+  'Completed',
 ] as const;
 
 export type BookingStatus = (typeof BOOKING_STATUSES)[number];
@@ -23,12 +25,10 @@ const BASE = `
 
 export const BOOKING_COLUMNS = `${BASE}, celebrities ( id, name, category, image_url )`;
 
-/** Celebrity / admin view also includes who made the booking. */
 export const BOOKING_COLUMNS_WITH_USER = `${BASE},
   celebrities ( id, name, category, image_url ),
   profiles ( id, name, email, phone )`;
 
-/** Allowed status changes per role: from -> to[] */
 export const TRANSITIONS: Record<
   'user' | 'celebrity',
   Partial<Record<BookingStatus, BookingStatus[]>>
@@ -39,6 +39,6 @@ export const TRANSITIONS: Record<
   },
   celebrity: {
     'Pending Review': ['Confirmed', 'Rejected'],
-    Confirmed: ['Cancelled'],
+    Confirmed: ['Cancelled', 'Completed'],
   },
 };
