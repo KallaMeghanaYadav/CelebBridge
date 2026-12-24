@@ -922,3 +922,31 @@
     grid-column: auto;
   }
 }
+
+.cb-booking-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cb-complete-booking-button {
+  padding: 10px 16px;
+  border: 1px solid #b58aff;
+  border-radius: 8px;
+  background: #34205f;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.cb-complete-booking-button:hover:not(:disabled) {
+  background: #512b78;
+  border-color: #d45bce;
+}
+
+.cb-complete-booking-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

@@ -68,6 +68,71 @@ const readStorage = (key, fallback = []) => {
 };
 
 // =================================
+// CELEBRITY BOOKING NORMALIZER
+// Converts Supabase booking records
+// into the format used by the frontend
+// =================================
+
+const normalizeCelebrityBooking = (booking) => {
+  const celebrityData = Array.isArray(booking.celebrities)
+    ? booking.celebrities[0]
+    : booking.celebrities;
+
+  const userData = Array.isArray(booking.profiles)
+    ? booking.profiles[0]
+    : booking.profiles;
+
+  return {
+    ...booking,
+
+    id: booking.id,
+
+    celebrity_id: booking.celebrity_id,
+
+    celebrityName:
+      celebrityData?.name ||
+      booking.celebrity_name ||
+      'Selected Celebrity',
+
+    celebrity: {
+      id: celebrityData?.id || booking.celebrity_id,
+      name:
+        celebrityData?.name ||
+        booking.celebrity_name ||
+        'Selected Celebrity',
+      category: celebrityData?.category || '',
+      image:
+        celebrityData?.image_url ||
+        celebrityData?.image ||
+        ''
+    },
+
+    user: userData || null,
+
+    userName:
+      userData?.name ||
+      userData?.full_name ||
+      'User',
+
+    userEmail: userData?.email || '',
+
+    userPhone: userData?.phone || '',
+
+    eventType: booking.event_type || '',
+    eventDate: booking.event_date || '',
+    eventTime: booking.event_time || '',
+    eventLocation: booking.event_location || '',
+    budget: booking.budget || '',
+    contactNumber: booking.contact_number || '',
+    requirements: booking.requirements || '',
+
+    status: booking.status || 'Pending Review',
+
+    submittedAt: booking.created_at || ''
+  };
+};
+
+// =================================
 // BROWSER URL ROUTING
 // =================================
 
@@ -122,6 +187,22 @@ const getPageFromPath = (pathname) => {
 };
 
 // =================================
+// CELEBRITY PAGE NAMES
+// =================================
+
+const celebrityPages = [
+  'celebrity-dashboard',
+  'celebrity-my-profile',
+  'celebrity-booking-requests',
+  'celebrity-my-bookings',
+  'celebrity-availability',
+  'celebrity-earnings-payments',
+  'celebrity-reviews-ratings',
+  'celebrity-notifications',
+  'celebrity-settings'
+];
+
+// =================================
 // MAIN APP
 // =================================
 
@@ -134,11 +215,6 @@ function App() {
   const [page, setPageState] = useState(() =>
     getPageFromPath(window.location.pathname)
   );
-
-  // =================================
-  // NAVIGATION FUNCTION
-  // UPDATES PAGE AND BROWSER URL
-  // =================================
 
   const setPage = (nextPage) => {
     const nextPath = pagePaths[nextPage] || '/';
@@ -201,7 +277,10 @@ function App() {
 
       setUserProfile(previousProfile => ({
         ...previousProfile,
-        fullName: loggedInUser.name || loggedInUser.full_name || '',
+        fullName:
+          loggedInUser.name ||
+          loggedInUser.full_name ||
+          '',
         email: loggedInUser.email || email,
         phone: loggedInUser.phone || ''
       }));
@@ -258,7 +337,7 @@ function App() {
   }, []);
 
   // =================================
-  // OTHER GLOBAL STATES
+  // GLOBAL STATES
   // =================================
 
   const [selectedCelebrity, setSelectedCelebrity] = useState(null);
@@ -285,7 +364,84 @@ function App() {
 
   const [userPopupNotification, setUserPopupNotification] = useState(null);
 
-  const [pendingUserPopupNotifications, setPendingUserPopupNotifications] = useState([]);
+  const [pendingUserPopupNotifications, setPendingUserPopupNotifications] =
+    useState([]);
+
+  // =================================
+  // FETCH CELEBRITY BOOKINGS FROM SUPABASE
+  // =================================
+
+  useEffect(() => {
+    if (!celebrityPages.includes(page)) {
+      return;
+    }
+
+    let isActive = true;
+
+    const fetchCelebrityBookings = async () => {
+      try {
+        // Clear old browser bookings before loading
+        // the logged-in celebrity's Supabase bookings.
+        setBookings([]);
+
+        const response = await fetch('/api/celebrity/bookings', {
+          method: 'GET',
+          credentials: 'same-origin',
+          cache: 'no-store'
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          console.error(
+            'Unable to fetch celebrity bookings:',
+            result
+          );
+
+          if (isActive) {
+            setBookings([]);
+          }
+
+          return;
+        }
+
+        const savedBookings =
+          result.bookings ||
+          result.data?.bookings ||
+          [];
+
+        const formattedBookings = savedBookings.map(
+          normalizeCelebrityBooking
+        );
+
+        if (isActive) {
+          setBookings(formattedBookings);
+
+          console.log(
+            'Celebrity bookings loaded from Supabase:',
+            formattedBookings
+          );
+        }
+
+      } catch (error) {
+        console.error(
+          'Celebrity bookings fetch failed:',
+          error
+        );
+
+        if (isActive) {
+          setBookings([]);
+        }
+      }
+    };
+
+    fetchCelebrityBookings();
+
+    return () => {
+      isActive = false;
+    };
+
+  }, [page]);
 
   // =================================
   // SAVE BOOKINGS TO LOCAL STORAGE
@@ -328,7 +484,10 @@ function App() {
         JSON.stringify(celebrityNotifications)
       );
     } catch (error) {
-      console.error('Unable to save celebrity notifications:', error);
+      console.error(
+        'Unable to save celebrity notifications:',
+        error
+      );
     }
   }, [celebrityNotifications]);
 
@@ -345,7 +504,9 @@ function App() {
       }
 
       if (event.key === NOTIFICATIONS_STORAGE_KEY) {
-        setNotifications(readStorage(NOTIFICATIONS_STORAGE_KEY, []));
+        setNotifications(
+          readStorage(NOTIFICATIONS_STORAGE_KEY, [])
+        );
       }
 
       if (event.key === CELEBRITY_NOTIFICATIONS_STORAGE_KEY) {
@@ -386,17 +547,11 @@ function App() {
   // =================================
 
   useEffect(() => {
-    if (!userPages.includes(page)) {
-      return;
-    }
+    if (!userPages.includes(page)) return;
 
-    if (userPopupNotification) {
-      return;
-    }
+    if (userPopupNotification) return;
 
-    if (pendingUserPopupNotifications.length === 0) {
-      return;
-    }
+    if (pendingUserPopupNotifications.length === 0) return;
 
     const nextNotification = pendingUserPopupNotifications[0];
 
@@ -414,9 +569,7 @@ function App() {
   // =================================
 
   useEffect(() => {
-    if (!userPopupNotification) {
-      return;
-    }
+    if (!userPopupNotification) return;
 
     const timer = setTimeout(() => {
       setUserPopupNotification(null);
@@ -879,90 +1032,149 @@ function App() {
 
   // =================================
   // ADMIN OR CELEBRITY UPDATES BOOKING
+  // SUPABASE PATCH API
   // =================================
 
-  const handleUpdateBookingStatus = (bookingId, status) => {
+  const handleUpdateBookingStatus = async (bookingId, status) => {
+
+    if (!bookingId) {
+      console.error('Missing Supabase booking ID.');
+      return false;
+    }
+
+    // The booking may not be in local state yet.
+    // Do not stop here; let the Supabase API
+    // verify the actual booking ID.
 
     const selectedBooking = bookings.find(
       booking => booking.id === bookingId
     );
 
-    if (!selectedBooking) {
-      console.error('Booking not found:', bookingId);
-      return;
-    }
-
     const validStatuses = [
       'Confirmed',
       'Rejected',
-      'Cancelled'
+      'Cancelled',
+      'Completed'
     ];
 
     if (!validStatuses.includes(status)) {
       console.error('Invalid booking status:', status);
-      return;
+      return false;
     }
 
     if (
-      ['Cancelled', 'Rejected', 'Confirmed'].includes(
+      selectedBooking &&
+      ['Cancelled', 'Rejected', 'Completed'].includes(
         selectedBooking.status
       )
     ) {
       console.warn('Booking already has a final status.');
-      return;
+      return false;
     }
 
-    const updatedBookings = bookings.map(booking =>
-      booking.id === bookingId
-        ? {
-            ...booking,
-            status,
-            updatedAt: new Date().toISOString()
-          }
-        : booking
-    );
+    try {
+      const response = await fetch(
+        `/api/bookings/${encodeURIComponent(bookingId)}`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          credentials: 'same-origin',
+          body: JSON.stringify({ status })
+        }
+      );
 
-    setBookings(updatedBookings);
+      const result = await response.json();
 
-    setBookingDetails(prev =>
-      prev?.id === bookingId
-        ? { ...prev, status }
-        : prev
-    );
+      if (!response.ok || !result.success || !result.booking) {
+        console.error('Booking status update error:', result);
 
-    const celebrityName =
-      selectedBooking.celebrity?.name ||
-      selectedBooking.celebrityName ||
-      'your selected celebrity';
+        alert(
+          result.message ||
+          'Unable to update booking status. Please try again.'
+        );
 
-    let notification;
+        return false;
+      }
 
-    if (status === 'Confirmed') {
-      notification = {
-        title: 'Booking Approved!',
-        message: `Your booking request for ${celebrityName} has been approved by the celebrity.`,
-        category: 'Bookings',
-        type: 'approved'
-      };
-    } else if (status === 'Rejected') {
-      notification = {
-        title: 'Booking Rejected',
-        message: `Your booking request for ${celebrityName} has been rejected.`,
-        category: 'Bookings',
-        type: 'rejected'
-      };
-    } else {
-      notification = {
-        title: 'Booking Cancelled',
-        message: `Your booking request for ${celebrityName} has been cancelled.`,
-        category: 'Bookings',
-        type: 'cancelled'
-      };
+      const savedBooking = result.booking;
+
+      // Update frontend only after Supabase succeeds.
+      setBookings(prev =>
+        prev.map(booking =>
+          booking.id === bookingId
+            ? {
+                ...booking,
+                status: savedBooking.status,
+                updatedAt: new Date().toISOString()
+              }
+            : booking
+        )
+      );
+
+      setBookingDetails(prev =>
+        prev?.id === bookingId
+          ? { ...prev, status: savedBooking.status }
+          : prev
+      );
+
+      const celebrityName =
+        selectedBooking?.celebrity?.name ||
+        selectedBooking?.celebrityName ||
+        'your selected celebrity';
+
+      let notification;
+
+      if (status === 'Confirmed') {
+        notification = {
+          title: 'Booking Approved!',
+          message: `Your booking request for ${celebrityName} has been approved by the celebrity.`,
+          category: 'Bookings',
+          type: 'approved'
+        };
+      } else if (status === 'Rejected') {
+        notification = {
+          title: 'Booking Rejected',
+          message: `Your booking request for ${celebrityName} has been rejected.`,
+          category: 'Bookings',
+          type: 'rejected'
+        };
+      } else if (status === 'Completed') {
+        notification = {
+          title: 'Event Completed!',
+          message: `Your event with ${celebrityName} has been marked as completed. You can now submit your review.`,
+          category: 'Bookings',
+          type: 'completed'
+        };
+      } else {
+        notification = {
+          title: 'Booking Cancelled',
+          message: `Your booking request for ${celebrityName} has been cancelled.`,
+          category: 'Bookings',
+          type: 'cancelled'
+        };
+      }
+
+      addNotification(notification);
+
+      console.log(
+        `Booking ${bookingId} updated to ${status}`
+      );
+
+      // Return true so the booking component
+      // knows that the Supabase update succeeded.
+      return true;
+
+    } catch (error) {
+      console.error('Booking status update failed:', error);
+
+      alert(
+        'Unable to connect to the server. Please try again.'
+      );
+
+      return false;
     }
-
-    addNotification(notification);
-
-    console.log(`Booking ${bookingId} updated to ${status}`);
   };
 
   // =================================
@@ -1152,6 +1364,7 @@ function App() {
         onBack={() => setPage('celebrity-dashboard')}
         onNavigate={setPage}
         onLogout={() => setPage('login')}
+        onUpdateBookingStatus={handleUpdateBookingStatus}
       />
     );
   }

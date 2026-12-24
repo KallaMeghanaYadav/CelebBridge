@@ -1,13 +1,16 @@
+
 import React, { useMemo, useState } from "react";
 import "./CelebrityMyBookings.css";
 
 function CelebrityMyBookings({
   bookings = [],
   onBack,
+  onUpdateBookingStatus,
 }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("All");
   const [selectedBooking, setSelectedBooking] = useState(null);
+  const [updatingBookingId, setUpdatingBookingId] = useState(null);
 
   const getStatus = (status) => {
     const value = String(status || "").toLowerCase();
@@ -82,6 +85,59 @@ function CelebrityMyBookings({
     return `₹${numericAmount.toLocaleString("en-IN")}`;
   };
 
+  // =====================================
+  // MARK BOOKING AS COMPLETED
+  // =====================================
+
+  const handleMarkCompleted = async (booking) => {
+    if (!booking?.id || updatingBookingId !== null) return;
+
+    if (getStatus(booking.status) !== "Confirmed") {
+      return;
+    }
+
+    const confirmed = window.confirm(
+      "Are you sure you want to mark this booking as completed?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setUpdatingBookingId(booking.id);
+
+      const success = await onUpdateBookingStatus(
+        booking.id,
+        "Completed"
+      );
+
+      if (!success) {
+        console.error(
+          "Booking completion was not successful."
+        );
+        return;
+      }
+
+      // Close the details modal only after successful update.
+      setSelectedBooking(null);
+
+    } catch (error) {
+      console.error(
+        "Unable to complete booking:",
+        error
+      );
+
+      window.alert(
+        "Unable to mark this booking as completed. Please try again."
+      );
+    } finally {
+      setUpdatingBookingId(null);
+    }
+  };
+
+  // =====================================
+  // BOOKING STATISTICS
+  // =====================================
+
   const statusCounts = useMemo(() => {
     const counts = {
       All: bookings.length,
@@ -102,6 +158,10 @@ function CelebrityMyBookings({
 
     return counts;
   }, [bookings]);
+
+  // =====================================
+  // SEARCH AND FILTER BOOKINGS
+  // =====================================
 
   const filteredBookings = useMemo(() => {
     return bookings.filter((booking) => {
@@ -139,11 +199,13 @@ function CelebrityMyBookings({
 
   return (
     <div className="celebrity-bookings-page">
-      {/* MAIN CONTENT - SHARED SIDEBAR IS PROVIDED BY CelebrityLayout */}
+      {/* MAIN CONTENT */}
       <main className="celebrity-bookings-main">
         <header className="cb-topbar">
           <div>
-            <p className="cb-topbar-label">CELEBRITY WORKSPACE</p>
+            <p className="cb-topbar-label">
+              CELEBRITY WORKSPACE
+            </p>
             <h2>My Bookings</h2>
           </div>
 
@@ -230,7 +292,9 @@ function CelebrityMyBookings({
                 type="text"
                 placeholder="Search by customer, event or booking ID..."
                 value={searchTerm}
-                onChange={(event) => setSearchTerm(event.target.value)}
+                onChange={(event) =>
+                  setSearchTerm(event.target.value)
+                }
               />
             </div>
           </div>
@@ -257,6 +321,8 @@ function CelebrityMyBookings({
             {filteredBookings.length > 0 ? (
               filteredBookings.map((booking, index) => {
                 const status = getStatus(booking.status);
+                const isUpdating =
+                  updatingBookingId === booking.id;
 
                 return (
                   <article
@@ -273,7 +339,8 @@ function CelebrityMyBookings({
                       <div className="cb-customer-info">
                         <h3>{getCustomerName(booking)}</h3>
                         <p>
-                          Booking ID: {booking.id || `CB-${index + 1}`}
+                          Booking ID:{" "}
+                          {booking.id || `CB-${index + 1}`}
                         </p>
                       </div>
 
@@ -320,12 +387,34 @@ function CelebrityMyBookings({
                         )}
                       </span>
 
-                      <button
-                        type="button"
-                        onClick={() => setSelectedBooking(booking)}
-                      >
-                        View Details →
-                      </button>
+                      <div className="cb-booking-actions">
+                        {status === "Confirmed" && (
+                          <button
+                            type="button"
+                            className="cb-complete-booking-button"
+                            disabled={
+                              isUpdating ||
+                              updatingBookingId !== null
+                            }
+                            onClick={() =>
+                              handleMarkCompleted(booking)
+                            }
+                          >
+                            {isUpdating
+                              ? "Updating..."
+                              : "✓ Mark as Completed"}
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSelectedBooking(booking)
+                          }
+                        >
+                          View Details →
+                        </button>
+                      </div>
                     </div>
                   </article>
                 );
@@ -405,7 +494,9 @@ function CelebrityMyBookings({
 
               <div>
                 <span>Customer Name</span>
-                <strong>{getCustomerName(selectedBooking)}</strong>
+                <strong>
+                  {getCustomerName(selectedBooking)}
+                </strong>
               </div>
 
               <div>
@@ -427,7 +518,9 @@ function CelebrityMyBookings({
 
               <div>
                 <span>Event Type</span>
-                <strong>{getEventName(selectedBooking)}</strong>
+                <strong>
+                  {getEventName(selectedBooking)}
+                </strong>
               </div>
 
               <div>
@@ -439,7 +532,9 @@ function CelebrityMyBookings({
 
               <div>
                 <span>Location</span>
-                <strong>{getLocation(selectedBooking)}</strong>
+                <strong>
+                  {getLocation(selectedBooking)}
+                </strong>
               </div>
 
               <div>
@@ -459,6 +554,22 @@ function CelebrityMyBookings({
                 </p>
               </div>
             </div>
+
+            {/* COMPLETE BOOKING FROM DETAILS MODAL */}
+            {getStatus(selectedBooking.status) === "Confirmed" && (
+              <button
+                type="button"
+                className="cb-complete-booking-button"
+                disabled={updatingBookingId !== null}
+                onClick={() =>
+                  handleMarkCompleted(selectedBooking)
+                }
+              >
+                {updatingBookingId === selectedBooking.id
+                  ? "Updating..."
+                  : "✓ Mark as Completed"}
+              </button>
+            )}
 
             <button
               type="button"
