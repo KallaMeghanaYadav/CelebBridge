@@ -424,3 +424,44 @@
 .review-form select, .review-form textarea { padding: 8px; font: inherit; }
 .review-btn { align-self: flex-start; padding: 8px 16px; cursor: pointer; }
 .review-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+/* PAYMENT BUTTON */
+
+.pay-booking-btn {
+  background: #d4a843;
+  color: #151515;
+  border: none;
+  padding: 12px 25px;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.pay-booking-btn:hover {
+  background: #efc45e;
+  transform: translateY(-2px);
+}
+
+.pay-booking-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* PAYMENT DETAILS */
+
+.booking-payment-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 25px;
+  padding: 18px 0;
+  border-top: 1px solid #ddd;
+  border-bottom: 1px solid #ddd;
+  margin-top: 15px;
+}
+
+.booking-payment-details .booking-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}

@@ -343,6 +343,9 @@ function App() {
 
   const [bookingDetails, setBookingDetails] = useState(null);
 
+  // Payment records returned by Supabase
+  const [payments, setPayments] = useState([]);
+
   const [notifications, setNotifications] = useState(() =>
     readStorage(NOTIFICATIONS_STORAGE_KEY, [])
   );
@@ -353,7 +356,6 @@ function App() {
 
   const [reviews, setReviews] = useState([]);
 
-  // Review tracking
   const [reviewedIds, setReviewedIds] = useState([]);
 
   // =================================
@@ -440,7 +442,78 @@ function App() {
   }, [page]);
 
   // =================================
-  // LOAD USER BOOKINGS AND REVIEWS
+  // NEW: FETCH CELEBRITY PAYMENTS
+  // =================================
+
+  useEffect(() => {
+    if (!celebrityPages.includes(page)) {
+      return;
+    }
+
+    let isActive = true;
+
+    const fetchCelebrityPayments = async () => {
+      try {
+        setPayments([]);
+
+        const response = await fetch('/api/celebrity/payments', {
+          method: 'GET',
+          credentials: 'same-origin',
+          cache: 'no-store'
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          console.error(
+            'Unable to fetch celebrity payments:',
+            result
+          );
+
+          if (isActive) {
+            setPayments([]);
+          }
+
+          return;
+        }
+
+        const savedPayments =
+          result.payments ||
+          result.data?.payments ||
+          [];
+
+        if (isActive) {
+          setPayments(savedPayments);
+
+          console.log(
+            'Celebrity payments loaded from Supabase:',
+            savedPayments
+          );
+        }
+
+      } catch (error) {
+        console.error(
+          'Celebrity payments fetch failed:',
+          error
+        );
+
+        if (isActive) {
+          setPayments([]);
+        }
+      }
+    };
+
+    fetchCelebrityPayments();
+
+    return () => {
+      isActive = false;
+    };
+
+  }, [page]);
+
+  // =================================
+  // LOAD USER BOOKINGS, REVIEWS
+  // AND PAYMENTS
   // =================================
 
   useEffect(() => {
@@ -465,7 +538,7 @@ function App() {
       return result;
     };
 
-    // Load bookings belonging to the logged-in user
+    // Load user bookings
     load('/api/bookings')
       .then(result => {
         if (isActive) {
@@ -483,7 +556,7 @@ function App() {
         console.error('Unable to load bookings:', error);
       });
 
-    // Load celebrities already reviewed by the user
+    // Load reviewed celebrity IDs
     load('/api/reviews')
       .then(result => {
         if (isActive) {
@@ -496,6 +569,25 @@ function App() {
       })
       .catch(error => {
         console.error('Unable to load reviews:', error);
+      });
+
+    // Load payment records from Supabase
+    load('/api/payments')
+      .then(result => {
+        if (isActive) {
+          setPayments(
+            result.payments ||
+            result.data?.payments ||
+            []
+          );
+        }
+      })
+      .catch(error => {
+        console.error('Unable to load payments:', error);
+
+        if (isActive) {
+          setPayments([]);
+        }
       });
 
     return () => {
@@ -973,8 +1065,6 @@ function App() {
         return false;
       }
 
-      // Save the reviewed celebrity ID so the user
-      // cannot submit another review for that celebrity.
       const celebrityId =
         result.celebrityId ||
         result.data?.celebrityId;
@@ -1184,7 +1274,6 @@ function App() {
       return;
     }
 
-    // Update frontend only after Supabase succeeds.
     const updatedBookings = bookings.map(booking =>
       booking.id === bookingId
         ? { ...booking, status: 'Cancelled' }
@@ -1216,6 +1305,110 @@ function App() {
       message: `The booking request for ${celebrityName} has been cancelled by the user.`,
       type: 'cancelled'
     });
+  };
+
+  // =================================
+  // HANDLE BOOKING PAYMENT
+  // CONNECTED TO SUPABASE PAYMENT API
+  // =================================
+
+  const handlePayment = async (booking) => {
+    if (!booking?.id) {
+      alert('Invalid booking. Please try again.');
+      return false;
+    }
+
+    if (booking.status !== 'Confirmed') {
+      alert('Only confirmed bookings can be paid.');
+      return false;
+    }
+
+    const existingPayment = payments.find(
+      payment =>
+        payment.booking_id === booking.id &&
+        ['Pending', 'Paid', 'pending', 'paid'].includes(
+          payment.status
+        )
+    );
+
+    if (existingPayment) {
+      alert(
+        `A ${String(existingPayment.status).toLowerCase()} payment record already exists for this booking.`
+      );
+
+      return false;
+    }
+
+    try {
+      const response = await fetch('/api/payments', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          booking_id: booking.id
+        })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        console.error('Payment creation error:', result);
+
+        alert(
+          result.message ||
+          result.error ||
+          'Unable to create payment record. Please try again.'
+        );
+
+        return false;
+      }
+
+      const savedPayment =
+        result.payment ||
+        result.data?.payment;
+
+      if (!savedPayment?.id) {
+        console.error(
+          'Payment API did not return a valid payment record:',
+          result
+        );
+
+        alert(
+          'The server response did not contain a valid payment record.'
+        );
+
+        return false;
+      }
+
+      setPayments(prev => [
+        savedPayment,
+        ...prev.filter(payment => payment.id !== savedPayment.id)
+      ]);
+
+      addNotification({
+        title: 'Payment Record Created',
+        message: `A payment record for your booking with ${booking.celebrityName || booking.celebrity?.name || 'the selected celebrity'} has been created. Its current status is Pending.`,
+        category: 'Payments',
+        type: 'payment'
+      });
+
+      alert(
+        'Your payment record has been created successfully. Current payment status: Pending.'
+      );
+
+      return true;
+
+    } catch (error) {
+      console.error('Payment request failed:', error);
+
+      alert(
+        'Unable to connect to the payment server. Please try again.'
+      );
+
+      return false;
+    }
   };
 
   // =================================
@@ -1284,7 +1477,6 @@ function App() {
 
       const savedBooking = result.booking;
 
-      // Update frontend only after Supabase succeeds.
       setBookings(prev =>
         prev.map(booking =>
           booking.id === bookingId
@@ -1543,6 +1735,7 @@ function App() {
     return renderCelebrityPage(
       <CelebrityMyBookings
         bookings={bookings}
+        payments={payments}
         onBack={() => setPage('celebrity-dashboard')}
         onNavigate={setPage}
         onLogout={() => setPage('login')}
@@ -1730,12 +1923,12 @@ function App() {
     return renderUserPage(
       <MyBookings
         bookings={bookings}
+        payments={payments}
         onBack={() => setPage('user-dashboard')}
-        onExplore={() => setPage('explore-celebrities')}
-        onProfile={() => setPage('user-profile')}
         onCancelBooking={handleCancelBooking}
         reviewedIds={reviewedIds}
         onAddReview={handleAddReview}
+        onPay={handlePayment}
       />
     );
   }
