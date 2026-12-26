@@ -1,4 +1,3 @@
-
 export const BOOKING_STATUSES = [
   'Pending Review',
   'Confirmed',
@@ -17,6 +16,7 @@ const BASE = `
   event_time,
   event_location,
   budget,
+  agreed_amount,
   contact_number,
   requirements,
   status,

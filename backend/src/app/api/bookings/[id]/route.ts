@@ -1,4 +1,3 @@
-
 import { requireRole } from '@/lib/auth';
 import { fail, ok, readJson } from '@/lib/http';
 import {
@@ -11,28 +10,74 @@ import { createAdminClient } from '../../../../lib/admin';
 
 type RouteContext = { params: Promise<{ id: string }> };
 
-// PATCH { "status": "..." }
-// user       : Pending Review/Confirmed -> Cancelled (own bookings)
-// celebrity  : Pending Review -> Confirmed/Rejected, Confirmed -> Cancelled
-// admin      : any status
+// PATCH { "status": "...", "agreed_amount": 35000 }
+//
+// user:
+// Pending Review / Confirmed -> Cancelled (own bookings)
+//
+// celebrity:
+// Pending Review -> Confirmed / Rejected
+// Confirmed -> Cancelled / Completed
+// Must provide agreed_amount when confirming.
+//
+// admin:
+// Can update any booking status.
+
 export async function PATCH(request: Request, { params }: RouteContext) {
   try {
     const { id } = await params;
+
     const session = await requireRole('user', 'celebrity', 'admin');
-    if (session.error) return fail(session.error.message, session.error.status);
+
+    if (session.error) {
+      return fail(session.error.message, session.error.status);
+    }
 
     const { supabase, profile } = session;
 
     const body = await readJson(request);
-    if (!body) return fail('Invalid JSON body.', 400);
+
+    if (!body) {
+      return fail('Invalid JSON body.', 400);
+    }
 
     const next = body.status;
+
     if (
       typeof next !== 'string' ||
       !(BOOKING_STATUSES as readonly string[]).includes(next)
     ) {
       return fail(
         `status must be one of: ${BOOKING_STATUSES.join(', ')}.`,
+        400
+      );
+    }
+
+    // Validate agreed amount if provided.
+    let agreedAmount: number | undefined;
+
+    if (body.agreed_amount !== undefined) {
+      agreedAmount = Number(body.agreed_amount);
+
+      if (
+        !Number.isFinite(agreedAmount) ||
+        agreedAmount <= 0
+      ) {
+        return fail(
+          'Agreed amount must be greater than zero.',
+          400
+        );
+      }
+    }
+
+    // A celebrity must enter the agreed amount before confirming.
+    if (
+      profile.role === 'celebrity' &&
+      next === 'Confirmed' &&
+      agreedAmount === undefined
+    ) {
+      return fail(
+        'Please enter the agreed amount before accepting the booking.',
         400
       );
     }
@@ -49,7 +94,9 @@ export async function PATCH(request: Request, { params }: RouteContext) {
       return fail('Unable to update booking.', 500);
     }
 
-    if (!existing) return fail('Booking not found.', 404);
+    if (!existing) {
+      return fail('Booking not found.', 404);
+    }
 
     if (profile.role !== 'admin') {
       const table =
@@ -59,9 +106,36 @@ export async function PATCH(request: Request, { params }: RouteContext) {
 
       const allowed = table[existing.status as BookingStatus] ?? [];
 
-      // A normal user may only act on their own booking.
-      if (profile.role === 'user' && existing.user_id !== profile.id) {
+      // Verify that a user is updating their own booking.
+      if (
+        profile.role === 'user' &&
+        existing.user_id !== profile.id
+      ) {
         return fail('Booking not found.', 404);
+      }
+
+      // Verify that a celebrity owns this booking.
+      if (profile.role === 'celebrity') {
+        const { data: celebrity, error: celebrityError } =
+          await supabase
+            .from('celebrities')
+            .select('id')
+            .eq('id', existing.celebrity_id)
+            .eq('user_id', profile.id)
+            .maybeSingle();
+
+        if (celebrityError) {
+          console.error(
+            'Celebrity booking ownership error:',
+            celebrityError
+          );
+
+          return fail('Unable to verify celebrity booking.', 500);
+        }
+
+        if (!celebrity) {
+          return fail('Booking not found.', 404);
+        }
       }
 
       if (!allowed.includes(next as BookingStatus)) {
@@ -72,10 +146,22 @@ export async function PATCH(request: Request, { params }: RouteContext) {
       }
     }
 
-    // Update booking status.
+    // Prepare booking update.
+    const updateValues: {
+      status: BookingStatus;
+      agreed_amount?: number;
+    } = {
+      status: next as BookingStatus,
+    };
+
+    if (agreedAmount !== undefined) {
+      updateValues.agreed_amount = agreedAmount;
+    }
+
+    // Update booking status and agreed amount.
     const { data: booking, error } = await supabase
       .from('bookings')
-      .update({ status: next })
+      .update(updateValues)
       .eq('id', id)
       .select(BOOKING_COLUMNS)
       .maybeSingle();
@@ -86,7 +172,10 @@ export async function PATCH(request: Request, { params }: RouteContext) {
     }
 
     if (!booking) {
-      return fail('Booking not found or update not permitted.', 404);
+      return fail(
+        'Booking not found or update not permitted.',
+        404
+      );
     }
 
     // Automatically record admin activity.
@@ -95,7 +184,8 @@ export async function PATCH(request: Request, { params }: RouteContext) {
         .toLowerCase()
         .replace(/\s+/g, '_')}`;
 
-      const description = `Admin changed booking status from "${existing.status}" to "${next}".`;
+      const description =
+        `Admin changed booking status from "${existing.status}" to "${next}".`;
 
       const { error: activityError } = await supabase
         .from('activity_logs')
@@ -106,7 +196,10 @@ export async function PATCH(request: Request, { params }: RouteContext) {
         });
 
       if (activityError) {
-        console.error('Booking activity log error:', activityError);
+        console.error(
+          'Booking activity log error:',
+          activityError
+        );
       }
     }
 
@@ -120,20 +213,25 @@ export async function PATCH(request: Request, { params }: RouteContext) {
 
       if (profile.role === 'user' && next === 'Cancelled') {
         // User cancelled: notify the celebrity.
-        const { data: celebrity, error: celebrityError } = await admin
-          .from('celebrities')
-          .select('user_id')
-          .eq('id', existing.celebrity_id)
-          .maybeSingle();
+        const { data: celebrity, error: celebrityError } =
+          await admin
+            .from('celebrities')
+            .select('user_id')
+            .eq('id', existing.celebrity_id)
+            .maybeSingle();
 
         if (celebrityError) {
-          console.error('Celebrity notification lookup error:', celebrityError);
+          console.error(
+            'Celebrity notification lookup error:',
+            celebrityError
+          );
         } else {
           recipientId = celebrity?.user_id ?? null;
         }
 
         title = 'Booking Cancelled';
-        message = `A user has cancelled their booking request for booking ${id}.`;
+        message =
+          `A user has cancelled their booking request for booking ${id}.`;
       } else if (
         profile.role === 'celebrity' ||
         profile.role === 'admin'
@@ -143,7 +241,9 @@ export async function PATCH(request: Request, { params }: RouteContext) {
 
         if (next === 'Confirmed') {
           title = 'Booking Approved!';
-          message = 'Your booking request has been approved.';
+          message = agreedAmount !== undefined
+            ? `Your booking request has been approved. The agreed amount is ₹${agreedAmount.toLocaleString('en-IN')}.`
+            : 'Your booking request has been approved.';
         } else if (next === 'Rejected') {
           title = 'Booking Rejected';
           message = 'Your booking request has been rejected.';
@@ -155,7 +255,8 @@ export async function PATCH(request: Request, { params }: RouteContext) {
           message = 'Your booking has been marked as completed.';
         } else {
           title = 'Booking Status Updated';
-          message = `Your booking status has been changed to ${next}.`;
+          message =
+            `Your booking status has been changed to ${next}.`;
         }
       }
 
@@ -172,16 +273,29 @@ export async function PATCH(request: Request, { params }: RouteContext) {
           });
 
         if (notificationError) {
-          console.error('Booking status notification error:', notificationError);
+          console.error(
+            'Booking status notification error:',
+            notificationError
+          );
         }
       }
     } catch (notificationError) {
-      console.error('Booking notification error:', notificationError);
+      console.error(
+        'Booking notification error:',
+        notificationError
+      );
     }
 
-    return ok({ message: 'Booking updated.', booking });
+    return ok({
+      message: 'Booking updated.',
+      booking,
+    });
   } catch (error) {
     console.error('Update booking API error:', error);
-    return fail('Something went wrong while updating the booking.', 500);
+
+    return fail(
+      'Something went wrong while updating the booking.',
+      500
+    );
   }
 }
