@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 
 // =================================
@@ -55,6 +54,7 @@ import CelebrityLayout from './Celebrity/CelebrityLayout';
 
 const BOOKINGS_STORAGE_KEY = 'celebridge_bookings';
 const NOTIFICATIONS_STORAGE_KEY = 'celebridge_notifications';
+
 const CELEBRITY_NOTIFICATIONS_STORAGE_KEY =
   'celebridge_celebrity_notifications';
 
@@ -119,6 +119,10 @@ const normalizeCelebrityBooking = (booking) => {
     eventTime: booking.event_time || '',
     eventLocation: booking.event_location || '',
     budget: booking.budget || '',
+
+    // Final agreed payment amount.
+    agreedAmount: booking.agreed_amount ?? '',
+
     contactNumber: booking.contact_number || '',
     requirements: booking.requirements || '',
 
@@ -869,7 +873,7 @@ function App() {
 
   // =================================
   // ADD LOCAL USER NOTIFICATION
-  // USED FOR PAYMENT AND CANCELLATION
+  // USED FOR CANCELLATION
   // =================================
 
   const addNotification = ({
@@ -929,8 +933,6 @@ function App() {
   // =================================
 
   const handleCelebrityMarkRead = async (id) => {
-    // Legacy local notifications do not have Supabase UUIDs.
-    // Update those notifications locally only.
     if (!isValidUUID(id)) {
       setCelebrityNotifications(prev =>
         prev.map(item =>
@@ -979,7 +981,6 @@ function App() {
         'PATCH'
       );
 
-      // Also marks any old local notifications as read.
       setCelebrityNotifications(prev =>
         prev.map(item => ({
           ...item,
@@ -1002,7 +1003,6 @@ function App() {
   // =================================
 
   const handleCelebrityDeleteNotification = async (id) => {
-    // Delete legacy local notifications without calling Supabase.
     if (!isValidUUID(id)) {
       setCelebrityNotifications(prev =>
         prev.filter(item => item.id !== id)
@@ -1042,7 +1042,6 @@ function App() {
         'DELETE'
       );
 
-      // Clear both Supabase notifications and local state.
       setCelebrityNotifications([]);
 
     } catch (error) {
@@ -1061,8 +1060,6 @@ function App() {
   // =================================
 
   const handleMarkRead = async (id) => {
-    // Legacy local notifications do not have Supabase UUIDs.
-    // Update those notifications locally only.
     if (!isValidUUID(id)) {
       setNotifications(prev =>
         prev.map(item =>
@@ -1111,7 +1108,6 @@ function App() {
         'PATCH'
       );
 
-      // Also marks any old local notifications as read.
       setNotifications(prev =>
         prev.map(item => ({
           ...item,
@@ -1134,7 +1130,6 @@ function App() {
   // =================================
 
   const handleDeleteNotification = async (id) => {
-    // Delete legacy local notifications without calling Supabase.
     if (!isValidUUID(id)) {
       setNotifications(prev =>
         prev.filter(item => item.id !== id)
@@ -1431,6 +1426,10 @@ function App() {
         eventTime: savedBooking.event_time || '',
         eventLocation: savedBooking.event_location,
         budget: savedBooking.budget || '',
+
+        // Store the agreed amount returned by the backend.
+        agreedAmount: savedBooking.agreed_amount ?? '',
+
         contactNumber: savedBooking.contact_number,
         requirements: savedBooking.requirements || '',
         status: savedBooking.status,
@@ -1538,10 +1537,6 @@ function App() {
       selectedBooking.celebrityName ||
       'the selected celebrity';
 
-    // The backend creates the celebrity notification.
-    // The user cancellation notification is kept locally
-    // because the current API only sends it to the celebrity.
-
     addNotification({
       title: 'Booking Cancelled',
       message: `Your booking for ${celebrityName} has been cancelled successfully.`,
@@ -1630,12 +1625,8 @@ function App() {
         ...prev.filter(payment => payment.id !== savedPayment.id)
       ]);
 
-      addNotification({
-        title: 'Payment Record Created',
-        message: `A payment record for your booking with ${booking.celebrityName || booking.celebrity?.name || 'the selected celebrity'} has been created. Its current status is Pending.`,
-        category: 'Payments',
-        type: 'payment'
-      });
+      // Payment notifications are now created by the backend
+      // and stored in Supabase. Do not add local duplicates.
 
       alert(
         'Your payment record has been created successfully. Current payment status: Pending.'
@@ -1691,6 +1682,30 @@ function App() {
       return false;
     }
 
+    // Ask for the final agreed amount before confirming.
+    let agreedAmount;
+
+    if (status === 'Confirmed') {
+      const enteredAmount = window.prompt(
+        'Enter the final agreed booking amount in INR:'
+      );
+
+      // Stop if the user cancels the prompt.
+      if (enteredAmount === null) {
+        return false;
+      }
+
+      agreedAmount = Number(enteredAmount);
+
+      if (
+        !Number.isFinite(agreedAmount) ||
+        agreedAmount <= 0
+      ) {
+        alert('Please enter a valid amount greater than zero.');
+        return false;
+      }
+    }
+
     try {
       const response = await fetch(
         `/api/bookings/${encodeURIComponent(bookingId)}`,
@@ -1700,7 +1715,12 @@ function App() {
             'Content-Type': 'application/json'
           },
           credentials: 'same-origin',
-          body: JSON.stringify({ status })
+          body: JSON.stringify({
+            status,
+            ...(agreedAmount !== undefined
+              ? { agreed_amount: agreedAmount }
+              : {})
+          })
         }
       );
 
@@ -1725,6 +1745,12 @@ function App() {
             ? {
                 ...booking,
                 status: savedBooking.status,
+
+                // Update the agreed amount from Supabase.
+                agreedAmount:
+                  savedBooking.agreed_amount ??
+                  booking.agreedAmount,
+
                 updatedAt: new Date().toISOString()
               }
             : booking
@@ -1733,11 +1759,17 @@ function App() {
 
       setBookingDetails(prev =>
         prev?.id === bookingId
-          ? { ...prev, status: savedBooking.status }
+          ? {
+              ...prev,
+              status: savedBooking.status,
+              agreedAmount:
+                savedBooking.agreed_amount ??
+                prev.agreedAmount
+            }
           : prev
       );
 
-      // The backend creates the corresponding user notification.
+      // The backend creates the corresponding notification.
       // Do not create another local notification here.
 
       console.log(
