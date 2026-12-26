@@ -128,6 +128,48 @@ const normalizeCelebrityBooking = (booking) => {
 };
 
 // =================================
+// NOTIFICATION NORMALIZER
+// =================================
+
+const normalizeNotification = (item) => {
+  const title = (item.title || '').toLowerCase();
+
+  let type = 'booking';
+
+  if (title.includes('payment')) {
+    type = 'payment';
+  } else if (title.includes('approved')) {
+    type = 'approved';
+  } else if (title.includes('rejected')) {
+    type = 'rejected';
+  } else if (title.includes('cancelled')) {
+    type = 'cancelled';
+  } else if (title.includes('completed')) {
+    type = 'completed';
+  }
+
+  return {
+    id: item.id,
+    title: item.title,
+    message: item.message,
+    category: item.category || 'Bookings',
+    date: item.created_at,
+    read: item.is_read,
+    type
+  };
+};
+
+// =================================
+// CHECK WHETHER NOTIFICATION ID IS UUID
+// =================================
+
+const isValidUUID = (id) => {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+    String(id || '')
+  );
+};
+
+// =================================
 // BROWSER URL ROUTING
 // =================================
 
@@ -344,7 +386,6 @@ function App() {
 
   const [bookingDetails, setBookingDetails] = useState(null);
 
-  // Payment records returned by Supabase
   const [payments, setPayments] = useState([]);
 
   const [notifications, setNotifications] = useState(() =>
@@ -356,7 +397,6 @@ function App() {
   );
 
   const [reviews, setReviews] = useState([]);
-
   const [reviewedIds, setReviewedIds] = useState([]);
 
   // =================================
@@ -373,9 +413,7 @@ function App() {
   // =================================
 
   useEffect(() => {
-    if (!celebrityPages.includes(page)) {
-      return;
-    }
+    if (!celebrityPages.includes(page)) return;
 
     let isActive = true;
 
@@ -397,10 +435,7 @@ function App() {
             result
           );
 
-          if (isActive) {
-            setBookings([]);
-          }
-
+          if (isActive) setBookings([]);
           return;
         }
 
@@ -428,9 +463,7 @@ function App() {
           error
         );
 
-        if (isActive) {
-          setBookings([]);
-        }
+        if (isActive) setBookings([]);
       }
     };
 
@@ -439,7 +472,6 @@ function App() {
     return () => {
       isActive = false;
     };
-
   }, [page]);
 
   // =================================
@@ -447,9 +479,7 @@ function App() {
   // =================================
 
   useEffect(() => {
-    if (!celebrityPages.includes(page)) {
-      return;
-    }
+    if (!celebrityPages.includes(page)) return;
 
     let isActive = true;
 
@@ -471,10 +501,7 @@ function App() {
             result
           );
 
-          if (isActive) {
-            setPayments([]);
-          }
-
+          if (isActive) setPayments([]);
           return;
         }
 
@@ -498,9 +525,7 @@ function App() {
           error
         );
 
-        if (isActive) {
-          setPayments([]);
-        }
+        if (isActive) setPayments([]);
       }
     };
 
@@ -509,7 +534,6 @@ function App() {
     return () => {
       isActive = false;
     };
-
   }, [page]);
 
   // =================================
@@ -583,15 +607,12 @@ function App() {
       .catch(error => {
         console.error('Unable to load payments:', error);
 
-        if (isActive) {
-          setPayments([]);
-        }
+        if (isActive) setPayments([]);
       });
 
     return () => {
       isActive = false;
     };
-
   }, [page]);
 
   // =================================
@@ -643,7 +664,6 @@ function App() {
     return () => {
       isActive = false;
     };
-
   }, [page]);
 
   // =================================
@@ -747,6 +767,70 @@ function App() {
   ];
 
   // =================================
+  // FETCH NOTIFICATIONS FROM SUPABASE
+  // =================================
+
+  useEffect(() => {
+    const isUserPage = userPages.includes(page);
+    const isCelebrityPage = celebrityPages.includes(page);
+
+    if (!isUserPage && !isCelebrityPage) return;
+
+    let isActive = true;
+
+    const fetchNotifications = async () => {
+      try {
+        const response = await fetch('/api/notifications', {
+          method: 'GET',
+          credentials: 'same-origin',
+          cache: 'no-store'
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          console.error(
+            'Failed to fetch notifications:',
+            result
+          );
+          return;
+        }
+
+        const rows =
+          result.notifications ||
+          result.data?.notifications ||
+          [];
+
+        const formattedNotifications = rows.map(
+          normalizeNotification
+        );
+
+        if (isActive && isUserPage) {
+          setNotifications(formattedNotifications);
+        }
+
+        if (isActive && isCelebrityPage) {
+          setCelebrityNotifications(formattedNotifications);
+        }
+
+        console.log(
+          'Notifications loaded from Supabase:',
+          formattedNotifications
+        );
+
+      } catch (error) {
+        console.error('Notification fetch error:', error);
+      }
+    };
+
+    fetchNotifications();
+
+    return () => {
+      isActive = false;
+    };
+  }, [page]);
+
+  // =================================
   // DISPLAY PENDING USER NOTIFICATION
   // =================================
 
@@ -762,8 +846,11 @@ function App() {
     setPendingUserPopupNotifications(prev =>
       prev.filter(item => item.id !== nextNotification.id)
     );
-
-  }, [page, pendingUserPopupNotifications, userPopupNotification]);
+  }, [
+    page,
+    pendingUserPopupNotifications,
+    userPopupNotification
+  ]);
 
   // =================================
   // AUTOMATICALLY CLOSE POPUP
@@ -778,11 +865,11 @@ function App() {
     }, 5000);
 
     return () => clearTimeout(timer);
-
   }, [userPopupNotification]);
 
   // =================================
-  // ADD USER NOTIFICATION
+  // ADD LOCAL USER NOTIFICATION
+  // USED FOR PAYMENT AND CANCELLATION
   // =================================
 
   const addNotification = ({
@@ -815,44 +902,69 @@ function App() {
   };
 
   // =================================
-  // ADD CELEBRITY NOTIFICATION
+  // NOTIFICATION API HELPER
   // =================================
 
-  const addCelebrityNotification = ({
-    title,
-    message,
-    type = 'booking'
-  }) => {
-    const newNotification = {
-      id: `CELEB-NOTIF-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      title,
-      message,
-      category: 'Bookings',
-      type,
-      date: new Date().toISOString(),
-      read: false
-    };
+  const sendNotificationRequest = async (url, method) => {
+    const response = await fetch(url, {
+      method,
+      credentials: 'same-origin',
+      cache: 'no-store'
+    });
 
-    setCelebrityNotifications(prev => [
-      newNotification,
-      ...prev
-    ]);
+    const result = await response.json();
 
-    return newNotification;
+    if (!response.ok || !result.success) {
+      throw new Error(
+        result.message || 'Notification action failed.'
+      );
+    }
+
+    return result;
   };
 
   // =================================
-  // MARK CELEBRITY NOTIFICATION AS READ
+  // MARK SINGLE CELEBRITY NOTIFICATION
+  // AS READ
   // =================================
 
-  const handleCelebrityMarkRead = (id) => {
-    setCelebrityNotifications(prev =>
-      prev.map(item =>
-        item.id === id
-          ? { ...item, read: true }
-          : item
-      )
-    );
+  const handleCelebrityMarkRead = async (id) => {
+    // Legacy local notifications do not have Supabase UUIDs.
+    // Update those notifications locally only.
+    if (!isValidUUID(id)) {
+      setCelebrityNotifications(prev =>
+        prev.map(item =>
+          item.id === id
+            ? { ...item, read: true }
+            : item
+        )
+      );
+
+      return;
+    }
+
+    try {
+      await sendNotificationRequest(
+        `/api/notifications/${encodeURIComponent(id)}`,
+        'PATCH'
+      );
+
+      setCelebrityNotifications(prev =>
+        prev.map(item =>
+          item.id === id
+            ? { ...item, read: true }
+            : item
+        )
+      );
+
+    } catch (error) {
+      console.error(
+        'Unable to mark celebrity notification as read:',
+        error
+      );
+
+      alert(error.message);
+    }
   };
 
   // =================================
@@ -860,86 +972,236 @@ function App() {
   // AS READ
   // =================================
 
-  const handleCelebrityMarkAllRead = () => {
-    setCelebrityNotifications(prev =>
-      prev.map(item => ({
-        ...item,
-        read: true
-      }))
-    );
+  const handleCelebrityMarkAllRead = async () => {
+    try {
+      await sendNotificationRequest(
+        '/api/notifications',
+        'PATCH'
+      );
+
+      // Also marks any old local notifications as read.
+      setCelebrityNotifications(prev =>
+        prev.map(item => ({
+          ...item,
+          read: true
+        }))
+      );
+
+    } catch (error) {
+      console.error(
+        'Unable to mark all celebrity notifications as read:',
+        error
+      );
+
+      alert(error.message);
+    }
   };
 
   // =================================
-  // DELETE CELEBRITY NOTIFICATION
+  // DELETE SINGLE CELEBRITY NOTIFICATION
   // =================================
 
-  const handleCelebrityDeleteNotification = (id) => {
-    setCelebrityNotifications(prev =>
-      prev.filter(item => item.id !== id)
-    );
+  const handleCelebrityDeleteNotification = async (id) => {
+    // Delete legacy local notifications without calling Supabase.
+    if (!isValidUUID(id)) {
+      setCelebrityNotifications(prev =>
+        prev.filter(item => item.id !== id)
+      );
+
+      return;
+    }
+
+    try {
+      await sendNotificationRequest(
+        `/api/notifications/${encodeURIComponent(id)}`,
+        'DELETE'
+      );
+
+      setCelebrityNotifications(prev =>
+        prev.filter(item => item.id !== id)
+      );
+
+    } catch (error) {
+      console.error(
+        'Unable to delete celebrity notification:',
+        error
+      );
+
+      alert(error.message);
+    }
   };
 
   // =================================
   // CLEAR ALL CELEBRITY NOTIFICATIONS
   // =================================
 
-  const handleCelebrityClearAllNotifications = () => {
-    setCelebrityNotifications([]);
+  const handleCelebrityClearAllNotifications = async () => {
+    try {
+      await sendNotificationRequest(
+        '/api/notifications',
+        'DELETE'
+      );
+
+      // Clear both Supabase notifications and local state.
+      setCelebrityNotifications([]);
+
+    } catch (error) {
+      console.error(
+        'Unable to clear celebrity notifications:',
+        error
+      );
+
+      alert(error.message);
+    }
   };
 
   // =================================
-  // MARK SINGLE USER NOTIFICATION AS READ
+  // MARK SINGLE USER NOTIFICATION
+  // AS READ
   // =================================
 
-  const handleMarkRead = (id) => {
-    setNotifications(prev =>
-      prev.map(item =>
-        item.id === id
-          ? { ...item, read: true }
-          : item
-      )
-    );
+  const handleMarkRead = async (id) => {
+    // Legacy local notifications do not have Supabase UUIDs.
+    // Update those notifications locally only.
+    if (!isValidUUID(id)) {
+      setNotifications(prev =>
+        prev.map(item =>
+          item.id === id
+            ? { ...item, read: true }
+            : item
+        )
+      );
+
+      return;
+    }
+
+    try {
+      await sendNotificationRequest(
+        `/api/notifications/${encodeURIComponent(id)}`,
+        'PATCH'
+      );
+
+      setNotifications(prev =>
+        prev.map(item =>
+          item.id === id
+            ? { ...item, read: true }
+            : item
+        )
+      );
+
+    } catch (error) {
+      console.error(
+        'Unable to mark notification as read:',
+        error
+      );
+
+      alert(error.message);
+    }
   };
 
   // =================================
-  // MARK ALL USER NOTIFICATIONS AS READ
+  // MARK ALL USER NOTIFICATIONS
+  // AS READ
   // =================================
 
-  const handleMarkAllRead = () => {
-    setNotifications(prev =>
-      prev.map(item => ({
-        ...item,
-        read: true
-      }))
-    );
+  const handleMarkAllRead = async () => {
+    try {
+      await sendNotificationRequest(
+        '/api/notifications',
+        'PATCH'
+      );
+
+      // Also marks any old local notifications as read.
+      setNotifications(prev =>
+        prev.map(item => ({
+          ...item,
+          read: true
+        }))
+      );
+
+    } catch (error) {
+      console.error(
+        'Unable to mark all notifications as read:',
+        error
+      );
+
+      alert(error.message);
+    }
   };
 
   // =================================
   // DELETE SINGLE USER NOTIFICATION
   // =================================
 
-  const handleDeleteNotification = (id) => {
-    setNotifications(prev =>
-      prev.filter(item => item.id !== id)
-    );
+  const handleDeleteNotification = async (id) => {
+    // Delete legacy local notifications without calling Supabase.
+    if (!isValidUUID(id)) {
+      setNotifications(prev =>
+        prev.filter(item => item.id !== id)
+      );
 
-    setPendingUserPopupNotifications(prev =>
-      prev.filter(item => item.id !== id)
-    );
+      setPendingUserPopupNotifications(prev =>
+        prev.filter(item => item.id !== id)
+      );
 
-    setUserPopupNotification(prev =>
-      prev?.id === id ? null : prev
-    );
+      setUserPopupNotification(prev =>
+        prev?.id === id ? null : prev
+      );
+
+      return;
+    }
+
+    try {
+      await sendNotificationRequest(
+        `/api/notifications/${encodeURIComponent(id)}`,
+        'DELETE'
+      );
+
+      setNotifications(prev =>
+        prev.filter(item => item.id !== id)
+      );
+
+      setPendingUserPopupNotifications(prev =>
+        prev.filter(item => item.id !== id)
+      );
+
+      setUserPopupNotification(prev =>
+        prev?.id === id ? null : prev
+      );
+
+    } catch (error) {
+      console.error(
+        'Unable to delete notification:',
+        error
+      );
+
+      alert(error.message);
+    }
   };
 
   // =================================
   // CLEAR ALL USER NOTIFICATIONS
   // =================================
 
-  const handleClearAllNotifications = () => {
-    setNotifications([]);
-    setPendingUserPopupNotifications([]);
-    setUserPopupNotification(null);
+  const handleClearAllNotifications = async () => {
+    try {
+      await sendNotificationRequest(
+        '/api/notifications',
+        'DELETE'
+      );
+
+      setNotifications([]);
+      setPendingUserPopupNotifications([]);
+      setUserPopupNotification(null);
+
+    } catch (error) {
+      console.error(
+        'Unable to clear notifications:',
+        error
+      );
+
+      alert(error.message);
+    }
   };
 
   // =================================
@@ -1182,18 +1444,8 @@ function App() {
 
       setBookingDetails(newBooking);
 
-      addCelebrityNotification({
-        title: 'New Booking Request',
-        message: `You have received a new booking request for ${newBooking.celebrityName}.`,
-        type: 'booking'
-      });
-
-      addNotification({
-        title: 'Booking Request Submitted',
-        message: `Your booking request for ${newBooking.celebrityName} has been submitted successfully.`,
-        category: 'Bookings',
-        type: 'booking'
-      });
+      // Booking notifications are created by the backend API.
+      // Do not create local duplicates here.
 
       setPage('booking-confirmation');
 
@@ -1286,16 +1538,14 @@ function App() {
       selectedBooking.celebrityName ||
       'the selected celebrity';
 
+    // The backend creates the celebrity notification.
+    // The user cancellation notification is kept locally
+    // because the current API only sends it to the celebrity.
+
     addNotification({
       title: 'Booking Cancelled',
       message: `Your booking for ${celebrityName} has been cancelled successfully.`,
       category: 'Bookings',
-      type: 'cancelled'
-    });
-
-    addCelebrityNotification({
-      title: 'Booking Cancelled',
-      message: `The booking request for ${celebrityName} has been cancelled by the user.`,
       type: 'cancelled'
     });
   };
@@ -1487,44 +1737,8 @@ function App() {
           : prev
       );
 
-      const celebrityName =
-        selectedBooking?.celebrity?.name ||
-        selectedBooking?.celebrityName ||
-        'your selected celebrity';
-
-      let notification;
-
-      if (status === 'Confirmed') {
-        notification = {
-          title: 'Booking Approved!',
-          message: `Your booking request for ${celebrityName} has been approved by the celebrity.`,
-          category: 'Bookings',
-          type: 'approved'
-        };
-      } else if (status === 'Rejected') {
-        notification = {
-          title: 'Booking Rejected',
-          message: `Your booking request for ${celebrityName} has been rejected.`,
-          category: 'Bookings',
-          type: 'rejected'
-        };
-      } else if (status === 'Completed') {
-        notification = {
-          title: 'Event Completed!',
-          message: `Your event with ${celebrityName} has been marked as completed. You can now submit your review.`,
-          category: 'Bookings',
-          type: 'completed'
-        };
-      } else {
-        notification = {
-          title: 'Booking Cancelled',
-          message: `Your booking request for ${celebrityName} has been cancelled.`,
-          category: 'Bookings',
-          type: 'cancelled'
-        };
-      }
-
-      addNotification(notification);
+      // The backend creates the corresponding user notification.
+      // Do not create another local notification here.
 
       console.log(
         `Booking ${bookingId} updated to ${status}`
