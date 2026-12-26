@@ -7,18 +7,20 @@ import {
   TRANSITIONS,
   type BookingStatus,
 } from '@/lib/bookings';
+import { createAdminClient } from '../../../../lib/admin';
 
 type RouteContext = { params: Promise<{ id: string }> };
 
 // PATCH { "status": "..." }
 // user       : Pending Review/Confirmed -> Cancelled (own bookings)
-// celebrity  : Pending Review -> Confirmed/Rejected, Confirmed -> Cancelled (own bookings)
+// celebrity  : Pending Review -> Confirmed/Rejected, Confirmed -> Cancelled
 // admin      : any status
 export async function PATCH(request: Request, { params }: RouteContext) {
   try {
     const { id } = await params;
     const session = await requireRole('user', 'celebrity', 'admin');
     if (session.error) return fail(session.error.message, session.error.status);
+
     const { supabase, profile } = session;
 
     const body = await readJson(request);
@@ -35,10 +37,10 @@ export async function PATCH(request: Request, { params }: RouteContext) {
       );
     }
 
-    // RLS limits this read to bookings the caller may see.
+    // Read existing booking details.
     const { data: existing, error: readError } = await supabase
       .from('bookings')
-      .select('id, status, user_id')
+      .select('id, status, user_id, celebrity_id')
       .eq('id', id)
       .maybeSingle();
 
@@ -106,6 +108,75 @@ export async function PATCH(request: Request, { params }: RouteContext) {
       if (activityError) {
         console.error('Booking activity log error:', activityError);
       }
+    }
+
+    // Create notification for the appropriate account.
+    try {
+      const admin = createAdminClient();
+
+      let recipientId: string | null = null;
+      let title = '';
+      let message = '';
+
+      if (profile.role === 'user' && next === 'Cancelled') {
+        // User cancelled: notify the celebrity.
+        const { data: celebrity, error: celebrityError } = await admin
+          .from('celebrities')
+          .select('user_id')
+          .eq('id', existing.celebrity_id)
+          .maybeSingle();
+
+        if (celebrityError) {
+          console.error('Celebrity notification lookup error:', celebrityError);
+        } else {
+          recipientId = celebrity?.user_id ?? null;
+        }
+
+        title = 'Booking Cancelled';
+        message = `A user has cancelled their booking request for booking ${id}.`;
+      } else if (
+        profile.role === 'celebrity' ||
+        profile.role === 'admin'
+      ) {
+        // Celebrity or admin changed status: notify the user.
+        recipientId = existing.user_id;
+
+        if (next === 'Confirmed') {
+          title = 'Booking Approved!';
+          message = 'Your booking request has been approved.';
+        } else if (next === 'Rejected') {
+          title = 'Booking Rejected';
+          message = 'Your booking request has been rejected.';
+        } else if (next === 'Cancelled') {
+          title = 'Booking Cancelled';
+          message = 'Your booking has been cancelled.';
+        } else if (next === 'Completed') {
+          title = 'Booking Completed';
+          message = 'Your booking has been marked as completed.';
+        } else {
+          title = 'Booking Status Updated';
+          message = `Your booking status has been changed to ${next}.`;
+        }
+      }
+
+      if (recipientId && title) {
+        const { error: notificationError } = await admin
+          .from('notifications')
+          .insert({
+            user_id: recipientId,
+            booking_id: String(id),
+            title,
+            message,
+            category: 'Bookings',
+            is_read: false,
+          });
+
+        if (notificationError) {
+          console.error('Booking status notification error:', notificationError);
+        }
+      }
+    } catch (notificationError) {
+      console.error('Booking notification error:', notificationError);
     }
 
     return ok({ message: 'Booking updated.', booking });

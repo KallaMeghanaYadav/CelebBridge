@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { requireRole } from '@/lib/auth';
 import { fail } from '@/lib/http';
 import { BOOKING_COLUMNS } from '@/lib/bookings';
+import { createAdminClient } from '../../../lib/admin';
 
 // GET: bookings of the logged-in user
 export async function GET() {
@@ -91,10 +92,10 @@ export async function POST(request: Request) {
       return fail('Event date cannot be in the past.', 400);
     }
 
-    // Verify selected celebrity
+    // Verify selected celebrity and retrieve their account ID
     const { data: celebrity, error: celebrityError } = await supabase
       .from('celebrities')
-      .select('id, name')
+      .select('id, name, user_id')
       .eq('id', celebrityId)
       .eq('status', 'Active')
       .maybeSingle();
@@ -106,6 +107,10 @@ export async function POST(request: Request) {
 
     if (!celebrity) {
       return fail('Celebrity not found.', 404);
+    }
+
+    if (!celebrity.user_id) {
+      return fail('Celebrity account is not linked correctly.', 400);
     }
 
     // Verify that the selected date and time slot are available
@@ -142,8 +147,8 @@ export async function POST(request: Request) {
         event_type: eventType,
         event_date: eventDate,
         event_time: new Date(`1970-01-01 ${eventTime.split(' - ')[0]}`)
-         .toTimeString()
-         .slice(0, 8),
+          .toTimeString()
+          .slice(0, 8),
         event_location: eventLocation,
         budget: str(body.budget) || null,
         contact_number: contactNumber,
@@ -155,6 +160,38 @@ export async function POST(request: Request) {
     if (error) {
       console.error('Create booking error:', error);
       return fail('Unable to create booking.', 500);
+    }
+
+    // Create notifications for both accounts
+    try {
+      const admin = createAdminClient();
+
+      const { error: notificationError } = await admin
+        .from('notifications')
+        .insert([
+          {
+            user_id: celebrity.user_id,
+            booking_id: String(booking.id),
+            title: 'New Booking Request',
+            message: `You have received a new booking request from a user for ${eventType} on ${eventDate}.`,
+            category: 'Bookings',
+            is_read: false,
+          },
+          {
+            user_id: profile.id,
+            booking_id: String(booking.id),
+            title: 'Booking Request Submitted',
+            message: `Your booking request for ${celebrity.name} has been submitted successfully. Awaiting approval.`,
+            category: 'Bookings',
+            is_read: false,
+          },
+        ]);
+
+      if (notificationError) {
+        console.error('Create booking notifications error:', notificationError);
+      }
+    } catch (notificationError) {
+      console.error('Booking notification error:', notificationError);
     }
 
     return NextResponse.json(
