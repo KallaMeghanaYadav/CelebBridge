@@ -127,6 +127,10 @@ function UserDashboard({
     { label: "Dashboard", page: "user-dashboard", icon: "⌂" },
     { label: "Explore Celebrities", page: "explore-celebrities", icon: "✦" },
     { label: "My Bookings", page: "my-bookings", icon: "▣" },
+
+    // NEW: MEMBERSHIP PLANS
+    { label: "Membership Plans", page: "membership-plans", icon: "♛" },
+
     { label: "Notifications", page: "notifications", icon: "♢" },
     { label: "My Profile", page: "user-profile", icon: "◉" },
     { label: "Contact / Help", page: "contact-help", icon: "?" },

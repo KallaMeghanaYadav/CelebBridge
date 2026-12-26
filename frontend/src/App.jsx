@@ -10,6 +10,7 @@ import Login from './login';
 import SignUp from './signup';
 
 import UserDashboard from './User/UserDashboard';
+import MembershipPlans from './User/MembershipPlans';
 import ExploreCelebrities from './User/ExploreCelebrities';
 import CelebrityProfile from './User/CelebrityProfile';
 import BookCelebrity from './User/BookCelebrity';
@@ -82,7 +83,6 @@ const normalizeCelebrityBooking = (booking) => {
 
   return {
     ...booking,
-
     id: booking.id,
     celebrity_id: booking.celebrity_id,
 
@@ -139,6 +139,7 @@ const pagePaths = {
 
   // USER PAGES
   'user-dashboard': '/user-dashboard',
+  'membership-plans': '/membership-plans',
   'explore-celebrities': '/explore-celebrities',
   'celebrity-profile': '/celebrity-profile',
   celebrityProfile: '/celebrity-profile',
@@ -442,7 +443,7 @@ function App() {
   }, [page]);
 
   // =================================
-  // NEW: FETCH CELEBRITY PAYMENTS
+  // FETCH CELEBRITY PAYMENTS
   // =================================
 
   useEffect(() => {
@@ -538,7 +539,6 @@ function App() {
       return result;
     };
 
-    // Load user bookings
     load('/api/bookings')
       .then(result => {
         if (isActive) {
@@ -556,7 +556,6 @@ function App() {
         console.error('Unable to load bookings:', error);
       });
 
-    // Load reviewed celebrity IDs
     load('/api/reviews')
       .then(result => {
         if (isActive) {
@@ -571,7 +570,6 @@ function App() {
         console.error('Unable to load reviews:', error);
       });
 
-    // Load payment records from Supabase
     load('/api/payments')
       .then(result => {
         if (isActive) {
@@ -734,6 +732,7 @@ function App() {
 
   const userPages = [
     'user-dashboard',
+    'membership-plans',
     'explore-celebrities',
     'celebrity-profile',
     'celebrityProfile',
@@ -753,9 +752,7 @@ function App() {
 
   useEffect(() => {
     if (!userPages.includes(page)) return;
-
     if (userPopupNotification) return;
-
     if (pendingUserPopupNotifications.length === 0) return;
 
     const nextNotification = pendingUserPopupNotifications[0];
@@ -794,7 +791,6 @@ function App() {
     category = 'Bookings',
     type = 'booking'
   }) => {
-
     const newNotification = {
       id: `NOTIF-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       title,
@@ -827,7 +823,6 @@ function App() {
     message,
     type = 'booking'
   }) => {
-
     const newNotification = {
       id: `CELEB-NOTIF-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       title,
@@ -1095,7 +1090,6 @@ function App() {
   // =================================
 
   const handleBookingSubmit = async (details) => {
-
     if (!details || !details.celebrity) {
       alert('Please select a celebrity before submitting your booking.');
       return;
@@ -1218,7 +1212,6 @@ function App() {
   // =================================
 
   const handleCancelBooking = async (bookingId) => {
-
     const selectedBooking = bookings.find(
       booking => booking.id === bookingId
     );
@@ -1417,7 +1410,6 @@ function App() {
   // =================================
 
   const handleUpdateBookingStatus = async (bookingId, status) => {
-
     if (!bookingId) {
       console.error('Missing Supabase booking ID.');
       return false;
@@ -1602,7 +1594,6 @@ function App() {
     let adminContent = null;
 
     switch (page) {
-
       case 'user-management':
         adminContent = (
           <UserManagement
@@ -1828,6 +1819,16 @@ function App() {
 
   if (page === 'user-dashboard') {
     return renderUserPage(null);
+  }
+
+  // =================================
+  // USER MEMBERSHIP PLANS
+  // =================================
+
+  if (page === 'membership-plans') {
+    return renderUserPage(
+      <MembershipPlans />
+    );
   }
 
   // =================================
