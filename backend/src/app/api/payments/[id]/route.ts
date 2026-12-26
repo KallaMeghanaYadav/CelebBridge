@@ -1,237 +1,153 @@
-import { requireRole } from '@/lib/auth';
-import { fail, ok, readJson } from '@/lib/http';
-import { createAdminClient } from '../../../../lib/admin';
+import { NextRequest, NextResponse } from 'next/server';
+import { createClient } from '@/lib/supabase/server';
 
-// GET: retrieve payments belonging to the logged-in user or celebrity
-export async function GET() {
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
   try {
-    const session = await requireRole('user', 'celebrity');
+    const { id } = await params;
+    const supabase = await createClient();
 
-    if (session.error) {
-      return fail(session.error.message, session.error.status);
+    // Check logged-in user
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Unauthorized. Please log in.',
+        },
+        { status: 401 }
+      );
     }
 
-    const { supabase, profile } = session;
+    // Read request body
+    const body = await request.json();
+    const { status, transaction_id } = body;
 
-    let bookingIds: string[] = [];
-
-    if (profile.role === 'user') {
-      const { data: bookings, error } = await supabase
-        .from('bookings')
-        .select('id')
-        .eq('user_id', profile.id);
-
-      if (error) {
-        console.error('User payment bookings error:', error);
-        return fail('Unable to retrieve your bookings.', 500);
-      }
-
-      bookingIds = (bookings || []).map((booking) => String(booking.id));
-    } else if (profile.role === 'celebrity') {
-      const { data: celebrity, error: celebrityError } = await supabase
-        .from('celebrities')
-        .select('id')
-        .eq('user_id', profile.id)
-        .maybeSingle();
-
-      if (celebrityError) {
-        console.error('Celebrity lookup error:', celebrityError);
-        return fail('Unable to verify celebrity account.', 500);
-      }
-
-      if (!celebrity) {
-        return fail('No celebrity profile is linked to this account.', 404);
-      }
-
-      const { data: bookings, error } = await supabase
-        .from('bookings')
-        .select('id')
-        .eq('celebrity_id', celebrity.id);
-
-      if (error) {
-        console.error('Celebrity payment bookings error:', error);
-        return fail('Unable to retrieve bookings.', 500);
-      }
-
-      bookingIds = (bookings || []).map((booking) => String(booking.id));
+    // Users can only mark a payment as Failed
+    if (status !== 'Failed') {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Only failed payment status updates are allowed.',
+        },
+        { status: 403 }
+      );
     }
 
-    if (bookingIds.length === 0) {
-      return ok({ count: 0, payments: [] });
-    }
-
-    const { data: payments, error: paymentsError } = await supabase
+    // Find payment
+    const { data: payment, error: paymentError } = await supabase
       .from('payments')
-      .select('*')
-      .in('booking_id', bookingIds)
-      .order('created_at', { ascending: false });
+      .select('id, booking_id, status')
+      .eq('id', id)
+      .maybeSingle();
 
-    if (paymentsError) {
-      console.error('Payments fetch error:', paymentsError);
-      return fail('Unable to retrieve payment information.', 500);
+    if (paymentError) {
+      console.error('Payment lookup error:', paymentError);
+
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Unable to find payment.',
+        },
+        { status: 500 }
+      );
     }
 
-    return ok({
-      count: payments?.length || 0,
-      payments: payments || [],
-    });
-  } catch (error) {
-    console.error('Payments GET API error:', error);
-    return fail('Something went wrong while retrieving payments.', 500);
-  }
-}
-
-// POST: create a payment record for a confirmed booking
-export async function POST(request: Request) {
-  try {
-    const session = await requireRole('user');
-
-    if (session.error) {
-      return fail(session.error.message, session.error.status);
+    if (!payment) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Payment not found.',
+        },
+        { status: 404 }
+      );
     }
 
-    const { supabase, profile } = session;
-    const body = await readJson(request);
-
-    if (!body) {
-      return fail('Invalid JSON body.', 400);
-    }
-
-    const bookingId =
-      typeof body.booking_id === 'string'
-        ? body.booking_id.trim()
-        : '';
-
-    if (!bookingId) {
-      return fail('Booking ID is required.', 400);
-    }
-
-    // Verify that this booking belongs to the logged-in user.
+    // Verify booking belongs to logged-in user
     const { data: booking, error: bookingError } = await supabase
       .from('bookings')
-      .select('id, user_id, celebrity_id, status, agreed_amount')
-      .eq('id', bookingId)
-      .eq('user_id', profile.id)
+      .select('id')
+      .eq('id', payment.booking_id)
+      .eq('user_id', user.id)
       .maybeSingle();
 
     if (bookingError) {
-      console.error('Payment booking lookup error:', bookingError);
-      return fail('Unable to verify booking.', 500);
+      console.error('Booking verification error:', bookingError);
+
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Unable to verify booking.',
+        },
+        { status: 500 }
+      );
     }
 
     if (!booking) {
-      return fail('Booking not found.', 404);
-    }
-
-    if (booking.status !== 'Confirmed') {
-      return fail('Only confirmed bookings can be paid.', 400);
-    }
-
-    const amount = Number(booking.agreed_amount);
-
-    if (!Number.isFinite(amount) || amount <= 0) {
-      return fail(
-        'The celebrity has not entered a valid agreed payment amount yet.',
-        400
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Payment not found or access denied.',
+        },
+        { status: 404 }
       );
     }
 
-    // Prevent duplicate active payment records.
-    const { data: existingPayments, error: existingError } = await supabase
-      .from('payments')
-      .select('id, status')
-      .eq('booking_id', bookingId);
-
-    if (existingError) {
-      console.error('Existing payment lookup error:', existingError);
-      return fail('Unable to check existing payments.', 500);
-    }
-
-    const existingActivePayment = (existingPayments || []).find(
-      (payment) =>
-        ['Pending', 'Paid'].includes(String(payment.status))
-    );
-
-    if (existingActivePayment) {
-      return fail(
-        `A ${existingActivePayment.status.toLowerCase()} payment record already exists for this booking.`,
-        409
+    // Only Pending payments can be marked Failed
+    if (payment.status !== 'Pending') {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Only pending payments can be marked as failed.',
+        },
+        { status: 400 }
       );
     }
 
-    // Create the payment record.
-    const { data: payment, error: paymentError } = await supabase
+    // Update payment
+    const { data: updatedPayment, error: updateError } = await supabase
       .from('payments')
-      .insert({
-        booking_id: bookingId,
-        amount,
-        currency: 'INR',
-        status: 'Pending',
+      .update({
+        status: 'Failed',
+        transaction_id: transaction_id || null,
       })
+      .eq('id', id)
+      .eq('status', 'Pending')
       .select('*')
       .single();
 
-    if (paymentError || !payment) {
-      console.error('Create payment error:', paymentError);
-      return fail('Unable to create payment record.', 500);
-    }
+    if (updateError || !updatedPayment) {
+      console.error('Payment update error:', updateError);
 
-    // Notify both the user and the celebrity.
-    try {
-      const admin = createAdminClient();
-
-      const { data: celebrity, error: celebrityError } = await admin
-        .from('celebrities')
-        .select('user_id, name')
-        .eq('id', booking.celebrity_id)
-        .maybeSingle();
-
-      if (celebrityError) {
-        console.error('Payment celebrity lookup error:', celebrityError);
-      }
-
-      const notificationRows = [
+      return NextResponse.json(
         {
-          user_id: profile.id,
-          booking_id: bookingId,
-          title: 'Payment Record Created',
-          message: `Your payment record of ₹${amount.toLocaleString('en-IN')} has been created. Its current status is Pending.`,
-          category: 'Payments',
-          is_read: false,
+          success: false,
+          message: 'Unable to update payment.',
         },
-      ];
-
-      if (celebrity?.user_id) {
-        notificationRows.push({
-          user_id: celebrity.user_id,
-          booking_id: bookingId,
-          title: 'New Payment Record',
-          message: `A payment record of ₹${amount.toLocaleString('en-IN')} has been created for your booking with a user. Its current status is Pending.`,
-          category: 'Payments',
-          is_read: false,
-        });
-      }
-
-      const { error: notificationError } = await admin
-        .from('notifications')
-        .insert(notificationRows);
-
-      if (notificationError) {
-        console.error('Payment notification error:', notificationError);
-      }
-    } catch (notificationError) {
-      console.error('Payment notification exception:', notificationError);
+        { status: 500 }
+      );
     }
 
-    return ok(
-      {
-        message: 'Payment record created successfully.',
-        payment,
-      },
-      201
-    );
+    return NextResponse.json({
+      success: true,
+      message: 'Payment marked as failed successfully.',
+      payment: updatedPayment,
+    });
   } catch (error) {
-    console.error('Create payment API error:', error);
-    return fail('Something went wrong while creating the payment record.', 500);
+    console.error('Payment PATCH error:', error);
+
+    return NextResponse.json(
+      {
+        success: false,
+        message: 'Something went wrong.',
+      },
+      { status: 500 }
+    );
   }
 }
