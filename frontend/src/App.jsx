@@ -30,7 +30,6 @@ import AdminLogin from './Admin/AdminLogin';
 import AdminDashboard from './Admin/AdminDashboard';
 import UserManagement from './Admin/UserManagement';
 import CelebrityManagement from './Admin/CelebrityManagement';
-import ShopOwnerManagement from './Admin/ShopOwnerManagement';
 import ManagerManagement from './Admin/ManagerManagement';
 import BookingManagement from './Admin/BookingManagement';
 import ReportsAnalytics from './Admin/ReportsAnalytics';
@@ -1875,7 +1874,7 @@ function App() {
   if (page === 'admin-login') {
     return (
       <AdminLogin
-        onBack={() => setPage('home')}
+        onBack={() => setPage('login')}
         onLogin={({ email, password }) =>
           handleAuthentication(email, password, 'admin')
         }

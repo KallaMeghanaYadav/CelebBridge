@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import "./AdminLogin.css";
 
@@ -137,7 +136,7 @@ function AdminLogin({ onBack, onLogin }) {
           className="admin-back-button"
           onClick={onBack}
         >
-          ← Back to Website
+          ← Back to User / Celebrity Login
         </button>
       </div>
 

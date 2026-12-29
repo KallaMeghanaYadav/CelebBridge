@@ -3,7 +3,6 @@ import React, { useEffect, useState } from "react";
 import "./BookCelebrity.css";
 
 function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
-
   const [formData, setFormData] = useState({
     eventType: "",
     eventDate: "",
@@ -18,7 +17,10 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
   const [availabilityLoading, setAvailabilityLoading] = useState(false);
   const [availabilityError, setAvailabilityError] = useState("");
 
-  // Get today's date in YYYY-MM-DD format
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const [calendarMonth, setCalendarMonth] = useState(new Date());
+
+  // Today's date in YYYY-MM-DD format
   const getTodayDate = () => {
     const today = new Date();
     const year = today.getFullYear();
@@ -28,13 +30,31 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
     return `${year}-${month}-${day}`;
   };
 
-  // =====================================
-  // FETCH SELECTED CELEBRITY AVAILABILITY
-  // =====================================
+  // Format a date as YYYY-MM-DD using local date values
+  const formatDateKey = (date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
 
+    return `${year}-${month}-${day}`;
+  };
+
+  // Display selected date in a readable format
+  const formatDisplayDate = (date) => {
+    if (!date) return "";
+
+    return new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "long",
+      year: "numeric"
+    });
+  };
+
+  // Fetch selected celebrity availability
   useEffect(() => {
-    const fetchAvailability = async () => {
+    let isActive = true;
 
+    const fetchAvailability = async () => {
       if (!celebrity?.id) {
         setAvailability({});
         setAvailabilityError("Celebrity ID is missing.");
@@ -53,7 +73,9 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
         }));
 
         const response = await fetch(
-          `/api/celebrities/availability?celebrityId=${encodeURIComponent(celebrity.id)}`
+          `/api/celebrities/availability?celebrityId=${encodeURIComponent(
+            celebrity.id
+          )}`
         );
 
         const result = await response.json();
@@ -64,25 +86,30 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
           );
         }
 
-        setAvailability(result.availability || {});
-
+        if (isActive) {
+          setAvailability(result.availability || {});
+        }
       } catch (error) {
-        setAvailabilityError(
-          error.message || "Unable to load availability."
-        );
+        if (isActive) {
+          setAvailabilityError(
+            error.message || "Unable to load availability."
+          );
+        }
       } finally {
-        setAvailabilityLoading(false);
+        if (isActive) {
+          setAvailabilityLoading(false);
+        }
       }
     };
 
     fetchAvailability();
 
+    return () => {
+      isActive = false;
+    };
   }, [celebrity?.id]);
 
-  // =====================================
-  // GET AVAILABLE DATES
-  // =====================================
-
+  // Get all future dates with available time slots
   const availableDates = Object.keys(availability)
     .filter((date) => {
       return (
@@ -93,22 +120,85 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
     })
     .sort();
 
-  // =====================================
-  // GET SLOTS FOR SELECTED DATE
-  // =====================================
-
+  // Get available slots for selected date
   const availableSlots = formData.eventDate
     ? availability[formData.eventDate] || []
     : [];
 
-  // =====================================
-  // HANDLE FORM CHANGES
-  // =====================================
+  // Calendar month heading
+  const monthLabel = calendarMonth.toLocaleDateString("en-IN", {
+    month: "long",
+    year: "numeric"
+  });
 
+  // Generate compact calendar days (Monday to Sunday)
+  const getCalendarDays = () => {
+    const year = calendarMonth.getFullYear();
+    const month = calendarMonth.getMonth();
+
+    const firstDay = new Date(year, month, 1);
+    const totalDays = new Date(year, month + 1, 0).getDate();
+
+    // Convert Sunday-first index to Monday-first index
+    const startingDay = (firstDay.getDay() + 6) % 7;
+
+    const days = [];
+
+    for (let i = 0; i < startingDay; i++) {
+      days.push(null);
+    }
+
+    for (let day = 1; day <= totalDays; day++) {
+      days.push(day);
+    }
+
+    return days;
+  };
+
+  const calendarDays = getCalendarDays();
+
+  // Open calendar popup
+  const openCalendar = () => {
+    if (availabilityLoading || availableDates.length === 0) return;
+
+    const dateToShow = formData.eventDate || availableDates[0];
+    const selectedDate = new Date(`${dateToShow}T00:00:00`);
+
+    setCalendarMonth(
+      new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1)
+    );
+
+    setCalendarOpen((previous) => !previous);
+  };
+
+  // Select an available date
+  const selectDate = (dateKey) => {
+    if (!availableDates.includes(dateKey)) return;
+
+    setFormData((previous) => ({
+      ...previous,
+      eventDate: dateKey,
+      eventTime: ""
+    }));
+
+    setCalendarOpen(false);
+  };
+
+  // Navigate calendar months
+  const changeMonth = (direction) => {
+    setCalendarMonth((previous) => {
+      return new Date(
+        previous.getFullYear(),
+        previous.getMonth() + direction,
+        1
+      );
+    });
+  };
+
+  // Handle form changes
   const handleChange = (event) => {
     const { name, value } = event.target;
 
-    // Allow only 10 digits in contact number
     if (name === "contactNumber") {
       const numbersOnly = value.replace(/\D/g, "").slice(0, 10);
 
@@ -120,7 +210,6 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
       return;
     }
 
-    // Reset selected time when date changes
     if (name === "eventDate") {
       setFormData((previous) => ({
         ...previous,
@@ -137,20 +226,12 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
     }));
   };
 
-  // =====================================
-  // SUBMIT BOOKING REQUEST
-  // =====================================
-
+  // Submit booking request
   const handleSubmit = (event) => {
     event.preventDefault();
 
-    if (!celebrity) {
+    if (!celebrity || !celebrity.id) {
       alert("Please select a celebrity before booking.");
-      return;
-    }
-
-    if (!celebrity.id) {
-      alert("Celebrity ID is missing. Please select the celebrity again.");
       return;
     }
 
@@ -165,19 +246,12 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
     }
 
     if (!availableSlots.includes(formData.eventTime)) {
-      alert("Please select an available time slot.");
+      alert("Please select a valid available time slot.");
       return;
     }
 
     if (!/^[0-9]{10}$/.test(formData.contactNumber)) {
       alert("Please enter a valid 10-digit contact number.");
-      return;
-    }
-
-    const selectedYear = formData.eventDate.split("-")[0];
-
-    if (!/^\d{4}$/.test(selectedYear)) {
-      alert("Please enter a valid event date with a four-digit year.");
       return;
     }
 
@@ -189,7 +263,6 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
     const bookingDetails = {
       celebrity: celebrity,
       celebrityName: celebrity.name || "Selected Celebrity",
-
       eventType: formData.eventType,
       eventDate: formData.eventDate,
       eventTime: formData.eventTime,
@@ -202,40 +275,26 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
     onSubmitBooking(bookingDetails);
   };
 
-  // =====================================
-  // CHECK SELECTED CELEBRITY
-  // =====================================
-
   if (!celebrity) {
     return (
       <div className="booking-page">
         <div className="booking-message">
-
           <h2>No celebrity selected</h2>
-
-          <p>
-            Please select a celebrity before booking.
-          </p>
+          <p>Please select a celebrity before booking.</p>
 
           <button type="button" onClick={onBack}>
             Back to Explore
           </button>
-
         </div>
       </div>
     );
   }
-
-  // =====================================
-  // MAIN JSX
-  // =====================================
 
   return (
     <div className="booking-page">
 
       {/* HEADER */}
       <header className="booking-header">
-
         <button
           type="button"
           className="booking-back-btn"
@@ -245,29 +304,23 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
         </button>
 
         <p>CELEBBRIDGE ✦</p>
-
       </header>
 
-      {/* BOOKING TITLE */}
+      {/* PAGE TITLE */}
       <div className="booking-title">
-
         <span>MAKE YOUR EVENT SPECIAL</span>
-
         <h1>Book Your Celebrity</h1>
 
         <p>
           Fill in your event details to request a celebrity booking.
         </p>
-
       </div>
 
       <div className="booking-layout">
 
-        {/* SELECTED CELEBRITY CARD */}
+        {/* SELECTED CELEBRITY */}
         <div className="selected-celebrity-card">
-
           <div className="booking-celebrity-image">
-
             {celebrity.image && (
               <img
                 src={celebrity.image}
@@ -283,41 +336,34 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
                 celebrity.name?.charAt(0) ||
                 "C"}
             </span>
-
           </div>
 
           <div className="booking-celebrity-info">
-
             <span>YOUR SELECTED CELEBRITY</span>
-
             <h2>{celebrity.name}</h2>
 
             <p>
               {celebrity.category || "Celebrity"} | Telugu Entertainment
             </p>
-
           </div>
-
         </div>
 
         {/* BOOKING FORM */}
         <div className="booking-form-card">
-
           <h2>Event Details</h2>
 
           <p className="booking-form-subtitle">
             Provide the information below.
           </p>
 
-          {/* AVAILABILITY STATUS */}
           {availabilityLoading && (
-            <p style={{ color: "#B58AFF", marginBottom: "15px" }}>
+            <p className="booking-availability-loading">
               Loading celebrity availability...
             </p>
           )}
 
           {!availabilityLoading && availabilityError && (
-            <p style={{ color: "#ff7777", marginBottom: "15px" }}>
+            <p className="booking-availability-error">
               {availabilityError}
             </p>
           )}
@@ -325,19 +371,17 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
           {!availabilityLoading &&
             !availabilityError &&
             availableDates.length === 0 && (
-              <p style={{ color: "#ffb86c", marginBottom: "15px" }}>
+              <p className="booking-availability-warning">
                 This celebrity has not added any future availability yet.
                 Please check again later.
               </p>
             )}
 
           <form onSubmit={handleSubmit}>
-
             <div className="booking-form-grid">
 
               {/* EVENT TYPE */}
               <div className="booking-field">
-
                 <label>Event Type *</label>
 
                 <select
@@ -346,7 +390,6 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
                   onChange={handleChange}
                   required
                 >
-
                   <option value="">Select event type</option>
                   <option value="Wedding">Wedding</option>
                   <option value="Birthday">Birthday Party</option>
@@ -356,79 +399,166 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
                   <option value="Private">Private Party</option>
                   <option value="Shop Inauguration">Shop Inauguration</option>
                   <option value="Other">Other</option>
-
                 </select>
-
               </div>
 
-              {/* EVENT DATE */}
-              <div className="booking-field">
-
+              {/* EVENT DATE WITH COMPACT POPUP */}
+              <div className="booking-field calendar-field">
                 <label>Available Event Date *</label>
 
-                <select
-                  name="eventDate"
-                  value={formData.eventDate}
-                  onChange={handleChange}
-                  required
-                  disabled={availabilityLoading || availableDates.length === 0}
-                >
+                <div className="event-date-control">
+                  <input
+                    type="text"
+                    className="event-date-display"
+                    value={
+                      formData.eventDate
+                        ? formatDisplayDate(formData.eventDate)
+                        : availabilityLoading
+                          ? "Loading available dates..."
+                          : "Select an available date"
+                    }
+                    placeholder="Select an available date"
+                    readOnly
+                    onClick={openCalendar}
+                    aria-label="Selected event date"
+                  />
 
-                  <option value="">
-                    {availabilityLoading
-                      ? "Loading dates..."
-                      : "Select available date"}
-                  </option>
+                  <button
+                    type="button"
+                    className="calendar-toggle-btn"
+                    onClick={openCalendar}
+                    disabled={
+                      availabilityLoading ||
+                      availableDates.length === 0
+                    }
+                    aria-label="Open calendar"
+                    title="Choose event date"
+                  >
+                    <span>📅</span>
+                  </button>
 
-                  {availableDates.map((date) => (
-                    <option key={date} value={date}>
-                      {new Date(`${date}T00:00:00`).toLocaleDateString(
-                        "en-IN",
-                        {
-                          day: "2-digit",
-                          month: "long",
-                          year: "numeric"
-                        }
-                      )}
-                    </option>
-                  ))}
+                  {calendarOpen && (
+                    <div className="compact-calendar-popup">
 
-                </select>
+                      <div className="calendar-popup-header">
+                        <button
+                          type="button"
+                          onClick={() => changeMonth(-1)}
+                          aria-label="Previous month"
+                        >
+                          ‹
+                        </button>
 
+                        <span>{monthLabel}</span>
+
+                        <button
+                          type="button"
+                          onClick={() => changeMonth(1)}
+                          aria-label="Next month"
+                        >
+                          ›
+                        </button>
+                      </div>
+
+                      <div className="calendar-weekdays">
+                        {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map(
+                          (day) => (
+                            <span key={day}>{day}</span>
+                          )
+                        )}
+                      </div>
+
+                      <div className="calendar-days-grid">
+                        {calendarDays.map((day, index) => {
+                          if (day === null) {
+                            return (
+                              <span
+                                className="calendar-empty-day"
+                                key={`empty-${index}`}
+                              />
+                            );
+                          }
+
+                          const dateObject = new Date(
+                            calendarMonth.getFullYear(),
+                            calendarMonth.getMonth(),
+                            day
+                          );
+
+                          const dateKey = formatDateKey(dateObject);
+                          const isAvailable =
+                            availableDates.includes(dateKey);
+                          const isSelected =
+                            formData.eventDate === dateKey;
+
+                          return (
+                            <button
+                              type="button"
+                              key={dateKey}
+                              className={`calendar-day ${
+                                isAvailable ? "available-day" : "unavailable-day"
+                              } ${isSelected ? "selected-day" : ""}`}
+                              disabled={!isAvailable}
+                              onClick={() => selectDate(dateKey)}
+                              title={
+                                isAvailable
+                                  ? "Available"
+                                  : "Not available"
+                              }
+                            >
+                              {day}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="calendar-popup-footer">
+                        <span className="calendar-legend-dot" />
+                        <span>Available dates</span>
+
+                        <button
+                          type="button"
+                          onClick={() => setCalendarOpen(false)}
+                        >
+                          Close
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
 
-              {/* EVENT TIME */}
+              {/* EVENT TIME - TYPE OR SELECT */}
               <div className="booking-field">
-
                 <label>Available Time Slot *</label>
 
-                <select
+                <input
+                  type="text"
                   name="eventTime"
+                  list="celebrity-available-times"
                   value={formData.eventTime}
                   onChange={handleChange}
-                  required
-                  disabled={!formData.eventDate || availableSlots.length === 0}
-                >
-
-                  <option value="">
-                    {!formData.eventDate
+                  placeholder={
+                    !formData.eventDate
                       ? "Select a date first"
-                      : "Select available time slot"}
-                  </option>
+                      : "Select or type available time"
+                  }
+                  disabled={
+                    !formData.eventDate || availableSlots.length === 0
+                  }
+                  autoComplete="off"
+                  required
+                />
 
+                <datalist id="celebrity-available-times">
                   {availableSlots.map((slot) => (
-                    <option key={slot} value={slot}>
-                      {slot}
-                    </option>
+                    <option key={slot} value={slot} />
                   ))}
-
-                </select>
-
+                </datalist>
               </div>
 
               {/* EVENT LOCATION */}
               <div className="booking-field">
-
                 <label>Event Location *</label>
 
                 <input
@@ -439,12 +569,10 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
                   onChange={handleChange}
                   required
                 />
-
               </div>
 
               {/* ESTIMATED BUDGET */}
               <div className="booking-field">
-
                 <label>Estimated Budget *</label>
 
                 <select
@@ -453,7 +581,6 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
                   onChange={handleChange}
                   required
                 >
-
                   <option value="">Select your budget</option>
                   <option value="₹20,000 - ₹50,000">
                     ₹20,000 - ₹50,000
@@ -473,14 +600,11 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
                   <option value="Above ₹25 Lakhs">
                     Above ₹25 Lakhs
                   </option>
-
                 </select>
-
               </div>
 
               {/* CONTACT NUMBER */}
               <div className="booking-field">
-
                 <label>Contact Number *</label>
 
                 <input
@@ -495,12 +619,10 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
                   title="Enter exactly 10 digits"
                   required
                 />
-
               </div>
 
               {/* ADDITIONAL REQUIREMENTS */}
               <div className="booking-field full-width">
-
                 <label>Additional Requirements</label>
 
                 <textarea
@@ -510,9 +632,7 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
                   onChange={handleChange}
                   rows="4"
                 />
-
               </div>
-
             </div>
 
             {/* SUBMIT BUTTON */}
@@ -533,13 +653,9 @@ function BookCelebrity({ celebrity, onBack, onSubmitBooking }) {
               available with the celebrity. Submitting a request does
               not guarantee booking confirmation.
             </p>
-
           </form>
-
         </div>
-
       </div>
-
     </div>
   );
 }

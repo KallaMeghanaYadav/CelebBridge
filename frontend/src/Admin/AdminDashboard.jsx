@@ -171,11 +171,6 @@ function AdminDashboard({
       icon: '⭐'
     },
     {
-      label: 'Shop Owner Management',
-      page: 'shop-owner-management',
-      icon: '🏪'
-    },
-    {
       label: 'Manager Management',
       page: 'manager-management',
       icon: '👔'

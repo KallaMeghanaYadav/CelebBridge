@@ -395,3 +395,241 @@
     height: 280px;
   }
 }
+
+/* =========================================
+   MIDNIGHT GALAXY - COMPACT CALENDAR
+========================================= */
+
+.calendar-field {
+  position: relative;
+  min-width: 0;
+}
+
+.event-date-control {
+  position: relative;
+  width: 100%;
+}
+
+.event-date-display {
+  width: 100%;
+  padding-right: 48px !important;
+  cursor: pointer;
+  color: #F5EFFF !important;
+  background: #17132D !important;
+}
+
+.event-date-display::placeholder {
+  color: #BDB3D0 !important;
+}
+
+.calendar-toggle-btn {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border: 1px solid #6843A0;
+  border-radius: 9px;
+  background: #251442;
+  color: #F5EFFF;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  transition: 0.2s ease;
+}
+
+.calendar-toggle-btn:hover {
+  background: #512B78;
+  border-color: #B58AFF;
+}
+
+.calendar-toggle-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Floating calendar popup */
+
+.compact-calendar-popup {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  width: 280px;
+  max-width: min(280px, calc(100vw - 40px));
+  padding: 13px;
+  border: 1px solid #6843A0;
+  border-radius: 14px;
+  background: #17132D;
+  color: #F5EFFF;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+  z-index: 1000;
+  box-sizing: border-box;
+}
+
+/* Month heading */
+
+.calendar-popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.calendar-popup-header span {
+  color: #F5EFFF;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.calendar-popup-header button {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 7px;
+  background: #34205F;
+  color: #F5EFFF;
+  font-size: 23px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.calendar-popup-header button:hover {
+  background: #6843A0;
+}
+
+/* Weekday names */
+
+.calendar-weekdays,
+.calendar-days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.calendar-weekdays {
+  margin-bottom: 6px;
+}
+
+.calendar-weekdays span {
+  text-align: center;
+  color: #B58AFF;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 0;
+}
+
+/* Calendar date cells */
+
+.calendar-day,
+.calendar-empty-day {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+}
+
+.calendar-day {
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: #251442;
+  color: #F5EFFF;
+  font-size: 12px;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.calendar-day.available-day {
+  background: #34205F;
+  color: #F5EFFF;
+  border-color: #6843A0;
+}
+
+.calendar-day.available-day:hover {
+  background: #6843A0;
+  border-color: #B58AFF;
+}
+
+.calendar-day.unavailable-day {
+  background: #211B32;
+  color: #81758F;
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.calendar-day.selected-day {
+  background: #8B5BC7;
+  color: #FFFFFF;
+  border-color: #D4B8FF;
+  font-weight: 700;
+  box-shadow: 0 0 0 1px #B58AFF;
+}
+
+/* Calendar footer */
+
+.calendar-popup-footer {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #34205F;
+  color: #D8C9EE;
+  font-size: 11px;
+}
+
+.calendar-legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #B58AFF;
+}
+
+.calendar-popup-footer button {
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  color: #B58AFF;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.calendar-popup-footer button:hover {
+  color: #F5EFFF;
+}
+
+/* Availability messages */
+
+.booking-availability-loading {
+  color: #B58AFF;
+  margin-bottom: 15px;
+}
+
+.booking-availability-error {
+  color: #FF9999;
+  margin-bottom: 15px;
+}
+
+.booking-availability-warning {
+  color: #E7B9FF;
+  margin-bottom: 15px;
+}
+
+/* Keep calendar text readable on dark backgrounds */
+
+.compact-calendar-popup,
+.compact-calendar-popup * {
+  font-family: inherit;
+}
+
+/* Responsive calendar positioning */
+
+@media (max-width: 480px) {
+  .compact-calendar-popup {
+    right: 0;
+    width: 270px;
+  }
+}

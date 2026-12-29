@@ -192,3 +192,77 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================
+   PAYMENT SCREEN - TEXT VISIBILITY FIX
+   MIDNIGHT GALAXY THEME
+========================================= */
+
+/* Main payment card text */
+.demo-payment-page .demo-payment-card {
+  color: #F5EFFF !important;
+}
+
+/* All payment headings */
+.demo-payment-page .demo-payment-card h1,
+.demo-payment-page .demo-payment-card h2,
+.demo-payment-page .demo-payment-card h3,
+.demo-payment-page .demo-payment-card h4 {
+  color: #FFFFFF !important;
+}
+
+/* Payment description and messages */
+.demo-payment-page .demo-payment-card p {
+  color: #F5EFFF !important;
+}
+
+/* Celebrity, booking ID and event details */
+.demo-payment-page .demo-payment-row span,
+.demo-payment-page .demo-payment-row strong {
+  color: #F5EFFF !important;
+}
+
+/* Payment amount */
+.demo-payment-page .demo-payment-row .demo-payment-amount {
+  color: #D9B8FF !important;
+}
+
+/* Payment status */
+.demo-payment-page .demo-payment-status {
+  color: #FFFFFF !important;
+}
+
+/* Demo result messages */
+.demo-payment-page .demo-payment-result,
+.demo-payment-page .demo-payment-result p {
+  color: #F5EFFF !important;
+}
+
+/* Demo instructions */
+.demo-payment-page .demo-payment-demo-label {
+  color: #FFFFFF !important;
+}
+
+/* Bottom information message */
+.demo-payment-page .demo-payment-note {
+  color: #F5EFFF !important;
+}
+
+/* All payment button text */
+.demo-payment-page .demo-payment-primary,
+.demo-payment-page .demo-payment-secondary,
+.demo-payment-page .demo-payment-cancel,
+.demo-payment-page .demo-payment-back {
+  color: #FFFFFF !important;
+}
+
+/* Payment session error messages */
+.demo-payment-missing,
+.demo-payment-missing h2,
+.demo-payment-missing p {
+  color: #FFFFFF !important;
+}
+
+.demo-payment-missing button {
+  color: #FFFFFF !important;
+}

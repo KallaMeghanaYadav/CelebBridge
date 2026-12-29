@@ -1,4 +1,3 @@
-
 import React, { useMemo, useState } from "react";
 import "./BookingManagement.css";
 
@@ -260,6 +259,7 @@ function BookingManagement({
                 <th>USER</th>
                 <th>CELEBRITY</th>
                 <th>EVENT TYPE</th>
+                <th>BOOKING DATE</th>
                 <th>EVENT DATE</th>
                 <th>STATUS</th>
                 <th>ACTIONS</th>
@@ -315,6 +315,26 @@ function BookingManagement({
                       <td>
                         <span className="event-type">
                           {booking.eventType || "N/A"}
+                        </span>
+                      </td>
+
+                      {/* BOOKING DATE - WHEN THE REQUEST WAS SUBMITTED */}
+                      <td>
+                        <span className="event-date">
+                          {(booking.submittedAt || booking.created_at) &&
+                          !Number.isNaN(
+                            new Date(
+                              booking.submittedAt || booking.created_at
+                            ).getTime()
+                          )
+                            ? new Date(
+                                booking.submittedAt || booking.created_at
+                              ).toLocaleDateString("en-IN", {
+                                day: "2-digit",
+                                month: "short",
+                                year: "numeric",
+                              })
+                            : "N/A"}
                         </span>
                       </td>
 
@@ -402,7 +422,7 @@ function BookingManagement({
               ) : (
 
                 <tr>
-                  <td colSpan="7">
+                  <td colSpan="8">
 
                     <div className="booking-empty">
 

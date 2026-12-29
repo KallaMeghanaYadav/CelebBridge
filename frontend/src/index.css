@@ -1,111 +1,300 @@
-:root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+/* =========================================
+   CELEBBRIDGE - GLOBAL STYLES
+   MIDNIGHT GALAXY THEME
+========================================= */
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+/* =========================================
+   ROOT VARIABLES
+========================================= */
+
+:root {
+  --text: #F5EFFF;
+  --text-h: #FFFFFF;
+  --bg: #090B20;
+  --border: rgba(181, 138, 255, 0.2);
+
+  --code-bg: #251442;
+
+  --accent: #B58AFF;
+  --accent-bg: rgba(181, 138, 255, 0.12);
+  --accent-border: rgba(181, 138, 255, 0.5);
+
+  --social-bg: rgba(52, 32, 95, 0.5);
+
+  --shadow:
+    rgba(0, 0, 0, 0.25) 0 10px 25px -3px,
+    rgba(0, 0, 0, 0.15) 0 4px 10px -2px;
+
+  --sans: "DM Sans", system-ui, "Segoe UI", Roboto, sans-serif;
+  --heading: "Space Grotesk", system-ui, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
 
-  font: 18px/145% var(--sans);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.45;
   letter-spacing: 0.18px;
-  color-scheme: light dark;
+
   color: var(--text);
   background: var(--bg);
+
+  color-scheme: dark;
+
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
+/* =========================================
+   GLOBAL RESET
+========================================= */
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
-}
-
-body {
-  margin: 0;
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
+* {
   box-sizing: border-box;
 }
 
+html {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  background: #090B20;
+  scroll-behavior: smooth;
+}
+
+body {
+  width: 100%;
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100svh;
+
+  margin: 0;
+  padding: 0;
+
+  font-family: var(--sans);
+  color: var(--text);
+
+  background: #090B20;
+}
+
+/* =========================================
+   MAIN REACT ROOT
+========================================= */
+
+#root {
+  width: 100%;
+  max-width: none;
+
+  min-height: 100vh;
+  min-height: 100svh;
+
+  margin: 0;
+  padding: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  box-sizing: border-box;
+
+  border: none;
+  text-align: initial;
+
+  background: #090B20;
+}
+
+/* =========================================
+   GLOBAL TYPOGRAPHY
+========================================= */
+
 h1,
-h2 {
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: var(--heading);
-  font-weight: 500;
   color: var(--text-h);
 }
 
 h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
+  font-size: 36px;
+  font-weight: 600;
+  letter-spacing: -1px;
+  margin: 0 0 20px;
 }
+
 h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.3px;
+  margin: 0 0 12px;
 }
+
+h3 {
+  font-size: 21px;
+  font-weight: 600;
+  margin: 0 0 10px;
+}
+
+h4 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+
 p {
   margin: 0;
+  color: var(--text);
 }
+
+/* =========================================
+   LINKS
+========================================= */
+
+a {
+  color: #B58AFF;
+  text-decoration: none;
+}
+
+a:hover {
+  color: #D45BCE;
+}
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+button {
+  font-family: var(--sans);
+}
+
+/* =========================================
+   INPUTS
+========================================= */
+
+input,
+textarea,
+select {
+  font-family: var(--sans);
+}
+
+/* =========================================
+   CODE ELEMENTS
+========================================= */
 
 code,
 .counter {
   font-family: var(--mono);
   display: inline-flex;
   border-radius: 4px;
-  color: var(--text-h);
+  color: #F5EFFF;
 }
 
 code {
-  font-size: 15px;
-  line-height: 135%;
+  font-size: 14px;
+  line-height: 1.35;
   padding: 4px 8px;
-  background: var(--code-bg);
+  background: #251442;
+}
+
+/* =========================================
+   ADMIN LOGIN - FULL SCREEN FIX
+   MIDNIGHT GALAXY THEME
+========================================= */
+
+.admin-login-container {
+  position: relative;
+
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+
+  margin: 0;
+  padding: 40px 20px 60px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  flex: 1;
+
+  overflow: hidden;
+  isolation: isolate;
+
+  background:
+    radial-gradient(
+      ellipse at 50% 35%,
+      rgba(81, 43, 120, 0.35) 0%,
+      rgba(37, 20, 66, 0.2) 35%,
+      rgba(9, 11, 32, 0) 75%
+    ),
+    #090B20;
+}
+
+/* Background layer */
+
+.admin-login-container::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  z-index: -1;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      circle at 15% 20%,
+      rgba(181, 138, 255, 0.12),
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at 85% 75%,
+      rgba(212, 91, 206, 0.1),
+      transparent 30%
+    );
+}
+
+/* Login card */
+
+.admin-login-card {
+  position: relative;
+  z-index: 2;
+}
+
+/* Footer */
+
+.admin-login-footer {
+  position: relative;
+  z-index: 3;
+}
+
+/* =========================================
+   RESPONSIVE TYPOGRAPHY
+========================================= */
+
+@media (max-width: 1024px) {
+  h1 {
+    font-size: 32px;
+  }
+
+  h2 {
+    font-size: 23px;
+  }
+}
+
+@media (max-width: 600px) {
+  h1 {
+    font-size: 28px;
+  }
+
+  h2 {
+    font-size: 21px;
+  }
+
+  .admin-login-container {
+    padding: 30px 16px;
+  }
 }
