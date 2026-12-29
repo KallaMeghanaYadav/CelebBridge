@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 
 // =================================
@@ -7,7 +8,8 @@ import { useState, useEffect } from 'react';
 import Landing from './landing';
 import Login from './login';
 import SignUp from './signup';
-
+import ForgotPassword from './ForgotPassword';
+import ResetPassword from './ResetPassword';
 import UserDashboard from './User/UserDashboard';
 import MembershipPlans from './User/MembershipPlans';
 import ExploreCelebrities from './User/ExploreCelebrities';
@@ -18,6 +20,7 @@ import BookingConfirmation from './User/BookingConfirmation';
 import ContactHelp from './User/ContactHelp';
 import UserSettings from './User/UserSettings';
 import Notifications from './User/Notification';
+import DemoPayment from './User/DemoPayment';
 
 // =================================
 // ADMIN PAGE IMPORTS
@@ -120,7 +123,6 @@ const normalizeCelebrityBooking = (booking) => {
     eventLocation: booking.event_location || '',
     budget: booking.budget || '',
 
-    // Final agreed payment amount.
     agreedAmount: booking.agreed_amount ?? '',
 
     contactNumber: booking.contact_number || '',
@@ -182,6 +184,8 @@ const pagePaths = {
   login: '/login',
   signup: '/signup',
   'admin-login': '/admin-login',
+  'forgot-password': '/forgot-password',
+  'reset-password': '/reset-password',
 
   // USER PAGES
   'user-dashboard': '/user-dashboard',
@@ -193,6 +197,7 @@ const pagePaths = {
   booking: '/book-celebrity',
   'booking-confirmation': '/booking-confirmation',
   'my-bookings': '/my-bookings',
+  'demo-payment': '/demo-payment',
   'user-profile': '/user-profile',
   notifications: '/notifications',
   'contact-help': '/contact-help',
@@ -257,6 +262,8 @@ function App() {
   const [page, setPageState] = useState(() =>
     getPageFromPath(window.location.pathname)
   );
+
+  const [forgotPasswordEmail, setForgotPasswordEmail] = useState('');
 
   const setPage = (nextPage) => {
     const nextPath = pagePaths[nextPage] || '/';
@@ -391,6 +398,10 @@ function App() {
   const [bookingDetails, setBookingDetails] = useState(null);
 
   const [payments, setPayments] = useState([]);
+
+  // DEMO PAYMENT STATES
+  const [selectedPayment, setSelectedPayment] = useState(null);
+  const [selectedPaymentBooking, setSelectedPaymentBooking] = useState(null);
 
   const [notifications, setNotifications] = useState(() =>
     readStorage(NOTIFICATIONS_STORAGE_KEY, [])
@@ -764,6 +775,7 @@ function App() {
     'booking',
     'booking-confirmation',
     'my-bookings',
+    'demo-payment',
     'user-profile',
     'notifications',
     'contact-help',
@@ -1427,7 +1439,6 @@ function App() {
         eventLocation: savedBooking.event_location,
         budget: savedBooking.budget || '',
 
-        // Store the agreed amount returned by the backend.
         agreedAmount: savedBooking.agreed_amount ?? '',
 
         contactNumber: savedBooking.contact_number,
@@ -1442,9 +1453,6 @@ function App() {
       ]);
 
       setBookingDetails(newBooking);
-
-      // Booking notifications are created by the backend API.
-      // Do not create local duplicates here.
 
       setPage('booking-confirmation');
 
@@ -1547,7 +1555,6 @@ function App() {
 
   // =================================
   // HANDLE BOOKING PAYMENT
-  // CONNECTED TO SUPABASE PAYMENT API
   // =================================
 
   const handlePayment = async (booking) => {
@@ -1561,20 +1568,33 @@ function App() {
       return false;
     }
 
+    // Find an existing payment for this booking.
     const existingPayment = payments.find(
       payment =>
-        payment.booking_id === booking.id &&
-        ['Pending', 'Paid', 'pending', 'paid'].includes(
-          payment.status
+        String(payment.booking_id) === String(booking.id) &&
+        ['pending', 'paid'].includes(
+          String(payment.status).toLowerCase()
         )
     );
 
-    if (existingPayment) {
-      alert(
-        `A ${String(existingPayment.status).toLowerCase()} payment record already exists for this booking.`
-      );
-
+    // Do not allow another payment if already paid.
+    if (
+      existingPayment &&
+      String(existingPayment.status).toLowerCase() === 'paid'
+    ) {
+      alert('This booking has already been paid.');
       return false;
+    }
+
+    // Continue an existing Pending payment.
+    if (
+      existingPayment &&
+      String(existingPayment.status).toLowerCase() === 'pending'
+    ) {
+      setSelectedPayment(existingPayment);
+      setSelectedPaymentBooking(booking);
+      setPage('demo-payment');
+      return true;
     }
 
     try {
@@ -1608,15 +1628,7 @@ function App() {
         result.data?.payment;
 
       if (!savedPayment?.id) {
-        console.error(
-          'Payment API did not return a valid payment record:',
-          result
-        );
-
-        alert(
-          'The server response did not contain a valid payment record.'
-        );
-
+        alert('The server did not return a valid payment record.');
         return false;
       }
 
@@ -1625,12 +1637,10 @@ function App() {
         ...prev.filter(payment => payment.id !== savedPayment.id)
       ]);
 
-      // Payment notifications are now created by the backend
-      // and stored in Supabase. Do not add local duplicates.
+      setSelectedPayment(savedPayment);
+      setSelectedPaymentBooking(booking);
 
-      alert(
-        'Your payment record has been created successfully. Current payment status: Pending.'
-      );
+      setPage('demo-payment');
 
       return true;
 
@@ -1642,6 +1652,66 @@ function App() {
       );
 
       return false;
+    }
+  };
+
+  // =================================
+  // HANDLE DEMO PAYMENT SIMULATION
+  // =================================
+
+  const handleSimulatePayment = async (outcome) => {
+    if (!selectedPayment?.id) {
+      throw new Error('Payment information is missing.');
+    }
+
+    try {
+      const response = await fetch(
+        `/api/payments/${encodeURIComponent(selectedPayment.id)}/simulate`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            outcome
+          })
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message ||
+          result.error ||
+          'Unable to process simulated payment.'
+        );
+      }
+
+      const updatedPayment =
+        result.payment ||
+        result.data?.payment;
+
+      if (!updatedPayment) {
+        throw new Error('Payment response is missing.');
+      }
+
+      setSelectedPayment(updatedPayment);
+
+      setPayments(prev =>
+        prev.map(payment =>
+          payment.id === updatedPayment.id
+            ? updatedPayment
+            : payment
+        )
+      );
+
+      return updatedPayment;
+
+    } catch (error) {
+      console.error('Payment simulation error:', error);
+      throw error;
     }
   };
 
@@ -1682,7 +1752,6 @@ function App() {
       return false;
     }
 
-    // Ask for the final agreed amount before confirming.
     let agreedAmount;
 
     if (status === 'Confirmed') {
@@ -1690,7 +1759,6 @@ function App() {
         'Enter the final agreed booking amount in INR:'
       );
 
-      // Stop if the user cancels the prompt.
       if (enteredAmount === null) {
         return false;
       }
@@ -1745,12 +1813,9 @@ function App() {
             ? {
                 ...booking,
                 status: savedBooking.status,
-
-                // Update the agreed amount from Supabase.
                 agreedAmount:
                   savedBooking.agreed_amount ??
                   booking.agreedAmount,
-
                 updatedAt: new Date().toISOString()
               }
             : booking
@@ -1768,9 +1833,6 @@ function App() {
             }
           : prev
       );
-
-      // The backend creates the corresponding notification.
-      // Do not create another local notification here.
 
       console.log(
         `Booking ${bookingId} updated to ${status}`
@@ -2163,6 +2225,35 @@ function App() {
   }
 
   // =================================
+  // DEMO PAYMENT PAGE
+  // =================================
+
+  if (page === 'demo-payment') {
+    if (!selectedPayment || !selectedPaymentBooking) {
+      return renderUserPage(
+        <MyBookings
+          bookings={bookings}
+          payments={payments}
+          onBack={() => setPage('user-dashboard')}
+          onCancelBooking={handleCancelBooking}
+          reviewedIds={reviewedIds}
+          onAddReview={handleAddReview}
+          onPay={handlePayment}
+        />
+      );
+    }
+
+    return renderUserPage(
+      <DemoPayment
+        booking={selectedPaymentBooking}
+        payment={selectedPayment}
+        onSimulate={handleSimulatePayment}
+        onBack={() => setPage('my-bookings')}
+      />
+    );
+  }
+
+  // =================================
   // USER MY BOOKINGS
   // =================================
 
@@ -2239,6 +2330,31 @@ function App() {
   }
 
   // =================================
+  // FORGOT PASSWORD
+  // =================================
+
+  if (page === 'forgot-password') {
+    return (
+      <ForgotPassword
+        initialEmail={forgotPasswordEmail}
+        onBack={() => setPage('login')}
+      />
+    );
+  }
+
+  // =================================
+  // RESET PASSWORD
+  // =================================
+
+  if (page === 'reset-password') {
+    return (
+      <ResetPassword
+        onBackToLogin={() => setPage('login')}
+      />
+    );
+  }
+
+  // =================================
   // LOGIN
   // =================================
 
@@ -2251,6 +2367,10 @@ function App() {
         onLogin={({ email, password, role }) =>
           handleAuthentication(email, password, role)
         }
+        onForgotPassword={({ email }) => {
+          setForgotPasswordEmail(email);
+          setPage('forgot-password');
+        }}
       />
     );
   }

@@ -128,14 +128,6 @@ function PaymentButton({ booking, payment, onPay }) {
     );
   }
 
-  if (paymentStatus === "pending") {
-    return (
-      <span className="confirmed-message">
-        Payment Record Pending
-      </span>
-    );
-  }
-
   return (
     <button
       type="button"
@@ -145,9 +137,11 @@ function PaymentButton({ booking, payment, onPay }) {
     >
       {loading
         ? "Processing..."
-        : paymentStatus === "failed"
-          ? "Retry Payment"
-          : "Pay Now"}
+        : paymentStatus === "pending"
+          ? "Continue Payment"
+          : paymentStatus === "failed"
+            ? "Retry Payment"
+            : "Pay Now"}
     </button>
   );
 }
